@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState, type EmptyStateVariant } from "@/components/ui/empty-state";
 
 export type QuickAction = { href: string; label: string; description: string; icon: LucideIcon };
 
@@ -16,7 +16,13 @@ export function PortalHome({
   greeting: string;
   intro: string;
   actions: QuickAction[];
-  empty: { title: string; description: string; cta?: { href: string; label: string } };
+  empty: {
+    variant: EmptyStateVariant;
+    title?: string;
+    description?: string;
+    cta?: { href: string; label: string };
+    secondaryCta?: { href: string; label: string };
+  };
 }) {
   return (
     <div className="flex flex-col gap-8">
@@ -44,12 +50,20 @@ export function PortalHome({
         </section>
       ) : null}
       <EmptyState
+        variant={empty.variant}
         title={empty.title}
         description={empty.description}
         action={
           empty.cta ? (
             <Button asChild arrow>
               <Link href={empty.cta.href}>{empty.cta.label}</Link>
+            </Button>
+          ) : undefined
+        }
+        secondaryAction={
+          empty.secondaryCta ? (
+            <Button asChild variant="outline">
+              <Link href={empty.secondaryCta.href}>{empty.secondaryCta.label}</Link>
             </Button>
           ) : undefined
         }

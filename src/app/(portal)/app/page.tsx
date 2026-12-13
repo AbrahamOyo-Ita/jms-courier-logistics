@@ -26,6 +26,7 @@ export default function CustomerHome() {
         },
       ]}
       empty={{
+        variant: "no-shipments",
         title: "No shipments yet",
         description: "When you book a delivery it will appear here with live tracking.",
         cta: { href: "/app/ship/new", label: "Send a package" },

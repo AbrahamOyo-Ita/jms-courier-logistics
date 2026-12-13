@@ -31,6 +31,7 @@ export default function AdminHome() {
         },
       ]}
       empty={{
+        variant: "admin-no-exceptions",
         title: "No activity yet",
         description: "Dashboard figures appear once bookings start flowing. Nothing here is estimated or sample data.",
       }}

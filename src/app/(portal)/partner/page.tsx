@@ -26,6 +26,7 @@ export default function PartnerHome() {
         { href: "/partner/settlements", label: "Settlements", description: "Payouts and statements.", icon: Receipt },
       ]}
       empty={{
+        variant: "partner-no-contracts",
         title: "No open jobs",
         description: "Trunk jobs on your assigned routes will appear here for you to accept or decline.",
       }}

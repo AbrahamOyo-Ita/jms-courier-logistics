@@ -31,7 +31,7 @@ export function PortalError({ error, reset }: { error: Error & { digest?: string
   }, [error]);
   return (
     <EmptyState
-      tone="error"
+      variant="500"
       title="Something went wrong on this screen"
       description={
         <>

@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
+import { EmptyStateIllustration } from "@/components/empty-states/illustrations";
 import { cn } from "@/lib/utils";
 
 const THRESHOLD = 72;
@@ -69,11 +70,11 @@ export function PullToRefresh({
         className="pointer-events-none absolute inset-x-0 top-0 flex justify-center"
         style={{ height: pull, opacity: Math.min(1, pull / THRESHOLD) }}
       >
-        <span className="mt-2 grid size-9 place-items-center rounded-full border bg-card shadow-soft">
+        <span className="mt-2 grid size-16 place-items-center rounded-full border bg-card shadow-soft">
           {refreshing ? (
             <Loader2 className="size-4 animate-spin text-primary" />
           ) : (
-            <ArrowDown className={cn("size-4 transition-transform", pull >= THRESHOLD && "rotate-180")} />
+            <EmptyStateIllustration variant="pull-to-refresh" size={120} className="w-14" />
           )}
         </span>
       </div>

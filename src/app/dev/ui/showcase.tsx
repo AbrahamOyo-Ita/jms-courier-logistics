@@ -9,7 +9,6 @@ import {
   Download,
   Moon,
   Package,
-  PackageSearch,
   Plus,
   Search,
   Sun,
@@ -866,13 +865,15 @@ function FeedbackSection() {
     <Section id="feedback" title="Empty, error, loading">
       <div className="grid gap-4 md:grid-cols-2">
         <EmptyState
-          icon={<PackageSearch />}
+          variant="no-shipments"
+          size={160}
           title="No shipments yet"
           description="When you book a delivery it will appear here."
           action={<Button size="sm">Send a package</Button>}
         />
         <EmptyState
-          tone="error"
+          variant="500"
+          size={160}
           title="We couldn't load your shipments"
           description="Check your connection and try again."
           action={
@@ -920,7 +921,13 @@ function TimelineSection() {
             <SkeletonTimeline />
           </LoadingRegion>
           <p className="text-sm font-medium">Empty state</p>
-          <EmptyState title="No tracking events yet" description="Events appear once your parcel is collected." />
+          <EmptyState
+            variant="no-active-shipments"
+            size={160}
+            title="No tracking events yet"
+            description="Events appear once your parcel is collected."
+            compact
+          />
         </div>
       </div>
     </Section>

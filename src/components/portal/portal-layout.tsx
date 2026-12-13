@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { PORTALS, homePortal, portalsForRoles, type PortalId } from "@/lib/auth/roles";
 import { getPortalSession } from "@/server/auth/session";
+import { getUnreadNotificationCount } from "@/server/notifications/inbox";
 import { AppShell } from "@/components/portal/app-shell";
 import { PortalThemeProvider, PortalThemeScript } from "@/components/portal/portal-theme";
 
@@ -17,6 +18,7 @@ export async function PortalLayout({ portal, children }: { portal: PortalId; chi
   const { user } = session;
   const portals = portalsForRoles(user.roles);
   if (!portals.includes(portal)) redirect(PORTALS[homePortal(user.roles)].basePath);
+  const unread = session.kind === "user" ? await getUnreadNotificationCount(user.id, portal) : 0;
 
   return (
     <>
@@ -27,6 +29,7 @@ export async function PortalLayout({ portal, children }: { portal: PortalId; chi
           roles={user.roles}
           portals={portals}
           userName={user.name ?? user.email}
+          unread={unread}
           devPreview={session.kind === "dev-preview"}
         >
           {children}
