@@ -20,6 +20,7 @@ export default function RiderHome() {
         { href: "/rider/earnings", label: "Earnings", description: "Your commission and withdrawals.", icon: Wallet },
       ]}
       empty={{
+        variant: "rider-no-jobs",
         title: "No jobs right now",
         description: "Jobs are offered to approved riders in your service city. We'll alert you when one arrives.",
       }}

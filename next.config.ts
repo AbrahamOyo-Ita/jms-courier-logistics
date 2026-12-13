@@ -4,7 +4,7 @@ import withSerwistInit from "@serwist/next";
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "DENY" },
+  ...(process.env.NODE_ENV === "development" ? [] : [{ key: "X-Frame-Options", value: "DENY" }]),
   // Camera for scanning/POD/KYC, geolocation for riders; nothing else.
   { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=(), payment=(self)" },
 ];
@@ -12,6 +12,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Arena's live-preview proxy uses per-sandbox e2b.app hosts in development.
+  allowedDevOrigins: ["*.e2b.app"],
   experimental: {
     // `radix-ui` is a barrel of every primitive; without this, one <Slot> pulls them all
     // into the client bundle.

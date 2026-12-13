@@ -26,7 +26,8 @@ export default function BusinessHome() {
         { href: "/biz/wallet", label: "Business wallet", description: "Top up and see your balance.", icon: Wallet },
       ]}
       empty={{
-        title: "No shipments yet",
+        variant: "biz-no-shipments",
+        title: "No business shipments yet",
         description: "Your shipments, spend and delivery performance will show here once you start shipping.",
         cta: { href: "/biz/shipments/new", label: "Create a shipment" },
       }}

@@ -102,6 +102,67 @@ self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") void self.skipWaiting();
 });
 
-// Push and notificationclick handlers arrive with the notification service in Phase 4.
+type JmsPushPayload = {
+  title?: string;
+  body?: string;
+  deepLink?: string;
+  actions?: Array<{ action: string; title: string }>;
+};
+
+function internalPath(value: unknown): string {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return "/app/notifications";
+  try {
+    const url = new URL(value, self.location.origin);
+    return url.origin === self.location.origin ? `${url.pathname}${url.search}${url.hash}` : "/app/notifications";
+  } catch {
+    return "/app/notifications";
+  }
+}
+
+self.addEventListener("push", (event) => {
+  let payload: JmsPushPayload = {};
+  try {
+    payload = event.data?.json() as JmsPushPayload;
+  } catch {
+    // A malformed payload still gets a useful, safe notification.
+  }
+  const actions = Array.isArray(payload.actions)
+    ? payload.actions
+        .slice(0, 2)
+        .filter((item) => item && typeof item.action === "string" && typeof item.title === "string")
+    : undefined;
+  const deepLink = internalPath(payload.deepLink);
+  const notificationOptions = {
+    body: payload.body?.slice(0, 110) || "There is a new update in your JMS account.",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: { deepLink },
+    actions,
+  } as NotificationOptions & { actions?: Array<{ action: string; title: string }> };
+  event.waitUntil(self.registration.showNotification(payload.title?.slice(0, 40) || "JMS update", notificationOptions));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(internalPath(event.notification.data?.deepLink), self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const openWindows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const client = openWindows.find((candidate) => {
+        try {
+          return new URL(candidate.url).origin === self.location.origin;
+        } catch {
+          return false;
+        }
+      });
+      if (client && "navigate" in client) {
+        await client.navigate(target);
+        await client.focus();
+      } else {
+        await self.clients.openWindow(target);
+      }
+    })(),
+  );
+});
 
 serwist.addEventListeners();

@@ -48,6 +48,7 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
     { href: "/app/addresses", label: "Addresses", icon: "map-pin" },
     { href: "/app/notifications", label: "Alerts", icon: "bell", mobileTab: true },
     { href: "/app/support", label: "Support", icon: "life-buoy" },
+    { href: "/app/settings/notifications", label: "Notification settings", icon: "settings" },
     { href: "/app/account", label: "Account", icon: "user", mobileTab: true },
   ],
   biz: [
@@ -59,6 +60,7 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
     { href: "/biz/addresses", label: "Address book", icon: "map-pin" },
     { href: "/biz/team", label: "Team", icon: "users" },
     { href: "/biz/developers", label: "Developers", icon: "code" },
+    { href: "/biz/settings/notifications", label: "Notification settings", icon: "settings" },
     { href: "/biz/account", label: "Account", icon: "user", mobileTab: true },
   ],
   rider: [
@@ -66,6 +68,7 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
     { href: "/rider/scan", label: "Scan", icon: "scan", mobileTab: true },
     { href: "/rider/earnings", label: "Earnings", icon: "wallet", mobileTab: true },
     { href: "/rider/notifications", label: "Alerts", icon: "bell", mobileTab: true },
+    { href: "/rider/settings/notifications", label: "Notification settings", icon: "settings" },
     { href: "/rider/profile", label: "Profile", icon: "user", mobileTab: true },
   ],
   partner: [
@@ -74,6 +77,7 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
     { href: "/partner/routes", label: "Routes", icon: "route", mobileTab: true },
     { href: "/partner/team", label: "Team", icon: "users" },
     { href: "/partner/settlements", label: "Settlements", icon: "receipt", mobileTab: true },
+    { href: "/partner/settings/notifications", label: "Notification settings", icon: "settings" },
     { href: "/partner/account", label: "Account", icon: "user", mobileTab: true },
   ],
   admin: [
@@ -128,7 +132,8 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
     { href: "/admin/cms", label: "Content", icon: "file-text", roles: ["super_admin", "country_admin"] },
     { href: "/admin/staff", label: "Staff & roles", icon: "users", roles: ["super_admin"] },
     { href: "/admin/audit", label: "Audit log", icon: "shield", roles: ["super_admin", "country_admin"] },
-    { href: "/admin/settings", label: "Settings", icon: "settings", roles: ["super_admin"] },
+    { href: "/admin/settings/notifications", label: "Notification settings", icon: "settings" },
+    { href: "/admin/settings", label: "System settings", icon: "settings", roles: ["super_admin"] },
   ],
 };
 

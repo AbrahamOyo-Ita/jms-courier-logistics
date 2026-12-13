@@ -38,7 +38,7 @@ export default defineConfig({
     : {
         // SHOW_PLACEHOLDER_CONTENT renders the labelled sample sections (testimonials,
         // partner logos) so the full 20-section home page is tested.
-        command: `SHOW_PLACEHOLDER_CONTENT=true pnpm build && SHOW_PLACEHOLDER_CONTENT=true ENABLE_DEV_UI=true PORTAL_DEV_PREVIEW=true pnpm start -p ${PORT}`,
+        command: `SHOW_PLACEHOLDER_CONTENT=true corepack pnpm build && SHOW_PLACEHOLDER_CONTENT=true ENABLE_DEV_UI=true PORTAL_DEV_PREVIEW=true corepack pnpm start -p ${PORT}`,
         url: baseURL,
         timeout: 300_000,
         reuseExistingServer: !process.env.CI,
