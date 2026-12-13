@@ -1,0 +1,328 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark mode is scoped by a `.dark` class on <html>. Only the portals ever set it:
+   the marketing site is always light (see PortalThemeProvider). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   JMS brand tokens (CLAUDE.md §A3). Flyer palette is primary; green is accent only.
+   --------------------------------------------------------------------------- */
+:root {
+  --navy-950: #06122e;
+  --navy-900: #0a1a3f;
+  --blue-800: #142f7a;
+  --blue-700: #1b3fa0;
+  --blue-600: #2450c4;
+  --blue-500: #2e63e6;
+  --gold-500: #f2a900;
+  --gold-400: #ffc21a;
+  --gold-100: #fff4d1;
+  --green-800: #0f382c;
+  --white: #ffffff;
+  --slate-50: #f4f6fa;
+  --slate-100: #e8ecf3;
+  --slate-400: #94a0b8;
+  --slate-600: #4a5670;
+  --slate-900: #111827;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  /* Semantic tokens (light). shadcn/ui components read these. */
+  --radius: 0.875rem;
+  --background: var(--slate-50);
+  --foreground: var(--slate-900);
+  --card: var(--white);
+  --card-foreground: var(--slate-900);
+  --popover: var(--white);
+  --popover-foreground: var(--slate-900);
+  --primary: var(--blue-700);
+  --primary-foreground: var(--white);
+  --secondary: var(--slate-100);
+  --secondary-foreground: var(--slate-900);
+  --muted: var(--slate-100);
+  --muted-foreground: var(--slate-600);
+  --accent: #e9eefc;
+  --accent-foreground: var(--blue-800);
+  --highlight: var(--blue-500);
+  --destructive: var(--danger);
+  --border: #dde3ee;
+  --input: #cfd7e6;
+  --ring: var(--blue-500);
+
+  --sidebar: var(--white);
+  --sidebar-foreground: var(--slate-900);
+  --sidebar-primary: var(--blue-700);
+  --sidebar-primary-foreground: var(--white);
+  --sidebar-accent: #e9eefc;
+  --sidebar-accent-foreground: var(--blue-800);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* One consistent chart palette for every dashboard. */
+  --chart-1: var(--blue-700);
+  --chart-2: var(--gold-500);
+  --chart-3: var(--blue-500);
+  --chart-4: var(--green-800);
+  --chart-5: var(--slate-400);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Portals only. */
+.dark {
+  --background: #070f24;
+  --foreground: #eef2fa;
+  --card: var(--navy-900);
+  --card-foreground: #eef2fa;
+  --popover: var(--navy-900);
+  --popover-foreground: #eef2fa;
+  --primary: #4f7cf0;
+  --primary-foreground: var(--navy-950);
+  --secondary: #16254d;
+  --secondary-foreground: #eef2fa;
+  --muted: #13224a;
+  --muted-foreground: #a9b4cc;
+  --accent: #18295a;
+  --accent-foreground: #dce5ff;
+  --highlight: #7a9cff;
+  --destructive: #f05252;
+  --border: #1d2d58;
+  --input: #263a6e;
+  --ring: #6d8ff5;
+
+  --sidebar: var(--navy-950);
+  --sidebar-foreground: #eef2fa;
+  --sidebar-primary: #4f7cf0;
+  --sidebar-primary-foreground: var(--navy-950);
+  --sidebar-accent: #18295a;
+  --sidebar-accent-foreground: #dce5ff;
+  --sidebar-border: #1d2d58;
+  --sidebar-ring: #6d8ff5;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Brand scale → utilities like bg-navy-900, text-gold-500, border-blue-500 */
+  --color-navy-950: var(--navy-950);
+  --color-navy-900: var(--navy-900);
+  --color-blue-800: var(--blue-800);
+  --color-blue-700: var(--blue-700);
+  --color-blue-600: var(--blue-600);
+  --color-blue-500: var(--blue-500);
+  --color-gold-500: var(--gold-500);
+  --color-gold-400: var(--gold-400);
+  --color-gold-100: var(--gold-100);
+  --color-green-800: var(--green-800);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-400: var(--slate-400);
+  --color-slate-600: var(--slate-600);
+  --color-slate-900: var(--slate-900);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* Semantic */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Typography (variables are set by next/font in the root layout). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid type scale */
+  --text-hero: clamp(2.5rem, 6vw, 5.25rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.02em;
+  --text-display: clamp(2rem, 4.2vw, 3.5rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: clamp(1.5rem, 2.6vw, 2.25rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.015em;
+  --text-statement: clamp(1.5rem, 3.2vw, 2.75rem);
+  --text-statement--line-height: 1.22;
+  --text-statement--letter-spacing: -0.015em;
+
+  /* Radii: large rounded containers are the core of the visual language. */
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2rem;
+
+  --shadow-soft: 0 1px 2px rgb(10 26 63 / 0.04), 0 8px 24px -8px rgb(10 26 63 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(10 26 63 / 0.06), 0 18px 40px -12px rgb(10 26 63 / 0.22);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-hero-zoom: hero-zoom 7.2s linear both;
+  --animate-hero-progress: hero-progress var(--hero-slide-ms, 6000ms) linear both;
+  --animate-fade-up: fade-up 400ms var(--ease-out-soft) both;
+  --animate-route-dash: route-dash 2.4s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* Hero slide: enters at 1.08 and settles to 1.0 during the 1.2s crossfade, then a slow
+     Ken Burns to 1.06 that carries on while the slide fades out (6s + 1.2s = 7.2s). */
+  @keyframes hero-zoom {
+    0% {
+      transform: scale(1.08);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    16.667% {
+      transform: scale(1);
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.06);
+    }
+  }
+  @keyframes hero-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes route-dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: -400px 0;
+    }
+    100% {
+      background-position: 400px 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+  }
+  /* Visible focus rings everywhere (A6). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--gold-100);
+    color: var(--navy-950);
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+@utility pl-safe {
+  padding-left: var(--safe-left);
+}
+@utility pr-safe {
+  padding-right: var(--safe-right);
+}
+
+/* Outlined display text, used for oversized stat numbers and marquee bands. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* Respect prefers-reduced-motion everywhere (A4). The `motion` library also
+   honours it through <MotionConfig reducedMotion="user">. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

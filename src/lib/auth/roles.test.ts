@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+
+import { ROLES, homePortal, isRole, isStaffRole, portalForPath, portalsForRoles } from "./roles";
+import { PORTAL_NAV, activeHref, mobileTabsFor, navFor } from "./navigation";
+
+describe("roles → portals", () => {
+  it("sends each role to the right home portal", () => {
+    expect(homePortal(["customer"])).toBe("app");
+    expect(homePortal(["merchant_owner"])).toBe("biz");
+    expect(homePortal(["merchant_staff"])).toBe("biz");
+    expect(homePortal(["rider"])).toBe("rider");
+    expect(homePortal(["partner_admin"])).toBe("partner");
+    expect(homePortal(["finance_officer"])).toBe("admin");
+    expect(homePortal([])).toBe("app");
+  });
+  it("multi-role users get every portal they can open", () => {
+    expect(portalsForRoles(["customer", "rider"])).toEqual(["app", "rider"]);
+    expect(portalsForRoles(["support_agent", "finance_officer", "customer"])).toEqual(["app", "admin"]);
+    expect(homePortal(["customer", "rider"])).toBe("rider");
+  });
+  it("validates role strings and staff roles", () => {
+    expect(isRole("super_admin")).toBe(true);
+    expect(isRole("god_mode")).toBe(false);
+    expect(isStaffRole("office_manager")).toBe(true);
+    expect(isStaffRole("rider")).toBe(false);
+    expect(ROLES).toHaveLength(13);
+  });
+  it("maps paths to portals", () => {
+    expect(portalForPath("/biz/shipments")).toBe("biz");
+    expect(portalForPath("/about")).toBeNull();
+  });
+});
+
+describe("navigation", () => {
+  it("never has more than 5 bottom tabs for any portal/role", () => {
+    for (const portal of Object.keys(PORTAL_NAV) as (keyof typeof PORTAL_NAV)[]) {
+      expect(mobileTabsFor(portal, [...ROLES]).length).toBeLessThanOrEqual(5);
+    }
+  });
+  it("filters admin menus by role", () => {
+    const finance = navFor("admin", ["finance_officer"]).map((i) => i.href);
+    expect(finance).toContain("/admin/finance");
+    expect(finance).not.toContain("/admin/staff");
+    expect(finance).not.toContain("/admin/hub");
+    const office = navFor("admin", ["office_manager"]).map((i) => i.href);
+    expect(office).toContain("/admin/hub");
+    expect(office).not.toContain("/admin/finance");
+  });
+  it("highlights the longest matching item", () => {
+    const items = navFor("biz", ["merchant_owner"]);
+    expect(activeHref("/biz/shipments/new", items)).toBe("/biz/shipments/new");
+    expect(activeHref("/biz/shipments/JMS-NG-NG-000001", items)).toBe("/biz/shipments");
+    expect(activeHref("/biz", items)).toBe("/biz");
+    expect(activeHref("/bizarre", items)).toBeNull();
+  });
+});

@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+public/sw.js
+public/swe-worker-*
+src/lib/supabase/database.types.ts
+playwright-report
+test-results
+supabase/.temp
+docs/BUILD_PROMPT.md
+CLAUDE.md

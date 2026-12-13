@@ -1,0 +1,6 @@
+<!-- [PLACEHOLDER: app icon mark. Regenerate icons from the supplied logo with `pnpm pwa:assets`.] -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1B3FA0"/>
+  <text x="256" y="300" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="168" font-weight="900" letter-spacing="-6" fill="#FFFFFF">JMS</text>
+  <rect x="156" y="336" width="200" height="14" rx="7" fill="#F2A900"/>
+</svg>

@@ -1,0 +1,218 @@
+import {
+  BadgeCheck,
+  Bell,
+  Bike,
+  Building2,
+  ClipboardList,
+  Clock,
+  DoorOpen,
+  Globe,
+  Headset,
+  MapPin,
+  MapPinned,
+  Package,
+  PackageCheck,
+  Plane,
+  ScanLine,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+  WifiOff,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+
+/**
+ * Home page copy. Describes services and product behaviour only; no figures or
+ * claims JMS has not supplied (CLAUDE.md §A5 rule 12).
+ */
+
+export type ServiceCard = { title: string; body: string; href: string; image: string; icon: LucideIcon };
+
+export const SERVICE_CARDS: ServiceCard[] = [
+  {
+    title: "Local Pickup & Delivery",
+    body: "A dispatch rider collects from your door and delivers across Calabar.",
+    href: "/services/local-delivery",
+    image: "/images/services/local-pickup.jpg",
+    icon: Bike,
+  },
+  {
+    title: "Nationwide Parcel Delivery",
+    body: "Door-to-door delivery from Calabar to every state in Nigeria.",
+    href: "/services/nationwide-delivery",
+    image: "/images/services/nationwide.jpg",
+    icon: MapPin,
+  },
+  {
+    title: "International Shipping",
+    body: "Air and road services across borders, with customs paperwork handled.",
+    href: "/services/air-express",
+    image: "/images/services/international.jpg",
+    icon: Globe,
+  },
+  {
+    title: "Door-to-Door Logistics",
+    body: "We collect, move and deliver, with proof of delivery at the end.",
+    href: "/services",
+    image: "/images/services/door-to-door.jpg",
+    icon: DoorOpen,
+  },
+  {
+    title: "Business & Corporate Deliveries",
+    body: "Scheduled pickups, bulk booking and monthly statements for teams.",
+    href: "/business",
+    image: "/images/services/business.jpg",
+    icon: Building2,
+  },
+  {
+    title: "Package Collection & Dispatch",
+    body: "Drop off at our Akim Road office or book a collection from yours.",
+    href: "/services/local-delivery",
+    image: "/images/services/collection.jpg",
+    icon: Package,
+  },
+  {
+    title: "Express (Same Day / Next Day)",
+    body: "Priority handling for urgent parcels and documents.",
+    href: "/services/local-delivery",
+    image: "/images/services/express.jpg",
+    icon: Zap,
+  },
+  {
+    title: "Freight & Cargo",
+    body: "Pallets and heavy goods by road, and bulky cargo by sea.",
+    href: "/services/road-freight",
+    image: "/images/services/freight.jpg",
+    icon: Truck,
+  },
+  {
+    title: "E-commerce Delivery",
+    body: "Deliver your store's orders with tracking your customers can follow.",
+    href: "/services/ecommerce-fulfilment",
+    image: "/images/services/ecommerce.jpg",
+    icon: ShoppingBag,
+  },
+  {
+    title: "Buy & Ship",
+    body: "We buy from overseas stores for you and ship it home.",
+    href: "/services/buy-and-ship",
+    image: "/images/services/buy-and-ship.jpg",
+    icon: Plane,
+  },
+];
+
+export const HOW_IT_WORKS = [
+  {
+    title: "Book online",
+    body: "Get an instant quote, enter the addresses and pay securely. You get a tracking ID straight away.",
+    icon: ClipboardList,
+  },
+  {
+    title: "We collect or you drop off",
+    body: "A rider collects from your door, or you drop the parcel at our Calabar head office.",
+    icon: DoorOpen,
+  },
+  {
+    title: "We move it by air, road or sea",
+    body: "Your parcel is scanned at every handover, so each step appears on your timeline.",
+    icon: Truck,
+  },
+  {
+    title: "Delivered with proof",
+    body: "The receiver gets the parcel at the door, and you get a photo, signature or delivery code as proof.",
+    icon: PackageCheck,
+  },
+] as const;
+
+export const PILLARS: { title: string; body: string; icon: LucideIcon }[] = [
+  {
+    title: "On-Time Delivery",
+    body: "Every quote shows the transit window before you pay, and your timeline shows progress against it.",
+    icon: Clock,
+  },
+  {
+    title: "Safe & Secure",
+    body: "Every parcel is scanned at each handover, and delivery needs a photo, signature or code.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Trusted Partner",
+    body: "Every rider and partner company is checked and approved by JMS staff before they carry a parcel.",
+    icon: BadgeCheck,
+  },
+  {
+    title: "Dedicated Support",
+    body: "Real people answer by phone, email and WhatsApp, with your tracking history in front of them.",
+    icon: Headset,
+  },
+];
+
+export const APP_FEATURES = [
+  { title: "Push updates", body: "A notification at every milestone, even with the app closed.", icon: Bell },
+  { title: "Scan to track", body: "Point your camera at a label's QR code to open its timeline.", icon: ScanLine },
+  { title: "Saved addresses", body: "Book repeat deliveries in a few taps.", icon: MapPinned },
+  { title: "Works offline", body: "Your recent shipments stay readable with no signal.", icon: WifiOff },
+] as const;
+
+export const BUY_AND_SHIP_STEPS = [
+  {
+    title: "Send us the link",
+    body: "Paste the product link from an overseas store and tell us the size, colour and quantity.",
+  },
+  {
+    title: "Pay one quote",
+    body: "We send a single quote that covers the item, the store's delivery to our partner and shipping to you.",
+  },
+  { title: "We buy and receive it", body: "We place the order, receive the item and check it before it ships." },
+  { title: "Shipped to your door", body: "It travels on our international network with its own JMS tracking ID." },
+] as const;
+
+export const BUSINESS_FEATURES = [
+  { title: "Bulk CSV upload", body: "Book hundreds of shipments from one spreadsheet." },
+  { title: "Business wallet and credit billing", body: "Top up once, pay per shipment, get monthly statements." },
+  { title: "Delivery analytics", body: "On-time rates, costs and volumes by route." },
+  { title: "API and webhooks", body: "Create shipments and get tracking events in your own system." },
+  { title: "Volume pricing", body: "Rates that reflect how much you ship." },
+] as const;
+
+export const SAMPLE_API_REQUEST = `POST /v1/shipments
+Authorization: Bearer sk_test_••••••••
+Content-Type: application/json
+
+{
+  "service": "standard",
+  "from": { "city": "calabar", "name": "Ada Store" },
+  "to":   { "city": "lagos", "name": "T. Bello",
+            "phone": "+2348000000000" },
+  "parcels": [{ "weight_kg": 1.2,
+                "dimensions_cm": [30, 20, 10] }],
+  "reference": "ORDER-1042"
+}`;
+
+export const PARTNER_TRACKS = [
+  {
+    title: "Ride with JMS",
+    body: "Independent dispatch riders who want steady delivery work in their city.",
+    benefits: [
+      "Jobs sent to your phone in the JMS app",
+      "Earnings paid out to your bank account",
+      "Choose when you're online",
+    ],
+    href: "/partners/apply/rider",
+    cta: "Apply as a rider",
+    icon: Bike,
+  },
+  {
+    title: "Partner as a courier company",
+    body: "Courier and freight companies who want to carry JMS shipments on their routes.",
+    benefits: [
+      "Shipments assigned on the routes you serve",
+      "One dashboard for jobs, scans and payouts",
+      "Performance reports for your team",
+    ],
+    href: "/partners/apply/courier",
+    cta: "Apply as a partner",
+    icon: Building2,
+  },
+] as const;

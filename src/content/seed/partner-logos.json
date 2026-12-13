@@ -1,0 +1,74 @@
+[
+  {
+    "id": "partner-1",
+    "name": "[PLACEHOLDER: partner logo 1]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 1,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "partner-2",
+    "name": "[PLACEHOLDER: partner logo 2]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 2,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "partner-3",
+    "name": "[PLACEHOLDER: partner logo 3]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "partner-4",
+    "name": "[PLACEHOLDER: partner logo 4]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 4,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "partner-5",
+    "name": "[PLACEHOLDER: partner logo 5]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 5,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "partner-6",
+    "name": "[PLACEHOLDER: partner logo 6]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 6,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "partner-7",
+    "name": "[PLACEHOLDER: partner logo 7]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 7,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "partner-8",
+    "name": "[PLACEHOLDER: partner logo 8]",
+    "logoUrl": null,
+    "href": null,
+    "sortOrder": 8,
+    "isActive": true,
+    "placeholder": true
+  }
+]

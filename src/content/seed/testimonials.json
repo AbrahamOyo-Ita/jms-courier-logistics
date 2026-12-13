@@ -1,0 +1,5 @@
+[
+  { "id": "sample-1", "quote": "Sample review text. Replace with a real customer review, used with the customer's permission.", "author": "Sample customer", "role": "Personal sender", "location": null, "sortOrder": 1, "isApproved": false, "placeholder": true },
+  { "id": "sample-2", "quote": "Sample review text. Replace with a real review from a business customer, used with their permission.", "author": "Sample merchant", "role": "Online store owner", "location": null, "sortOrder": 2, "isApproved": false, "placeholder": true },
+  { "id": "sample-3", "quote": "Sample review text. Replace with a real review from an international shipper, used with their permission.", "author": "Sample shipper", "role": "International sender", "location": null, "sortOrder": 3, "isApproved": false, "placeholder": true }
+]
