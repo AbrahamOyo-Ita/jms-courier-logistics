@@ -68,6 +68,17 @@ describe("hero slideshow state", () => {
     expect(s.current).toBe(5);
   });
 
+  it("autoplay does not push past a slide the user is waiting for", () => {
+    let s = r(loadedAll(10), { type: "unloaded", index: 2 });
+    s = r(s, { type: "go", index: 2 });
+    s = r(s, { type: "advance" });
+    expect(s).toMatchObject({ current: 0, target: 2 });
+    s = r(s, { type: "loaded", index: 2 });
+    expect(s.current).toBe(2);
+    s = r(s, { type: "advance" });
+    expect(s.current).toBe(3);
+  });
+
   it("a single slide never changes", () => {
     const s = r(loadedAll(1), { type: "step", delta: 1 });
     expect(s.current).toBe(0);

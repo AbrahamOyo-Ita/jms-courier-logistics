@@ -6,13 +6,12 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { SERVICE_CARDS } from "@/content/home";
-import { Badge } from "@/components/ui/badge";
 
 /**
  * §7 Essential services. Native horizontal scroll with snap points (touch and trackpad
  * work for free); the round buttons scroll by one card and disable at either end.
  */
-export function ServicesCarousel({ showPlaceholderLabel }: { showPlaceholderLabel: boolean }) {
+export function ServicesCarousel() {
   const track = React.useRef<HTMLUListElement>(null);
   const [edge, setEdge] = React.useState({ start: true, end: false });
 
@@ -102,11 +101,6 @@ export function ServicesCarousel({ showPlaceholderLabel }: { showPlaceholderLabe
                     sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  {showPlaceholderLabel ? (
-                    <Badge variant="placeholder" className="absolute top-3 left-3">
-                      [PLACEHOLDER photo]
-                    </Badge>
-                  ) : null}
                 </div>
               </Link>
             </li>

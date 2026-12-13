@@ -22,7 +22,7 @@ const badgeVariants = cva(
         info: "bg-accent text-accent-foreground",
         /** Visibly marks content that must be replaced with real client data (A5 rule 12). */
         placeholder:
-          "border-dashed border-warning bg-gold-100 font-mono text-[10px] tracking-wide text-[#7a4300] uppercase",
+          "h-auto max-w-full shrink border-dashed border-warning bg-gold-100 py-0.5 font-mono text-[10px] tracking-wide whitespace-normal text-[#7a4300] uppercase",
       },
     },
     defaultVariants: {

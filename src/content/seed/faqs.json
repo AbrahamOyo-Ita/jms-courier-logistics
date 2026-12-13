@@ -1,10 +1,74 @@
 [
-  { "id": "track-parcel", "question": "How do I track my parcel?", "answer": "Enter your tracking ID on the Track page. Every JMS tracking ID looks like JMS-NG-NG-000431: the two letter codes are the origin and destination countries. You will also get updates by push, SMS or email at each milestone, depending on your notification settings.", "category": "tracking", "featured": true, "sortOrder": 1, "isActive": true },
-  { "id": "price-calculated", "question": "How is my shipping price calculated?", "answer": "We charge on the chargeable weight: the higher of the actual weight and the volumetric weight (length × width × height ÷ the route's divisor). Each route has its own rate card, and the quote shows every line, including any fuel surcharge and customs handling, before you pay.", "category": "pricing", "featured": true, "sortOrder": 2, "isActive": true },
-  { "id": "where-deliver", "question": "Where do you deliver?", "answer": "Locally within Calabar, nationwide across Nigeria, and internationally on the routes we have opened. The Quick Quote only lists destinations we can serve today. If your city is missing, leave your details and we will tell you when the route opens.", "category": "coverage", "featured": true, "sortOrder": 3, "isActive": true },
-  { "id": "pickup", "question": "Can you collect the parcel from my home or office?", "answer": "Yes. Choose pickup when you book and a JMS rider or partner collects from the address you give. You can also drop the parcel off at our Calabar head office at 5 Akim Road.", "category": "shipping", "featured": true, "sortOrder": 4, "isActive": true },
-  { "id": "prohibited", "question": "What items can't I send?", "answer": "Dangerous, illegal and restricted goods cannot be shipped, and some destinations restrict more items. Every item description is screened before payment. See the prohibited items list for the full rules.", "category": "shipping", "featured": true, "sortOrder": 5, "isActive": true },
-  { "id": "payment", "question": "How do I pay?", "answer": "You pay online when you book, by card, bank transfer or USSD through our payment partners, or from your JMS wallet. Business accounts can also use wallet billing.", "category": "billing", "featured": true, "sortOrder": 6, "isActive": true },
-  { "id": "damaged", "question": "What happens if my parcel is lost or damaged?", "answer": "Contact support with your tracking ID and photos of the damage. Claims are handled under our claims policy, and you can add insurance cover when you book.", "category": "claims", "featured": true, "sortOrder": 7, "isActive": true },
-  { "id": "business", "question": "Do you offer accounts for businesses?", "answer": "Yes. A business account gives you bulk CSV booking, a business wallet, team members with their own permissions, delivery analytics and API access for your store or system.", "category": "business", "featured": true, "sortOrder": 8, "isActive": true }
+  {
+    "id": "track-parcel",
+    "question": "How do I track my parcel?",
+    "answer": "Enter your tracking ID on the Track page. Every JMS tracking ID looks like JMS-NG-NG-000431: the two letter codes are the origin and destination countries. You will also get updates by push, SMS or email at each milestone, depending on your notification settings.",
+    "category": "tracking",
+    "featured": true,
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "id": "price-calculated",
+    "question": "How is my shipping price calculated?",
+    "answer": "We charge on the chargeable weight: the higher of the actual weight and the volumetric weight (length × width × height ÷ the route's divisor). Each route has its own rate card, and the quote shows every line, including any fuel surcharge and customs handling, before you pay.",
+    "category": "pricing",
+    "featured": true,
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "id": "where-deliver",
+    "question": "Where do you deliver?",
+    "answer": "Locally within Calabar, nationwide across Nigeria, and internationally on the routes we have opened. The Quick Quote only lists destinations we can serve today. If your city is missing, leave your details and we will tell you when the route opens.",
+    "category": "coverage",
+    "featured": true,
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "id": "pickup",
+    "question": "Can you collect the parcel from my home or office?",
+    "answer": "Yes. Choose pickup when you book and a JMS rider or partner collects from the address you give. You can also drop the parcel off at our Calabar head office at 5 Akim Road.",
+    "category": "shipping",
+    "featured": true,
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "id": "prohibited",
+    "question": "What items can't I send?",
+    "answer": "Dangerous, illegal and restricted goods cannot be shipped, and some destinations restrict more items. Every item description is screened before payment. See the prohibited items list for the full rules.",
+    "category": "shipping",
+    "featured": true,
+    "sortOrder": 5,
+    "isActive": true
+  },
+  {
+    "id": "payment",
+    "question": "How do I pay?",
+    "answer": "You pay online when you book, by card, bank transfer or USSD through our payment partners, or from your JMS wallet. Business accounts can also use wallet billing.",
+    "category": "billing",
+    "featured": true,
+    "sortOrder": 6,
+    "isActive": true
+  },
+  {
+    "id": "damaged",
+    "question": "What happens if my parcel is lost or damaged?",
+    "answer": "Contact support with your tracking ID and photos of the damage. Claims are handled under our claims policy, and you can add insurance cover when you book.",
+    "category": "claims",
+    "featured": true,
+    "sortOrder": 7,
+    "isActive": true
+  },
+  {
+    "id": "business",
+    "question": "Do you offer accounts for businesses?",
+    "answer": "Yes. A business account gives you bulk CSV booking, a business wallet, team members with their own permissions, delivery analytics and API access for your store or system.",
+    "category": "business",
+    "featured": true,
+    "sortOrder": 8,
+    "isActive": true
+  }
 ]

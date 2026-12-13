@@ -41,7 +41,7 @@ export function MobileMenu({
           <SheetPrimitive.Title className="sr-only">Menu</SheetPrimitive.Title>
           <div className="flex h-16 shrink-0 items-center justify-between px-5">
             <Link href="/" onClick={close} aria-label="JMS home">
-              <Logo className="h-8" />
+              <Logo className="h-10" />
             </Link>
             <SheetPrimitive.Close className="grid size-11 place-items-center rounded-full bg-slate-50 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <X aria-hidden className="size-5" />

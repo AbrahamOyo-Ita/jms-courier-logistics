@@ -1,12 +1,112 @@
 [
-  { "id": "hero-01", "image": "/images/hero/hero-01.jpg", "alt": "Cargo plane on an airport apron at dusk being loaded with freight", "eyebrow": "Air Express", "headline": "Wherever it needs to go, we'll get it there.", "sub": "Urgent documents and parcels flown on the fastest available connections.", "sortOrder": 1, "isActive": true, "placeholder": true },
-  { "id": "hero-02", "image": "/images/hero/hero-02.jpg", "alt": "Container ship beside cranes at a West African port", "eyebrow": "Sea Cargo", "headline": "Big cargo. Fair rates. Every port we serve.", "sub": "Heavy and bulky goods priced by volume, with the customs paperwork handled.", "sortOrder": 2, "isActive": true, "placeholder": true },
-  { "id": "hero-03", "image": "/images/hero/hero-03.jpg", "alt": "Freight truck driving on an open highway at sunrise", "eyebrow": "Road Freight", "headline": "Across borders by road, on schedule.", "sub": "Pallets and bulk goods tracked from the loading bay to the delivery door.", "sortOrder": 3, "isActive": true, "placeholder": true },
-  { "id": "hero-04", "image": "/images/hero/hero-04.jpg", "alt": "White delivery van on a busy Nigerian city street", "eyebrow": "Nationwide Delivery", "headline": "From Calabar to every state in Nigeria.", "sub": "Door-to-door parcel delivery from our head office on Akim Road, Calabar.", "sortOrder": 4, "isActive": true, "placeholder": true },
-  { "id": "hero-05", "image": "/images/hero/hero-05.jpg", "alt": "Dispatch rider on a motorcycle in city traffic", "eyebrow": "Local Delivery", "headline": "Same-day delivery across the city.", "sub": "Book a dispatch rider for pickup and delivery anywhere within Calabar.", "sortOrder": 5, "isActive": true, "placeholder": true },
-  { "id": "hero-06", "image": "/images/hero/hero-06.jpg", "alt": "Hub staff scanning parcels on a sorting line", "eyebrow": "Hub Operations", "headline": "Every parcel scanned. Every step tracked.", "sub": "Each handover is scanned, so every step appears on your tracking timeline.", "sortOrder": 6, "isActive": true, "placeholder": true },
-  { "id": "hero-07", "image": "/images/hero/hero-07.jpg", "alt": "Courier handing a parcel to a smiling customer at her front door", "eyebrow": "Doorstep Delivery", "headline": "Your package. Our priority.", "sub": "We collect from your door and deliver with proof: a photo, a signature or a code.", "sortOrder": 7, "isActive": true, "placeholder": true },
-  { "id": "hero-08", "image": "/images/hero/hero-08.jpg", "alt": "Warehouse aisles with stacked boxes and a forklift", "eyebrow": "Business Logistics", "headline": "Ship hundreds of orders in minutes.", "sub": "Bulk upload, business wallets and an API for merchants who ship every day.", "sortOrder": 8, "isActive": true, "placeholder": true },
-  { "id": "hero-09", "image": "/images/hero/hero-09.jpg", "alt": "Person holding a phone showing a parcel tracking screen, with the parcel in the other hand", "eyebrow": "Live Tracking", "headline": "Know where your package is, always.", "sub": "Updates by push, SMS and email at every milestone, from booking to doorstep.", "sortOrder": 9, "isActive": true, "placeholder": true },
-  { "id": "hero-10", "image": "/images/hero/hero-10.jpg", "alt": "Air cargo containers and pallets lined up on an airport tarmac", "eyebrow": "International Shipping", "headline": "Send. Ship. Deliver. Anywhere in the world.", "sub": "Local, nationwide and international shipping from one JMS account.", "sortOrder": 10, "isActive": true, "placeholder": true }
+  {
+    "id": "hero-01",
+    "image": "/images/hero/Dusk Cargo Loading Operation.png",
+    "alt": "Ground crew in JMS blue loading cargo into a freighter aircraft at dusk",
+    "eyebrow": "Air Express",
+    "headline": "Wherever it needs to go, we'll get it there.",
+    "sub": "Urgent documents and parcels flown on the fastest available connections.",
+    "sortOrder": 1,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-02",
+    "image": "/images/hero/Golden Hour Container Port.png",
+    "alt": "Container ship berthed beneath port cranes at sunset",
+    "eyebrow": "Sea Cargo",
+    "headline": "Big cargo. Fair rates. Every port we serve.",
+    "sub": "Heavy and bulky goods priced by volume, with the customs paperwork handled.",
+    "sortOrder": 2,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-03",
+    "image": "/images/hero/Golden Sunrise Highway Big Rig.png",
+    "alt": "White articulated truck on an open highway at sunrise",
+    "eyebrow": "Road Freight",
+    "headline": "Across borders by road, on schedule.",
+    "sub": "Pallets and bulk goods tracked from the loading bay to the delivery door.",
+    "sortOrder": 3,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-04",
+    "image": "/images/hero/Blue and Gold Courier at Golden Hour.png",
+    "alt": "Courier in JMS blue carrying a parcel from a branded van on a palm-lined city street",
+    "eyebrow": "Nationwide Delivery",
+    "headline": "From Calabar to every state in Nigeria.",
+    "sub": "Door-to-door parcel delivery from our head office on Akim Road, Calabar.",
+    "sortOrder": 4,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-05",
+    "image": "/images/hero/Golden-Hour Delivery Ride.png",
+    "alt": "Dispatch rider on a blue motorcycle with a delivery box riding through city traffic",
+    "eyebrow": "Local Delivery",
+    "headline": "Same-day delivery across the city.",
+    "sub": "Book a dispatch rider for pickup and delivery anywhere within Calabar.",
+    "sortOrder": 5,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-06",
+    "image": "/images/hero/Warehouse Worker Scanning Package.png",
+    "alt": "Hub worker in a high-visibility vest scanning a parcel beside a sorting conveyor",
+    "eyebrow": "Hub Operations",
+    "headline": "Every parcel scanned. Every step tracked.",
+    "sub": "Each handover is scanned, so every step appears on your tracking timeline.",
+    "sortOrder": 6,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-07",
+    "image": "/images/hero/Golden-Hour Package Handoff.png",
+    "alt": "Smiling courier handing a parcel to a woman at her front door",
+    "eyebrow": "Doorstep Delivery",
+    "headline": "Your package. Our priority.",
+    "sub": "We collect from your door and deliver with proof: a photo, a signature or a code.",
+    "sortOrder": 7,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-08",
+    "image": "/images/hero/Warehouse Operations in Golden Light.png",
+    "alt": "Warehouse manager with a tablet between stacked shelves while a forklift works",
+    "eyebrow": "Business Logistics",
+    "headline": "Ship hundreds of orders in minutes.",
+    "sub": "Bulk upload, business wallets and an API for merchants who ship every day.",
+    "sortOrder": 8,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-09",
+    "image": "/images/hero/Golden Route on a Smartphone Map.png",
+    "alt": "Hand holding a phone showing a delivery route, with a parcel on the table",
+    "eyebrow": "Live Tracking",
+    "headline": "Know where your package is, always.",
+    "sub": "Updates by push, SMS and email at every milestone, from booking to doorstep.",
+    "sortOrder": 9,
+    "isActive": true,
+    "placeholder": false
+  },
+  {
+    "id": "hero-10",
+    "image": "/images/hero/Sunset Cargo Apron Operations.png",
+    "alt": "Air cargo pallets lined up on an airport apron at sunset as a plane takes off",
+    "eyebrow": "International Shipping",
+    "headline": "Send. Ship. Deliver. Anywhere in the world.",
+    "sub": "Local, nationwide and international shipping from one JMS account.",
+    "sortOrder": 10,
+    "isActive": true,
+    "placeholder": false
+  }
 ]

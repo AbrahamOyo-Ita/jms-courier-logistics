@@ -1,6 +1,34 @@
 [
-  { "id": "parcels-delivered", "value": "[PLACEHOLDER]", "label": "Parcels delivered", "sortOrder": 1, "isActive": true, "placeholder": true },
-  { "id": "customers-served", "value": "[PLACEHOLDER]", "label": "Customers served", "sortOrder": 2, "isActive": true, "placeholder": true },
-  { "id": "on-time-rate", "value": "[PLACEHOLDER]", "label": "On-time delivery rate", "sortOrder": 3, "isActive": true, "placeholder": true },
-  { "id": "years-operating", "value": "[PLACEHOLDER]", "label": "Years in operation", "sortOrder": 4, "isActive": true, "placeholder": true }
+  {
+    "id": "parcels-delivered",
+    "value": "[PLACEHOLDER]",
+    "label": "Parcels delivered",
+    "sortOrder": 1,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "customers-served",
+    "value": "[PLACEHOLDER]",
+    "label": "Customers served",
+    "sortOrder": 2,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "on-time-rate",
+    "value": "[PLACEHOLDER]",
+    "label": "On-time delivery rate",
+    "sortOrder": 3,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "years-operating",
+    "value": "[PLACEHOLDER]",
+    "label": "Years in operation",
+    "sortOrder": 4,
+    "isActive": true,
+    "placeholder": true
+  }
 ]

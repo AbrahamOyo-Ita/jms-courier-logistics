@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Check, MessageCircle, Quote } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, MessageCircle, Quote } from "lucide-react";
 
 import { PARTNER_TRACKS, PILLARS } from "@/content/home";
 import { brand } from "@/lib/config/brand";
 import type { BlogPostCard, Faq, Testimonial } from "@/lib/content/schema";
 import { whatsappUrl } from "@/lib/marketing/contact";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -17,14 +16,13 @@ export function WhyJms() {
   return (
     <Section labelledBy="why-heading">
       <div className="flex flex-col gap-10">
-        <div id="why-heading">
-          <SectionHeading
-            eyebrow="Why JMS"
-            title={brand.lines.pillars}
-            highlight={["Secure."]}
-            description={brand.tagline}
-          />
-        </div>
+        <SectionHeading
+          headingId="why-heading"
+          eyebrow="Why JMS"
+          title={brand.lines.pillars}
+          highlight={["Secure."]}
+          description={brand.tagline}
+        />
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {PILLARS.map((p, i) => {
             const Icon = p.icon;
@@ -73,9 +71,12 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
     <Section labelledBy="testimonials-heading" tone="white">
       <div className="flex flex-col gap-10">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div id="testimonials-heading">
-            <SectionHeading eyebrow="Customer stories" title="What our customers say." highlight={["customers"]} />
-          </div>
+          <SectionHeading
+            headingId="testimonials-heading"
+            eyebrow="Customer stories"
+            title="What our customers say."
+            highlight={["customers"]}
+          />
           {items.some((t) => t.placeholder) ? (
             <Badge variant="placeholder">[PLACEHOLDER: replace with real customer reviews]</Badge>
           ) : null}
@@ -104,14 +105,13 @@ export function PartnerCta() {
   return (
     <Section labelledBy="partner-heading">
       <div className="flex flex-col gap-10">
-        <div id="partner-heading">
-          <SectionHeading
-            eyebrow="Partner with JMS"
-            title="Grow with us, on two wheels or a whole fleet."
-            highlight={["Grow with us"]}
-            description="Every application is reviewed by the JMS partner team before you can take jobs."
-          />
-        </div>
+        <SectionHeading
+          headingId="partner-heading"
+          eyebrow="Partner with JMS"
+          title="Grow with us, on two wheels or a whole fleet."
+          highlight={["Grow with us"]}
+          description="Every application is reviewed by the JMS partner team before you can take jobs."
+        />
         <div className="grid gap-4 lg:grid-cols-2">
           {PARTNER_TRACKS.map((p, i) => {
             const Icon = p.icon;
@@ -175,27 +175,31 @@ export function FaqPreview({ faqs }: { faqs: Faq[] }) {
     <Section labelledBy="faq-heading" tone="white">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16">
         <div className="flex flex-col gap-6">
-          <div id="faq-heading">
-            <SectionHeading
-              eyebrow="FAQ"
-              title="Questions people ask before they ship."
-              highlight={["before they ship"]}
-            />
-          </div>
+          <SectionHeading
+            headingId="faq-heading"
+            eyebrow="FAQ"
+            title="Questions people ask before they ship."
+            highlight={["before they ship"]}
+          />
           <Button asChild variant="outline" arrow className="w-fit">
             <Link href="/faq">See all questions</Link>
           </Button>
         </div>
-        <Accordion type="single" collapsible className="flex flex-col">
+        {/* Native disclosure: works without JavaScript and keeps every answer in the HTML. */}
+        <div className="flex flex-col divide-y divide-slate-100 border-y border-slate-100">
           {top.map((f) => (
-            <AccordionItem key={f.id} value={f.id} className="border-slate-100">
-              <AccordionTrigger className="py-5 text-left font-display text-lg font-semibold text-slate-900 hover:no-underline">
+            <details key={f.id} name="home-faq" className="group">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 font-display text-lg font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
                 {f.question}
-              </AccordionTrigger>
-              <AccordionContent className="pb-5 text-base leading-relaxed text-slate-600">{f.answer}</AccordionContent>
-            </AccordionItem>
+                <ChevronDown
+                  aria-hidden
+                  className="size-5 shrink-0 text-slate-600 transition-transform duration-200 group-open:rotate-180"
+                />
+              </summary>
+              <p className="pb-5 text-base leading-relaxed text-slate-600">{f.answer}</p>
+            </details>
           ))}
-        </Accordion>
+        </div>
       </div>
     </Section>
   );
@@ -214,13 +218,12 @@ export function BlogCards({ posts }: { posts: BlogPostCard[] }) {
     <Section labelledBy="blog-heading">
       <div className="flex flex-col gap-10">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div id="blog-heading">
-            <SectionHeading
-              eyebrow="From the blog"
-              title="Shipping guides and JMS news."
-              highlight={["Shipping guides"]}
-            />
-          </div>
+          <SectionHeading
+            headingId="blog-heading"
+            eyebrow="From the blog"
+            title="Shipping guides and JMS news."
+            highlight={["Shipping guides"]}
+          />
           <Button asChild variant="outline" arrow>
             <Link href="/blog">All articles</Link>
           </Button>

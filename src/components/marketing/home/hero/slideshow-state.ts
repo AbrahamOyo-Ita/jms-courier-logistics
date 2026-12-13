@@ -19,6 +19,8 @@ export type SlideshowAction =
   | { type: "unloaded"; index: number }
   | { type: "go"; index: number }
   | { type: "step"; delta: 1 | -1 }
+  /** Autoplay timer ended. Ignored while a slide the user asked for is still loading. */
+  | { type: "advance" }
   | { type: "settled" };
 
 export function initialSlideshow(count: number): SlideshowState {
@@ -50,6 +52,8 @@ export function slideshowReducer(s: SlideshowState, a: SlideshowAction): Slidesh
       return go(s, a.index);
     case "step":
       return go(s, (s.target ?? s.current) + a.delta);
+    case "advance":
+      return s.target !== null ? s : go(s, s.current + 1);
     case "settled":
       return s.previous === null ? s : { ...s, previous: null };
   }

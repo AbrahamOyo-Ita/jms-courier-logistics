@@ -80,7 +80,7 @@ export function Statement() {
  * §4 Proof row. The stat card shows a CMS figure only when one is available; until JMS
  * supplies real figures it shows the coverage levels, which are facts.
  */
-export function ProofRow({ stat, showPlaceholderLabel }: { stat: Stat | undefined; showPlaceholderLabel: boolean }) {
+export function ProofRow({ stat }: { stat: Stat | undefined }) {
   return (
     <section aria-labelledby="proof-heading" className="pb-16 md:pb-24">
       <h2 id="proof-heading" className="sr-only">
@@ -89,17 +89,12 @@ export function ProofRow({ stat, showPlaceholderLabel }: { stat: Stat | undefine
       <div className="mx-auto grid max-w-[1440px] gap-4 px-5 md:grid-cols-2 md:px-10 lg:grid-cols-[1fr_1fr_1.15fr] lg:gap-5">
         <figure className="relative min-h-[420px] overflow-hidden rounded-[28px] bg-slate-100 md:row-span-2 lg:row-span-1">
           <Image
-            src="/images/home/proof-rider.jpg"
-            alt="JMS dispatch rider with a delivery motorcycle"
+            src="/images/hero/Blue and Gold Courier at Golden Hour.png"
+            alt="JMS courier carrying a parcel from a branded delivery van"
             fill
             sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover object-[30%_50%]"
           />
-          {showPlaceholderLabel ? (
-            <Badge variant="placeholder" className="absolute top-4 left-4">
-              [PLACEHOLDER: rider photo]
-            </Badge>
-          ) : null}
           <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/90 p-4 text-sm font-medium text-slate-900 backdrop-blur">
             {brand.lines.anytime} Local, nationwide and international.
           </figcaption>
@@ -125,7 +120,7 @@ export function ProofRow({ stat, showPlaceholderLabel }: { stat: Stat | undefine
             </>
           )}
           <p className="text-slate-600">
-            {stat && !stat.placeholder
+            {stat
               ? brand.lines.connection
               : "Levels of coverage from one account: local delivery in Calabar, nationwide across Nigeria, and international."}
           </p>

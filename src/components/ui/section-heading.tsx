@@ -27,6 +27,8 @@ type SectionHeadingProps = {
   align?: "left" | "center";
   tone?: "light" | "dark";
   as?: "h1" | "h2" | "h3";
+  /** id for the heading element, so a section can point aria-labelledby at it. */
+  headingId?: string;
   size?: "display" | "title";
   className?: string;
   actions?: React.ReactNode;
@@ -40,6 +42,7 @@ function SectionHeading({
   align = "left",
   tone = "light",
   as: Heading = "h2",
+  headingId,
   size = "display",
   className,
   actions,
@@ -52,6 +55,7 @@ function SectionHeading({
     >
       {eyebrow ? <Eyebrow tone={tone === "dark" ? "dark" : "light"}>{eyebrow}</Eyebrow> : null}
       <Heading
+        id={headingId}
         className={cn(
           "max-w-[22ch] font-bold text-balance",
           size === "display" ? "text-display" : "text-title",

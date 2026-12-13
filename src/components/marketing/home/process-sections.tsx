@@ -13,13 +13,12 @@ export function HowItWorks() {
   return (
     <Section labelledBy="how-heading" tone="white">
       <div className="flex flex-col gap-12 md:gap-16">
-        <div id="how-heading">
-          <SectionHeading
-            eyebrow="How it works"
-            title="Four steps from your door to theirs."
-            highlight={["Four steps"]}
-          />
-        </div>
+        <SectionHeading
+          headingId="how-heading"
+          eyebrow="How it works"
+          title="Four steps from your door to theirs."
+          highlight={["Four steps"]}
+        />
         <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           <span
             aria-hidden
@@ -143,13 +142,12 @@ export function TierComparison({
     <Section labelledBy="tiers-heading">
       <div className="flex flex-col gap-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div id="tiers-heading">
-            <SectionHeading
-              eyebrow="Compare services"
-              title="Pick the speed and price that fit."
-              highlight={["speed and price"]}
-            />
-          </div>
+          <SectionHeading
+            headingId="tiers-heading"
+            eyebrow="Compare services"
+            title="Pick the speed and price that fit."
+            highlight={["speed and price"]}
+          />
           {anyPlaceholder ? (
             <Badge variant="placeholder">[PLACEHOLDER transit times: awaiting JMS confirmation]</Badge>
           ) : null}

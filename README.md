@@ -21,24 +21,24 @@ pnpm dev                         # http://localhost:3000
 
 Useful pages in development:
 
-| URL | What |
-|---|---|
-| `/dev/ui` | Component library: every component and state, light and dark |
+| URL                                            | What                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `/dev/ui`                                      | Component library: every component and state, light and dark                  |
 | `/app`, `/biz`, `/rider`, `/partner`, `/admin` | Portal app shells (dev preview shows all portals until auth lands in Phase 2) |
-| `/~offline` | Offline fallback page |
-| `/manifest.webmanifest` | Web App Manifest |
+| `/~offline`                                    | Offline fallback page                                                         |
+| `/manifest.webmanifest`                        | Web App Manifest                                                              |
 
 ## Scripts
 
-| Command | Does |
-|---|---|
-| `pnpm dev` | Dev server (Turbopack). The service worker is disabled in dev. |
-| `pnpm build` / `pnpm start` | Production build (webpack, needed by Serwist) and server. |
-| `pnpm check` | Type check, lint and unit tests. |
-| `pnpm test` | Unit tests (Vitest). |
-| `pnpm e2e:install` then `pnpm e2e` | Playwright on Pixel 7, iPhone 14 and desktop Chrome against a production build. |
-| `pnpm pwa:assets` | Regenerate icons and iOS splash screens from `public/brand/jms-mark.svg`. |
-| `pnpm db:start` / `pnpm db:reset` / `pnpm db:types` | Local Supabase (needs Docker), apply migrations, regenerate DB types. |
+| Command                                             | Does                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm dev`                                          | Dev server (Turbopack). The service worker is disabled in dev.                  |
+| `pnpm build` / `pnpm start`                         | Production build (webpack, needed by Serwist) and server.                       |
+| `pnpm check`                                        | Type check, lint and unit tests.                                                |
+| `pnpm test`                                         | Unit tests (Vitest).                                                            |
+| `pnpm e2e:install` then `pnpm e2e`                  | Playwright on Pixel 7, iPhone 14 and desktop Chrome against a production build. |
+| `pnpm pwa:assets`                                   | Regenerate icons and iOS splash screens from `public/brand/jms-mark.svg`.       |
+| `pnpm db:start` / `pnpm db:reset` / `pnpm db:types` | Local Supabase (needs Docker), apply migrations, regenerate DB types.           |
 
 ## Testing the PWA
 

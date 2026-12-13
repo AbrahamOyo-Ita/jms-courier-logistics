@@ -27,14 +27,13 @@ export function TrackingShowcase() {
     <Section labelledBy="tracking-heading">
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div className="flex flex-col gap-8">
-          <div id="tracking-heading">
-            <SectionHeading
-              eyebrow="Live tracking"
-              title="Know where your package is, always."
-              highlight={["always"]}
-              description="Every handover is scanned and added to your timeline. These are the milestones you will see, in order:"
-            />
-          </div>
+          <SectionHeading
+            headingId="tracking-heading"
+            eyebrow="Live tracking"
+            title="Know where your package is, always."
+            highlight={["always"]}
+            description="Every handover is scanned and added to your timeline. These are the milestones you will see, in order:"
+          />
           <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {MILESTONES.map((m, i) => (
               <li key={m} className="flex gap-3">
@@ -85,15 +84,14 @@ export function BusinessBand() {
     <Section labelledBy="business-heading" tone="dark">
       <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div className="flex flex-col gap-8">
-          <div id="business-heading">
-            <SectionHeading
-              tone="dark"
-              eyebrow="For businesses"
-              title="Ship hundreds of orders in minutes."
-              highlight={["hundreds of orders"]}
-              description="A business account is built for merchants and teams that ship every day."
-            />
-          </div>
+          <SectionHeading
+            headingId="business-heading"
+            tone="dark"
+            eyebrow="For businesses"
+            title="Ship hundreds of orders in minutes."
+            highlight={["hundreds of orders"]}
+            description="A business account is built for merchants and teams that ship every day."
+          />
           <ul className="grid gap-4 sm:grid-cols-2">
             {BUSINESS_FEATURES.map((f) => (
               <li key={f.title} className="flex gap-3">
@@ -160,14 +158,13 @@ export function BuyAndShip() {
     <Section labelledBy="buyship-heading">
       <div className="flex flex-col gap-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div id="buyship-heading">
-            <SectionHeading
-              eyebrow="Buy & Ship"
-              title="Shop overseas stores. We bring it home."
-              highlight={["We bring it home"]}
-              description="Some stores won't ship to Nigeria or Ghana, or won't take your card. Send us the link and we handle the purchase and the delivery."
-            />
-          </div>
+          <SectionHeading
+            headingId="buyship-heading"
+            eyebrow="Buy & Ship"
+            title="Shop overseas stores. We bring it home."
+            highlight={["We bring it home"]}
+            description="Some stores won't ship to Nigeria or Ghana, or won't take your card. Send us the link and we handle the purchase and the delivery."
+          />
           <Button asChild arrow size="lg">
             <Link href="/services/buy-and-ship">Start a Buy & Ship request</Link>
           </Button>
@@ -194,14 +191,13 @@ export function InstallApp({ qrSvg, siteUrl }: { qrSvg: string; siteUrl: string 
     <Section labelledBy="install-heading" tone="white" className="overflow-hidden">
       <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div className="flex flex-col gap-8">
-          <div id="install-heading">
-            <SectionHeading
-              eyebrow="The JMS app"
-              title="Your shipments, on your home screen."
-              highlight={["home screen"]}
-              description="Install JMS straight from your browser. There's nothing to download from an app store, it takes a few seconds and it updates itself."
-            />
-          </div>
+          <SectionHeading
+            headingId="install-heading"
+            eyebrow="The JMS app"
+            title="Your shipments, on your home screen."
+            highlight={["home screen"]}
+            description="Install JMS straight from your browser. There's nothing to download from an app store, it takes a few seconds and it updates itself."
+          />
           <ul className="grid gap-5 sm:grid-cols-2">
             {APP_FEATURES.map((f) => {
               const Icon = f.icon;

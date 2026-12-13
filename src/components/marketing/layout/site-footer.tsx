@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
@@ -57,10 +58,10 @@ export function SiteFooter() {
   return (
     <footer className="px-3 pb-3 md:px-4 md:pb-4">
       <div className="rounded-[28px] bg-navy-950 text-white">
-        <div className="mx-auto grid max-w-[1560px] gap-12 px-6 pt-14 pb-10 md:px-10 lg:grid-cols-[minmax(280px,360px)_1fr] lg:gap-16 lg:pt-20">
+        <div className="mx-auto grid max-w-[1560px] grid-cols-[minmax(0,1fr)] gap-12 px-6 pt-14 pb-10 md:px-10 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:gap-16 lg:pt-20">
           <div className="flex flex-col gap-6">
             <Link href="/" aria-label="JMS Courier & Logistics, home" className="w-fit">
-              <Logo tone="white" className="h-10" />
+              <Logo tone="white" className="h-16" />
             </Link>
             <p className="font-display text-xl font-bold text-gold-400">{brand.tagline}</p>
             <p className="text-sm leading-relaxed text-white/75">
@@ -121,8 +122,10 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mx-auto grid max-w-[1560px] gap-8 border-t border-white/10 px-6 py-10 md:px-10 lg:grid-cols-[1fr_auto] lg:items-end">
-          <NewsletterForm className="max-w-xl" />
+        <div className="mx-auto grid max-w-[1560px] grid-cols-[minmax(0,1fr)] gap-8 border-t border-white/10 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <Suspense>
+            <NewsletterForm className="max-w-xl" />
+          </Suspense>
           <div className="flex flex-col gap-4 lg:items-end">
             <FooterInstall />
             <div className="flex flex-col gap-2 lg:items-end">

@@ -235,7 +235,7 @@ export function HeroSlideshow({
                             animationPlayState: paused ? "paused" : "running",
                             ["--hero-slide-ms" as string]: `${SLIDE_MS}ms`,
                           }}
-                          onAnimationEnd={() => dispatch({ type: "step", delta: 1 })}
+                          onAnimationEnd={() => dispatch({ type: "advance" })}
                         />
                       ) : (
                         <span className="absolute inset-0 rounded-full bg-white" />

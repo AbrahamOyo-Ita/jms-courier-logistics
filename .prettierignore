@@ -9,3 +9,7 @@ test-results
 supabase/.temp
 docs/BUILD_PROMPT.md
 CLAUDE.md
+data/geo/*.geojson
+supabase/config.jsonc
+supabase/seed.sql
+src/content/geo/west-africa.ts

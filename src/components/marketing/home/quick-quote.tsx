@@ -166,7 +166,9 @@ function QuoteForm({ options }: { options: QuoteFormOptions }) {
           )}
         </Field>
         <Field label="Weight (kg)" error={err("weightKg")} required>
-          {({ invalid: _invalid, ...p }) => <input {...p} {...register("weightKg")} inputMode="decimal" placeholder="2.5" className={control} />}
+          {({ invalid: _invalid, ...p }) => (
+            <input {...p} {...register("weightKg")} inputMode="decimal" placeholder="2.5" className={control} />
+          )}
         </Field>
         <div className="grid grid-cols-3 gap-2 md:col-span-1 xl:col-span-2">
           {(
@@ -177,7 +179,9 @@ function QuoteForm({ options }: { options: QuoteFormOptions }) {
             ] as const
           ).map(([name, label, ph]) => (
             <Field key={name} label={label} error={err(name)} required>
-              {({ invalid: _invalid, ...p }) => <input {...p} {...register(name)} inputMode="decimal" placeholder={ph} className={control} />}
+              {({ invalid: _invalid, ...p }) => (
+                <input {...p} {...register(name)} inputMode="decimal" placeholder={ph} className={control} />
+              )}
             </Field>
           ))}
         </div>
@@ -357,13 +361,19 @@ function NotifyMe({ defaultOrigin, onClose }: { defaultOrigin: string; onClose: 
         Tell us where you need to ship. We&apos;ll email you when the route opens.
       </p>
       <Field label="From (city)" error={errors.originCity} required>
-        {({ invalid: _invalid, ...p }) => <input {...p} name="originCity" defaultValue={defaultOrigin} className={control} />}
+        {({ invalid: _invalid, ...p }) => (
+          <input {...p} name="originCity" defaultValue={defaultOrigin} className={control} />
+        )}
       </Field>
       <Field label="To (city)" error={errors.destinationCity} required>
-        {({ invalid: _invalid, ...p }) => <input {...p} name="destinationCity" placeholder="e.g. London" className={control} />}
+        {({ invalid: _invalid, ...p }) => (
+          <input {...p} name="destinationCity" placeholder="e.g. London" className={control} />
+        )}
       </Field>
       <Field label="Email" error={errors.email} required>
-        {({ invalid: _invalid, ...p }) => <input {...p} name="email" type="email" autoComplete="email" className={control} />}
+        {({ invalid: _invalid, ...p }) => (
+          <input {...p} name="email" type="email" autoComplete="email" className={control} />
+        )}
       </Field>
       <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" defaultValue="" />
       <Button type="submit" loading={pending} className="md:mt-[26px]">

@@ -20,8 +20,8 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "map:data": "node scripts/build-map-data.mjs",
-    "photos:placeholder": "node scripts/generate-placeholder-photos.mjs",
-    "content:seed": "node scripts/build-content-seed.mjs"
+    "content:seed": "node scripts/build-content-seed.mjs",
+    "brand:assets": "node scripts/prepare-brand-assets.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.15",
@@ -67,6 +67,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "jsdom": "^31.2.0",
+    "lighthouse": "^13.8.0",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "serwist": "^9.6.0",

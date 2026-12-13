@@ -108,7 +108,7 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
             aria-label="JMS Courier & Logistics, home"
             className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
-            <Logo tone={dark ? "white" : "colour"} priority className="h-8 md:h-9" />
+            <Logo tone={dark ? "white" : "colour"} priority className="h-11 md:h-12" />
           </Link>
 
           <DesktopNav tone={tone} pathname={pathname} />

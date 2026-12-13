@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { brand, siteUrl } from "@/lib/config/brand";
@@ -93,75 +94,118 @@ export default async function HomePage() {
         ]}
       />
 
+      {/* Each section below the hero sits in its own Suspense boundary: React hydrates
+          dehydrated boundaries at a lower, time-sliced priority, so the static page no
+          longer hydrates in one long blocking task (Lighthouse TBT). */}
       {/* 1 */}
       <HeroSlideshow slides={slides} showPlaceholderLabel={placeholders} />
       {/* 2 */}
-      <LogoMarquee logos={logos} />
+      <Suspense>
+        <LogoMarquee logos={logos} />
+      </Suspense>
       {/* 3 */}
-      <Statement />
+      <Suspense>
+        <Statement />
+      </Suspense>
       {/* 4 */}
-      <ProofRow stat={stats[0]} showPlaceholderLabel={placeholders} />
+      <Suspense>
+        <ProofRow stat={stats[0]} />
+      </Suspense>
       {/* 5 */}
-      <Section id="quote" labelledBy="quote-heading" tone="white" className="scroll-mt-28">
-        <div className="flex flex-col gap-10">
-          <div id="quote-heading">
+      <Suspense>
+        <Section id="quote" labelledBy="quote-heading" tone="white" className="scroll-mt-28">
+          <div className="flex flex-col gap-10">
             <SectionHeading
+              headingId="quote-heading"
               eyebrow="Quick quote"
               title="Price it, then book it."
               highlight={["book it"]}
               description="Only routes we serve today are listed, and every price comes from the same pricing engine used at checkout."
             />
+            <Suspense>
+              <QuickQuote options={quoteFormOptions(net)} />
+            </Suspense>
           </div>
-          <QuickQuote options={quoteFormOptions(net)} />
-        </div>
-      </Section>
+        </Section>
+      </Suspense>
       {/* 6 */}
-      <MarqueeBand />
+      <Suspense>
+        <MarqueeBand />
+      </Suspense>
       {/* 7 */}
-      <Section labelledBy="services-heading" tone="dark">
-        <div className="flex flex-col gap-4">
-          <div id="services-heading">
+      <Suspense>
+        <Section labelledBy="services-heading" tone="dark">
+          <div className="flex flex-col gap-4">
             <SectionHeading
+              headingId="services-heading"
               tone="dark"
               eyebrow="Our services"
               title="Everything you need to move goods."
               highlight={["move goods"]}
             />
+            <Suspense>
+              <ServicesCarousel />
+            </Suspense>
           </div>
-          <ServicesCarousel showPlaceholderLabel={placeholders} />
-        </div>
-      </Section>
+        </Section>
+      </Suspense>
       {/* 8 */}
-      <HowItWorks />
+      <Suspense>
+        <HowItWorks />
+      </Suspense>
       {/* 9 */}
-      <TierComparison
-        air={windows.get("air_express") ?? null}
-        road={windows.get("road") ?? null}
-        sea={windows.get("sea") ?? null}
-        local={localWindow(net)}
-      />
+      <Suspense>
+        <TierComparison
+          air={windows.get("air_express") ?? null}
+          road={windows.get("road") ?? null}
+          sea={windows.get("sea") ?? null}
+          local={localWindow(net)}
+        />
+      </Suspense>
       {/* 10 */}
-      <CoverageSection net={net} offices={offices} corridors={corridors} showPlaceholderLabel={placeholders} />
+      <Suspense>
+        <CoverageSection net={net} offices={offices} corridors={corridors} showPlaceholderLabel={placeholders} />
+      </Suspense>
       {/* 11 */}
-      <TrackingShowcase />
+      <Suspense>
+        <TrackingShowcase />
+      </Suspense>
       {/* 12 */}
-      <BusinessBand />
+      <Suspense>
+        <BusinessBand />
+      </Suspense>
       {/* 13 */}
-      <BuyAndShip />
+      <Suspense>
+        <BuyAndShip />
+      </Suspense>
       {/* 14 */}
-      <InstallApp qrSvg={qrSvg(url)} siteUrl={url} />
+      <Suspense>
+        <InstallApp qrSvg={qrSvg(url)} siteUrl={url} />
+      </Suspense>
       {/* 15 */}
-      <WhyJms />
+      <Suspense>
+        <WhyJms />
+      </Suspense>
       {/* 16 */}
-      <Testimonials items={testimonials} />
+      <Suspense>
+        <Testimonials items={testimonials} />
+      </Suspense>
       {/* 17 */}
-      <PartnerCta />
+      <Suspense>
+        <PartnerCta />
+      </Suspense>
       {/* 18 */}
-      <FaqPreview faqs={faqs} />
+      <Suspense>
+        <FaqPreview faqs={faqs} />
+      </Suspense>
       {/* 19 */}
-      <BlogCards posts={posts} />
+      <Suspense>
+        <BlogCards posts={posts} />
+      </Suspense>
       {/* 20 */}
-      <FinalCta />
+      <Suspense>
+        <FinalCta />
+      </Suspense>
     </main>
   );
 }
