@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ROLES, homePortal, isRole, isStaffRole, portalForPath, portalsForRoles } from "./roles";
-import { PORTAL_NAV, activeHref, mobileTabsFor, navFor } from "./navigation";
+import { PORTAL_NAV, activeHref, mobileTabBar, mobileTabsFor, navFor } from "./navigation";
 
 describe("roles → portals", () => {
   it("sends each role to the right home portal", () => {
@@ -36,6 +36,17 @@ describe("navigation", () => {
     for (const portal of Object.keys(PORTAL_NAV) as (keyof typeof PORTAL_NAV)[]) {
       expect(mobileTabsFor(portal, [...ROLES]).length).toBeLessThanOrEqual(5);
     }
+  });
+  it("puts each portal's main action in the centre of the tab bar", () => {
+    expect(mobileTabBar("app", ["customer"]).fab?.href).toBe("/app/ship/new");
+    expect(mobileTabBar("biz", ["merchant_owner"]).fab?.href).toBe("/biz/shipments/new");
+    expect(mobileTabBar("rider", ["rider"]).fab?.href).toBe("/rider/scan");
+    expect(mobileTabBar("partner", ["partner_admin"]).fab?.href).toBe("/partner/handover");
+    expect(mobileTabBar("admin", ["super_admin"]).fab?.href).toBe("/admin/hub");
+    const app = mobileTabBar("app", ["customer"]);
+    expect([app.left.length, app.right.length]).toEqual([2, 2]);
+    // Too few tabs for a centre button: plain tabs only.
+    expect(mobileTabBar("admin", ["finance_officer"]).fab).toBeNull();
   });
   it("filters admin menus by role", () => {
     const finance = navFor("admin", ["finance_officer"]).map((i) => i.href);

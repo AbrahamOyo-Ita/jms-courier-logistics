@@ -1,15 +1,21 @@
 import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "DENY" },
-  // Camera for scanning/POD/KYC, geolocation for riders; nothing else.
-  { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=(), payment=(self)" },
-];
+import { securityHeaders } from "./src/lib/security/headers";
+
+const headers = securityHeaders({
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  posthogHost: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+  dev: process.env.NODE_ENV === "development",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+});
+
 
 const nextConfig: NextConfig = {
+  // A dedicated dev output directory prevents simultaneous builds or previews
+  // from replacing the client reference manifests of a running server.
+  distDir: process.env.NEXT_BUILD_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
@@ -28,7 +34,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers },
       {
         source: "/sw.js",
         headers: [
@@ -52,4 +58,16 @@ const withSerwist = withSerwistInit({
   additionalPrecacheEntries: [{ url: "/~offline", revision: process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()) }],
 });
 
-export default withSerwist(nextConfig);
+// Sentry only uploads source maps when SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT are
+// set (Vercel build); otherwise the build is unchanged apart from the runtime SDK.
+const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT);
+
+export default withSentryConfig(withSerwist(nextConfig), {
+  org: process.env.SENTRY_ORG || undefined,
+  project: process.env.SENTRY_PROJECT || undefined,
+  authToken: process.env.SENTRY_AUTH_TOKEN || undefined,
+  silent: !process.env.CI,
+  telemetry: false,
+  sourcemaps: { disable: !sentryUpload, deleteSourcemapsAfterUpload: true },
+  widenClientFileUpload: sentryUpload,
+});

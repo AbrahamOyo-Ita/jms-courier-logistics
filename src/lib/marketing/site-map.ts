@@ -46,7 +46,7 @@ export const SERVICE_PAGES: NavLink[] = [
   {
     href: "/services/local-delivery",
     label: "Local Delivery",
-    description: "Dispatch riders across Calabar.",
+    description: "Same-day dispatch riders in the city.",
     icon: Bike,
   },
   {
@@ -235,9 +235,9 @@ export const SEARCH_PAGES: (NavLink & { group: string; keywords?: string[] })[] 
   {
     group: "Company",
     href: "/network/offices/calabar",
-    label: "Calabar head office",
+    label: "JMS office, 5 Akim Road",
     icon: DoorOpen,
-    keywords: ["akim road", "drop off"],
+    keywords: ["akim road", "calabar", "drop off", "office"],
   },
   { group: "Company", href: "/contact", label: "Contact us", icon: LifeBuoy, keywords: ["phone", "email", "whatsapp"] },
   { group: "Partners", href: "/partners/riders", label: "Become a rider", icon: Bike },

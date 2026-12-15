@@ -59,5 +59,5 @@ export interface AddressSearchProvider {
   ): Promise<AddressSuggestion[]>;
 }
 
-/** Calabar head office area, used as the default map centre. Exact geo is a client input. */
-export const CALABAR_CENTER: LngLat = { lng: 8.3417, lat: 4.9757 };
+/** Geographic centre of Nigeria, used as a neutral default map centre (JMS is not positioned around one city). */
+export const DEFAULT_MAP_CENTER: LngLat = { lng: 8.6753, lat: 9.082 };

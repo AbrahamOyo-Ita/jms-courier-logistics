@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
 
 import { siteUrl } from "@/lib/config/brand";
+import { marketingPaths } from "@/lib/marketing/sitemap";
+import { getOffices } from "@/server/network/repository";
 
-/**
- * Public pages that exist today. Phase 1B adds the remaining marketing pages, blog
- * posts and help articles as they are built (only live URLs belong here).
- */
-export default function sitemap(): MetadataRoute.Sitemap {
+/** Every live public page (src/lib/marketing/sitemap). Portals and tracking results are excluded. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  return [{ url: `${base}/`, changeFrequency: "weekly", priority: 1 }];
+  return marketingPaths(process.env, await getOffices()).map((e) => ({
+    url: `${base}${e.path === "/" ? "/" : e.path}`,
+    changeFrequency: e.changeFrequency,
+    priority: e.priority,
+  }));
 }

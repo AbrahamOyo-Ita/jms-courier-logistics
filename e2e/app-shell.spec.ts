@@ -22,7 +22,7 @@ test.describe("portal app shell", () => {
   test("every portal renders its shell with notifications bell", async ({ page }) => {
     for (const path of ["/app", "/biz", "/rider", "/partner", "/admin"]) {
       await page.goto(path);
-      await expect(page.getByRole("link", { name: "Notifications" })).toBeVisible();
+      await expect(page.locator('a[data-slot="icon-button"][aria-label="Notifications"]')).toBeVisible();
       await expect(page.locator("main#main")).toBeVisible();
     }
   });

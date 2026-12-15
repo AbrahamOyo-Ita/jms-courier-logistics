@@ -127,10 +127,50 @@ export function HeroSlideshow({
         const dx = end - start;
         if (Math.abs(dx) > SWIPE_PX) userStep(dx < 0 ? 1 : -1);
       }}
-      className="relative isolate mx-3 mt-3 h-[min(92svh,920px)] min-h-[620px] overflow-hidden rounded-[28px] bg-navy-900 text-white md:mx-4 md:mt-4"
+      className="relative isolate w-full overflow-hidden max-md:flex max-md:flex-col max-md:bg-slate-50 max-md:bg-[radial-gradient(120%_60%_at_50%_0%,#E3EAFB_0%,rgba(244,246,250,0)_70%)] max-md:pb-10 max-md:text-navy-950 md:h-svh md:min-h-[620px] md:bg-navy-900 md:text-white"
     >
-      {/* Photo layers */}
-      <div className="absolute inset-0 -z-10">
+      {/* Phones: light editorial intro above the photo card (tablet and desktop: hidden). */}
+      <div
+        key={`m-${current.id}`}
+        className="flex flex-col items-center px-6 pt-[calc(var(--safe-top)+104px)] text-center md:hidden"
+      >
+        <span className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-slate-300/80 bg-white/70 px-4 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-slate-600 uppercase shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] backdrop-blur">
+          <span aria-hidden className="size-1.5 rounded-full bg-blue-500" />
+          {current.eyebrow}
+        </span>
+        {/* Only one of the two hero headings is displayed per breakpoint; the desktop one is the
+            document's single <h1> for crawlers, this one is a level-1 heading by role. */}
+        <p role="heading" aria-level={1} className="mt-5 max-w-[15ch] animate-fade-up font-display text-[clamp(2.15rem,9.4vw,2.75rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-navy-950 [animation-delay:60ms]">
+          <span className="sr-only">JMS Courier & Logistics. </span>
+          <Headline text={current.headline} />
+        </p>
+        <p className="mt-4 max-w-[33ch] animate-fade-up text-[15px] leading-relaxed text-slate-600 [animation-delay:120ms]">
+          {current.sub}
+        </p>
+        <div className="mt-6 flex w-full max-w-sm animate-fade-up gap-2.5 [animation-delay:180ms]">
+          <Link
+            href="/ship"
+            className="group flex h-[52px] flex-1 items-center justify-between rounded-full bg-navy-950 pr-1.5 pl-5 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(6,18,46,0.7)] outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.98] motion-safe:transition-transform"
+          >
+            Send a package
+            <span className="grid size-10 place-items-center rounded-full bg-gold-400 text-navy-950 transition-transform group-hover:rotate-45">
+              <ArrowUpRight aria-hidden className="size-4" />
+            </span>
+          </Link>
+          <Link
+            href="/track"
+            className="flex h-[52px] items-center rounded-full border border-slate-300 bg-white px-6 text-[15px] font-semibold text-navy-950 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.98] motion-safe:transition-transform"
+          >
+            Track
+          </Link>
+        </div>
+      </div>
+
+      {/*
+        Photo layers. Phones: a rounded square card in the flow. Tablet and desktop: the
+        full-bleed background behind the hero, exactly as before.
+      */}
+      <div className="relative isolate mx-4 mt-8 aspect-square overflow-hidden rounded-[30px] shadow-[0_18px_36px_-24px_rgba(6,18,46,0.4)] ring-1 ring-navy-950/5 md:absolute md:inset-0 md:-z-10 md:m-0 md:aspect-auto md:overflow-visible md:rounded-none md:shadow-none md:ring-0">
         {mounted.map((i) => (
           <SlideLayer
             key={slides[i]!.id}
@@ -142,14 +182,64 @@ export function HeroSlideshow({
           />
         ))}
         {/* Readability overlays: bottom-left navy fade plus a top band behind the nav. */}
-        <div className="absolute inset-0 z-30 bg-[linear-gradient(to_top_right,rgba(6,18,46,0.85)_0%,rgba(6,18,46,0.55)_40%,rgba(6,18,46,0)_75%)]" />
-        <div className="absolute inset-x-0 top-0 z-30 h-40 bg-gradient-to-b from-navy-950/60 to-transparent" />
+        <div className="absolute inset-0 z-30 hidden bg-[linear-gradient(to_top_right,rgba(6,18,46,0.85)_0%,rgba(6,18,46,0.55)_40%,rgba(6,18,46,0)_75%)] md:block" />
+        <div className="absolute inset-x-0 top-0 z-30 hidden h-40 bg-gradient-to-b from-navy-950/60 to-transparent md:block" />
+        {/* Phones: slide counter on the photo. */}
+        <span
+          aria-hidden
+          className="absolute top-4 right-4 z-40 rounded-full border border-white/25 bg-navy-950/35 px-2.5 py-1 font-mono text-[11px] text-white/90 tabular-nums backdrop-blur-md md:hidden"
+        >
+          {String(state.current + 1).padStart(2, "0")}/{String(count).padStart(2, "0")}
+        </span>
+      </div>
+
+      <div
+        className="mt-4 flex items-center gap-3 px-6 md:hidden"
+        onMouseEnter={() => setHoverIndicators(true)}
+        onMouseLeave={() => setHoverIndicators(false)}
+      >
+        {count > 1 && !reduced ? (
+          <button
+            type="button"
+            onClick={() => setUserPaused((p) => !p)}
+            className="grid size-10 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-navy-950 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            aria-label={userPaused ? "Play slideshow" : "Pause slideshow"}
+          >
+            {userPaused ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
+          </button>
+        ) : null}
+        <ol className="flex h-10 flex-1 items-center gap-1" aria-label="Choose a slide">
+          {slides.map((slide, i) => (
+            <li key={slide.id} className="flex h-full flex-1">
+              <button
+                type="button"
+                onClick={() => userGo(i)}
+                aria-label={`Slide ${i + 1}: ${slide.eyebrow}`}
+                aria-current={i === state.current ? "true" : undefined}
+                className="flex h-full w-full items-center rounded outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                <ProgressBar
+                  done={i < state.current}
+                  active={i === state.current}
+                  autoplay={autoplay}
+                  paused={paused}
+                  resetKey={`${slide.id}-${state.current}`}
+                  onEnd={() => dispatch({ type: "advance" })}
+                  className="h-[3px] w-full bg-slate-200"
+                  fillClassName="bg-navy-950"
+                  doneClassName="bg-navy-950/35"
+                />
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
 
       {/* Visually hidden image description for the current slide. */}
       <p className="sr-only">Background photo: {current.alt}.</p>
 
-      <div className="flex h-full flex-col justify-end gap-8 px-5 pt-28 pb-20 md:px-10 md:pb-24 lg:px-14">
+      {/* Tablet and desktop: unchanged. */}
+      <div className="hidden h-full flex-col justify-end gap-8 px-5 pt-28 pb-20 md:flex md:px-10 md:pb-24 lg:px-14">
         <div
           key={current.id}
           role="group"
@@ -162,7 +252,7 @@ export function HeroSlideshow({
               <span aria-hidden className="size-1.5 rounded-full bg-gold-400" />
               {current.eyebrow}
             </span>
-            <h1 className="line-clamp-3 max-w-[18ch] animate-fade-up text-hero font-extrabold text-balance [animation-delay:60ms] lg:line-clamp-2 lg:max-w-[16ch]">
+            <h1 className="max-w-[18ch] animate-fade-up pb-[0.1em] text-hero font-extrabold text-balance [animation-delay:60ms] lg:max-w-[20ch]">
               <span className="sr-only">JMS Courier & Logistics. </span>
               {current.headline}
             </h1>
@@ -192,14 +282,14 @@ export function HeroSlideshow({
       </div>
 
       {showPlaceholderLabel && current.placeholder ? (
-        <Badge variant="placeholder" className="absolute top-24 left-5 md:top-28 md:left-10 lg:left-14">
+        <Badge variant="placeholder" className="absolute top-24 left-5 max-md:hidden md:top-28 md:left-10 lg:left-14">
           [PLACEHOLDER: hero photo {state.current + 1}]
         </Badge>
       ) : null}
 
       {/* Indicators */}
       <div
-        className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-3 px-5 md:bottom-8"
+        className="absolute inset-x-0 bottom-8 hidden items-center justify-center gap-3 px-5 md:flex"
         onMouseEnter={() => setHoverIndicators(true)}
         onMouseLeave={() => setHoverIndicators(false)}
       >
@@ -225,23 +315,15 @@ export function HeroSlideshow({
                   aria-current={active ? "true" : undefined}
                   className="group grid h-9 place-items-center rounded-full px-0.5 outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <span className="relative block h-[3px] w-5 overflow-hidden rounded-full bg-white/30 transition-[width] duration-300 group-hover:bg-white/50 sm:w-8 md:w-10">
-                    {active ? (
-                      autoplay ? (
-                        <span
-                          key={`${slide.id}-${state.current}`}
-                          className="absolute inset-0 origin-left animate-hero-progress rounded-full bg-white motion-reduce:animate-none"
-                          style={{
-                            animationPlayState: paused ? "paused" : "running",
-                            ["--hero-slide-ms" as string]: `${SLIDE_MS}ms`,
-                          }}
-                          onAnimationEnd={() => dispatch({ type: "advance" })}
-                        />
-                      ) : (
-                        <span className="absolute inset-0 rounded-full bg-white" />
-                      )
-                    ) : null}
-                  </span>
+                  <ProgressBar
+                    done={false}
+                    active={active}
+                    autoplay={autoplay}
+                    paused={paused}
+                    resetKey={`${slide.id}-${state.current}`}
+                    onEnd={() => dispatch({ type: "advance" })}
+                    className="h-[3px] w-10 bg-white/30 transition-[width] duration-300 group-hover:bg-white/50"
+                  />
                 </button>
               </li>
             );
@@ -255,7 +337,7 @@ export function HeroSlideshow({
           <button
             type="button"
             aria-label="Quick track a parcel"
-            className="absolute top-1/2 right-0 flex h-24 w-7 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-l-2xl border border-r-0 border-white/25 bg-white/15 backdrop-blur-md outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-white md:w-8"
+            className="absolute top-1/2 right-0 hidden h-24 w-8 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-l-2xl border border-r-0 border-white/25 bg-white/15 backdrop-blur-md outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-white md:flex"
           >
             <span aria-hidden className="size-1.5 rounded-full bg-white" />
             <span aria-hidden className="size-1.5 rounded-full bg-white" />
@@ -328,7 +410,7 @@ function SlideLayer({
         src={slide.image}
         alt=""
         fill
-        sizes="(min-width: 768px) calc(100vw - 32px), calc(100vw - 24px)"
+        sizes="100vw"
         quality={72}
         priority={index === 0}
         loading={index === 0 ? undefined : "eager"}
@@ -390,5 +472,69 @@ function QuickTrack({ onTrack }: { onTrack: (id: string) => void }) {
         More tracking options <ArrowUpRight aria-hidden className="size-4" />
       </Link>
     </form>
+  );
+}
+
+/** Phones: the headline's last two words heavier, in brand blue (light background). */
+function Headline({ text }: { text: string }) {
+  const words = text.trim().split(/\s+/);
+  if (words.length < 4) return <>{text}</>;
+  const tail = words.slice(-2).join(" ");
+  return (
+    <>
+      {words.slice(0, -2).join(" ")} <span className="font-extrabold text-blue-700">{tail}</span>
+    </>
+  );
+}
+
+/**
+ * One slide's progress bar. The active bar's CSS animation is the slideshow clock:
+ * when it ends the next slide is requested (display:none bars never fire, so only the
+ * visible set, phone or desktop, drives it).
+ */
+function ProgressBar({
+  done,
+  active,
+  autoplay,
+  paused,
+  resetKey,
+  onEnd,
+  className,
+  fillClassName = "bg-white",
+  doneClassName = "bg-white/60",
+}: {
+  done: boolean;
+  active: boolean;
+  autoplay: boolean;
+  paused: boolean;
+  resetKey: string;
+  onEnd: () => void;
+  className?: string;
+  fillClassName?: string;
+  doneClassName?: string;
+}) {
+  return (
+    <span className={cn("relative block overflow-hidden rounded-full", className)}>
+      {active ? (
+        autoplay ? (
+          <span
+            key={resetKey}
+            className={cn(
+              "absolute inset-0 origin-left animate-hero-progress rounded-full motion-reduce:animate-none",
+              fillClassName,
+            )}
+            style={{
+              animationPlayState: paused ? "paused" : "running",
+              ["--hero-slide-ms" as string]: `${SLIDE_MS}ms`,
+            }}
+            onAnimationEnd={onEnd}
+          />
+        ) : (
+          <span className={cn("absolute inset-0 rounded-full", fillClassName)} />
+        )
+      ) : done ? (
+        <span className={cn("absolute inset-0 rounded-full", doneClassName)} />
+      ) : null}
+    </span>
   );
 }

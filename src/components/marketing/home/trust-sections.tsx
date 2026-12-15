@@ -81,7 +81,8 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
             <Badge variant="placeholder">[PLACEHOLDER: replace with real customer reviews]</Badge>
           ) : null}
         </div>
-        <ul className="-mx-5 flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+        {/* Swipeable on phones: focusable so keyboard users can scroll it too (WCAG 2.1.1). */}
+        <ul tabIndex={0} aria-label="Customer reviews" className="-mx-5 flex snap-x snap-mandatory rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 [scrollbar-width:none] gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
           {items.map((t) => (
             <li key={t.id} className="w-[85%] shrink-0 snap-start md:w-auto">
               <figure className="flex h-full flex-col gap-6 rounded-[28px] bg-slate-50 p-7">

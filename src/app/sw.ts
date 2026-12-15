@@ -102,6 +102,46 @@ self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") void self.skipWaiting();
 });
 
-// Push and notificationclick handlers arrive with the notification service in Phase 4.
+self.addEventListener("push", (event) => {
+  let payload: { title?: string; body?: string; url?: string } = {};
+  try {
+    payload = event.data?.json() ?? {};
+  } catch {
+    /* Ignore malformed payloads. */
+  }
+  const url = payload.url?.startsWith("/") && !payload.url.startsWith("//") ? payload.url : "/app/notifications";
+  event.waitUntil(
+    (async () => {
+      await self.registration.showNotification(payload.title ?? "JMS shipment update", {
+        body: payload.body ?? "Your shipment has a new update.",
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        data: { url },
+        tag: `jms-${url}`,
+      });
+      const nav = self.navigator as Navigator & { setAppBadge?: (count?: number) => Promise<void> };
+      await nav.setAppBadge?.().catch(() => undefined);
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const path = event.notification.data?.url;
+  const url = new URL(
+    typeof path === "string" && path.startsWith("/") && !path.startsWith("//") ? path : "/app/notifications",
+    self.location.origin,
+  ).href;
+  event.waitUntil(
+    (async () => {
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const existing = clients.find((client) => new URL(client.url).origin === self.location.origin);
+      if (existing && "focus" in existing) {
+        await existing.navigate(url);
+        await existing.focus();
+      } else await self.clients.openWindow(url);
+    })(),
+  );
+});
 
 serwist.addEventListeners();

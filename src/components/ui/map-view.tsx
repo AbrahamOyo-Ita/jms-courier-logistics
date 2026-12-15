@@ -7,7 +7,7 @@ import { MapPin, MapPinOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mapboxProvider } from "@/lib/maps/mapbox";
 import type { LngLat, MapHandle, MapMarker, MapProvider, MapRoute } from "@/lib/maps/types";
-import { CALABAR_CENTER } from "@/lib/maps/types";
+import { DEFAULT_MAP_CENTER } from "@/lib/maps/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type MapViewProps = {
@@ -29,8 +29,8 @@ type MapViewProps = {
  */
 function MapView({
   ariaLabel,
-  center = CALABAR_CENTER,
-  zoom = 11,
+  center = DEFAULT_MAP_CENTER,
+  zoom = 5.5,
   markers = [],
   routes = [],
   fit = true,

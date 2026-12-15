@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: `%s | ${brand.shortName}`,
   },
   description:
-    "Door-to-door courier and logistics from Calabar to every state in Nigeria and on to the world. Book, pay and track every parcel online.",
+    "Global logistics by road, air and sea. Door-to-door delivery across Nigeria and around the world. Book, pay and track every shipment online.",
   applicationName: brand.name,
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false },

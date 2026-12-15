@@ -1,7 +1,12 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext", "webworker"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext",
+      "webworker"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,13 +24,31 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     },
-    "types": ["@serwist/next/typings", "vitest/globals", "@testing-library/jest-dom"],
+    "types": [
+      "@serwist/next/typings",
+      "vitest/globals",
+      "@testing-library/jest-dom"
+    ],
     "noUncheckedIndexedAccess": false,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "public/sw.js", "playwright-report", "test-results"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-dev-3012/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-dev-turbo-3012/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "public/sw.js",
+    "playwright-report",
+    "test-results"
+  ]
 }

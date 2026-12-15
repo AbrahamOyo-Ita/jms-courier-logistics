@@ -7,7 +7,9 @@ import {
   Code2,
   FileText,
   House,
+  IdCard,
   LifeBuoy,
+  ListChecks,
   MapPin,
   Package,
   PackagePlus,
@@ -16,6 +18,7 @@ import {
   ScanLine,
   Settings,
   Shield,
+  ShoppingBag,
   Truck,
   Upload,
   User,
@@ -29,6 +32,8 @@ import type { NavIcon } from "@/lib/auth/navigation";
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   home: House,
+  "shopping-bag": ShoppingBag,
+  "id-card": IdCard,
   "package-plus": PackagePlus,
   package: Package,
   "map-pin": MapPin,
@@ -51,4 +56,5 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   "alert-triangle": AlertTriangle,
   "file-text": FileText,
   "badge-check": BadgeCheck,
+  "list-checks": ListChecks,
 };

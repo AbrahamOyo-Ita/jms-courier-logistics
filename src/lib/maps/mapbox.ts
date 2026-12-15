@@ -15,11 +15,11 @@ export const mapboxProvider: MapProvider = {
   async create(container: HTMLElement, options: MapOptions): Promise<MapHandle> {
     // Stylesheet is imported by components/ui/map-view.tsx.
     const { default: mapboxgl } = await import("mapbox-gl");
-    mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
+    mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
 
     const map = new mapboxgl.Map({
       container,
-      style: process.env.NEXT_PUBLIC_MAPBOX_STYLE ?? "mapbox://styles/mapbox/light-v11",
+      style: process.env.NEXT_PUBLIC_MAPBOX_STYLE || "mapbox://styles/mapbox/light-v11",
       center: [options.center.lng, options.center.lat],
       zoom: options.zoom,
       interactive: options.interactive ?? true,

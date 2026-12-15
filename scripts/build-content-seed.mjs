@@ -11,9 +11,11 @@ const snake = (k) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const lit = (v) =>
   v === null || v === undefined
     ? "null"
-    : typeof v === "boolean" || typeof v === "number"
-      ? String(v)
-      : `'${String(v).replace(/'/g, "''")}'`;
+    : Array.isArray(v)
+      ? `array[${v.map((x) => lit(x)).join(", ")}]::text[]`
+      : typeof v === "boolean" || typeof v === "number"
+        ? String(v)
+        : `'${String(v).replace(/'/g, "''")}'`;
 
 function insert(table, rows, key, extra = {}) {
   if (rows.length === 0) return "";
@@ -37,6 +39,9 @@ const sql = [
   insert("testimonials", read("testimonials"), "id"),
   insert("faqs", read("faqs"), "id"),
   insert("blog_posts", read("blog-posts"), "slug", { isPublished: false }),
+  insert("milestones", read("milestones"), "id"),
+  insert("team_members", read("team"), "id"),
+  insert("job_openings", read("job-openings"), "slug"),
 ].join("\n");
 
 writeFileSync(`${root}supabase/seed.sql`, sql);

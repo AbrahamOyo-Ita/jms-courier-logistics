@@ -4,6 +4,7 @@ import * as React from "react";
 import { RotateCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { reportError } from "@/lib/observability/report";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingRegion, SkeletonCard, SkeletonList } from "@/components/ui/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,8 +27,7 @@ export function PortalLoading() {
 /** Default error state for portal screens (used by each portal's error.tsx). */
 export function PortalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   React.useEffect(() => {
-    // Sentry is wired in a later phase; keep the error visible in the console meanwhile.
-    console.error(error);
+    reportError(error);
   }, [error]);
   return (
     <EmptyState

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 
-/** §2 Partner and carrier logos: grey marquee, pauses on hover. Hidden when there are none to show. */
+/** §2 Partner and carrier logos (CMS): grey marquee that pauses on hover; each logo turns full colour on hover. Hidden when there are none to show. */
 export function LogoMarquee({ logos }: { logos: PartnerLogo[] }) {
   if (logos.length === 0) return null;
   const row = (hidden: boolean) => (
@@ -17,13 +17,26 @@ export function LogoMarquee({ logos }: { logos: PartnerLogo[] }) {
       {logos.map((l) => (
         <li key={l.id} className="flex h-16 w-44 shrink-0 items-center justify-center md:w-52">
           {l.logoUrl ? (
-            <Image
-              src={l.logoUrl}
-              alt={hidden ? "" : l.name}
-              width={180}
-              height={56}
-              className="h-10 w-auto object-contain opacity-60 grayscale"
-            />
+            (() => {
+              // Grey by default; full colour on hover or keyboard focus.
+              const img = (
+                <Image
+                  src={l.logoUrl}
+                  alt={hidden ? "" : l.name}
+                  width={180}
+                  height={56}
+                  className="h-10 w-auto object-contain opacity-60 grayscale transition duration-300 group-hover/logo:opacity-100 group-hover/logo:grayscale-0 group-focus-visible/logo:opacity-100 group-focus-visible/logo:grayscale-0 motion-reduce:transition-none"
+                />
+              );
+              return l.href && !hidden ? (
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className="group/logo flex h-full w-full items-center justify-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                  {img}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                <span className="group/logo flex h-full w-full items-center justify-center">{img}</span>
+              );
+            })()
           ) : (
             <span className="flex h-12 w-full items-center justify-center rounded-xl border border-dashed border-slate-400 px-3 text-center font-mono text-[10px] leading-tight text-slate-600 uppercase">
               {l.name}
@@ -49,7 +62,7 @@ export function LogoMarquee({ logos }: { logos: PartnerLogo[] }) {
 }
 
 const STATEMENT =
-  "JMS is a door-to-door courier and logistics partner that moves your parcels from Calabar to every state in Nigeria and on to the world, on time and without damage.";
+  "JMS is a global logistics partner that moves your goods by road, air and sea: door to door across Nigeria and on to the world, on time and without damage.";
 
 /** §3 Statement. */
 export function Statement() {
@@ -60,15 +73,19 @@ export function Statement() {
           <Eyebrow>Who we are</Eyebrow>
         </h2>
         <p className="font-display text-statement font-semibold text-slate-900">
-          {highlightPhrases(STATEMENT, ["door-to-door", "every state in Nigeria", "on time", "without damage"]).map(
-            (p, i) =>
-              p.highlighted ? (
-                <span key={i} className="text-blue-500">
-                  {p.text}
-                </span>
-              ) : (
-                <span key={i}>{p.text}</span>
-              ),
+          {highlightPhrases(STATEMENT, [
+            "global logistics partner",
+            "road, air and sea",
+            "on time",
+            "without damage",
+          ]).map((p, i) =>
+            p.highlighted ? (
+              <span key={i} className="text-blue-500">
+                {p.text}
+              </span>
+            ) : (
+              <span key={i}>{p.text}</span>
+            ),
           )}
         </p>
       </div>
@@ -89,7 +106,7 @@ export function ProofRow({ stat }: { stat: Stat | undefined }) {
       <div className="mx-auto grid max-w-[1440px] gap-4 px-5 md:grid-cols-2 md:px-10 lg:grid-cols-[1fr_1fr_1.15fr] lg:gap-5">
         <figure className="relative min-h-[420px] overflow-hidden rounded-[28px] bg-slate-100 md:row-span-2 lg:row-span-1">
           <Image
-            src="/images/hero/Blue and Gold Courier at Golden Hour.png"
+            src="/images/hero/blue-and-gold-courier-at-golden-hour.jpg"
             alt="JMS courier carrying a parcel from a branded delivery van"
             fill
             sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
@@ -113,7 +130,7 @@ export function ProofRow({ stat }: { stat: Stat | undefined }) {
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold tracking-[0.14em] text-slate-600 uppercase">Coverage</p>
+              <p className="text-sm font-semibold tracking-[0.14em] text-slate-600 uppercase">Road · Air · Sea</p>
               <p className="font-display text-[clamp(4rem,9vw,7.5rem)] leading-none font-extrabold text-outline text-blue-700">
                 3
               </p>
@@ -122,7 +139,7 @@ export function ProofRow({ stat }: { stat: Stat | undefined }) {
           <p className="text-slate-600">
             {stat
               ? brand.lines.connection
-              : "Levels of coverage from one account: local delivery in Calabar, nationwide across Nigeria, and international."}
+              : "Ways to move your goods from one account: road, air and sea. Locally, nationwide and internationally."}
           </p>
         </div>
 

@@ -1,35 +1,68 @@
 [
   {
-    "slug": "volumetric-weight-explained",
-    "title": "Volumetric weight, explained in two minutes",
-    "excerpt": "Why a big, light box can cost more than a small, heavy one, and how to measure your parcel before you book.",
+    "slug": "how-to-pack-a-parcel",
+    "title": "How to pack a parcel so it arrives in one piece",
+    "excerpt": "Boxes, padding, tape and labels: a simple checklist for clothes, electronics, glassware and anything that can break or leak.",
     "category": "Shipping guides",
-    "coverImage": "/images/hero/Warehouse Operations in Golden Light.png",
-    "coverAlt": "Warehouse shelves stacked with boxes of different sizes",
+    "coverImage": "/images/hero/golden-hour-package-handoff.jpg",
+    "coverAlt": "A courier handing a well-packed parcel to a customer at the door",
     "publishedAt": "2026-12-13",
     "readMinutes": 3,
-    "placeholder": true
-  },
-  {
-    "slug": "how-to-pack-fragile-items",
-    "title": "How to pack fragile items so they arrive in one piece",
-    "excerpt": "Boxes, padding and labels: a simple checklist for glassware, electronics and anything that can break.",
-    "category": "Packing tips",
-    "coverImage": "/images/hero/Golden-Hour Package Handoff.png",
-    "coverAlt": "Courier handing over a parcel at a front door",
-    "publishedAt": "2026-12-13",
-    "readMinutes": 4,
-    "placeholder": true
+    "placeholder": false
   },
   {
     "slug": "shipping-from-nigeria-to-ghana",
-    "title": "Shipping from Nigeria to Ghana: what to prepare",
-    "excerpt": "The documents, descriptions and declared values you need for a smooth customs clearance on the Lagos to Accra route.",
+    "title": "Customs basics: shipping from Nigeria to Ghana",
+    "excerpt": "What customs looks at, the documents you need and how to describe and value your goods for a smooth crossing.",
     "category": "International",
-    "coverImage": "/images/hero/Sunset Cargo Apron Operations.png",
-    "coverAlt": "Air cargo pallets on an airport apron",
+    "coverImage": "/images/hero/sunset-cargo-apron-operations.jpg",
+    "coverAlt": "Air cargo pallets being moved on an airport apron at sunset",
     "publishedAt": "2026-12-13",
-    "readMinutes": 5,
-    "placeholder": true
+    "readMinutes": 3,
+    "placeholder": false
+  },
+  {
+    "slug": "volumetric-weight-explained",
+    "title": "Volumetric weight, explained with a worked example",
+    "excerpt": "Why a big, light box can cost more than a small, heavy one, the divisors JMS uses and how to measure your parcel before you book.",
+    "category": "Shipping guides",
+    "coverImage": "/images/hero/warehouse-operations-in-golden-light.jpg",
+    "coverAlt": "Warehouse shelves stacked with boxes of different sizes",
+    "publishedAt": "2026-12-13",
+    "readMinutes": 3,
+    "placeholder": false
+  },
+  {
+    "slug": "how-to-track-a-parcel",
+    "title": "How to track a parcel and read every update",
+    "excerpt": "What your JMS tracking ID means, the eight milestones from Booked to Delivered and what to do if your parcel needs attention.",
+    "category": "Shipping guides",
+    "coverImage": "/images/hero/golden-route-on-a-smartphone-map.jpg",
+    "coverAlt": "A delivery route shown on a smartphone map",
+    "publishedAt": "2026-12-13",
+    "readMinutes": 3,
+    "placeholder": false
+  },
+  {
+    "slug": "buy-and-ship-guide",
+    "title": "Buy & Ship: shopping from overseas stores, step by step",
+    "excerpt": "Send us a product link and we buy it, receive it and ship it to your door. How requests, quotes and tracking work.",
+    "category": "International",
+    "coverImage": "/images/hero/dusk-cargo-loading-operation.jpg",
+    "coverAlt": "Cargo pallets being loaded into the nose of a freighter aircraft at dusk",
+    "publishedAt": "2026-12-13",
+    "readMinutes": 3,
+    "placeholder": false
+  },
+  {
+    "slug": "ecommerce-shipping-tips",
+    "title": "Eight shipping tips for online sellers",
+    "excerpt": "Weights, boxes, addresses, tracking and returns: practical ways for online stores to ship faster and get fewer complaints.",
+    "category": "Business",
+    "coverImage": "/images/hero/warehouse-worker-scanning-package.jpg",
+    "coverAlt": "A warehouse worker scanning a package before dispatch",
+    "publishedAt": "2026-12-13",
+    "readMinutes": 3,
+    "placeholder": false
   }
 ]

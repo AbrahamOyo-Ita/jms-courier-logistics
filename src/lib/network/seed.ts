@@ -64,7 +64,7 @@ export const OFFICES: Office[] = [
   {
     id: "calabar-head-office",
     slug: "calabar",
-    name: "JMS Head Office, Calabar",
+    name: "JMS Office, Calabar",
     kind: "head_office",
     cityId: "calabar",
     address: "5 Akim Road, Calabar, Cross River State, Nigeria",

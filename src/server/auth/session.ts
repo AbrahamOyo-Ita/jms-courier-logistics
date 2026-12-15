@@ -1,9 +1,19 @@
 import "server-only";
 
 import { cache } from "react";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 
-import { ROLES, isRole, type Role } from "@/lib/auth/roles";
+import { ANONYMOUS, type AccessContext } from "@/lib/auth/access";
+import { contextFromUser } from "@/lib/auth/context";
+import {
+  DEV_PERSONA_COOKIE,
+  DEV_PERSONAS,
+  devPersonaContext,
+  devPreviewAllowed,
+  isDevPersona,
+} from "@/lib/auth/dev-personas";
+import { portalForPath, type Role } from "@/lib/auth/roles";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -11,57 +21,70 @@ export type SessionUser = {
   id: string;
   email: string | null;
   name: string | null;
+  phone: string | null;
   roles: Role[];
 };
 
 export type PortalSession =
-  | { kind: "user"; user: SessionUser }
-  | { kind: "anonymous" }
+  | { kind: "user"; user: SessionUser; ctx: AccessContext }
+  | { kind: "anonymous"; ctx: AccessContext }
   /**
-   * Local development without Supabase or without a signed-in user: every portal can be
-   * previewed so the app shell can be built and reviewed. Never returned in production.
+   * Local development / e2e without a signed-in Supabase user: the persona cookie picks
+   * who you are (src/lib/auth/dev-personas.ts). Never returned on Vercel production.
    */
-  | { kind: "dev-preview"; user: SessionUser };
-
-/**
- * Roles come from `app_metadata.roles`, which only the service role can write (set by
- * staff invites and approvals in Phase 2). `user_metadata` is user-editable and is
- * never trusted for authorisation.
- */
-function rolesFrom(appMetadata: Record<string, unknown> | undefined): Role[] {
-  const raw = appMetadata?.roles;
-  return Array.isArray(raw) ? raw.filter(isRole) : [];
-}
+  | { kind: "dev-preview"; user: SessionUser; ctx: AccessContext; persona: string };
 
 export const getPortalSession = cache(async (): Promise<PortalSession> => {
   // Sessions are per request: never let a portal page be prerendered at build time.
   await connection();
-  const devPreview = (): PortalSession => ({
-    kind: "dev-preview",
-    user: { id: "dev-preview", email: null, name: "Dev preview", roles: [...ROLES] },
-  });
-  // Dev preview: `next dev`, or a local/CI production build with PORTAL_DEV_PREVIEW=true
-  // (used by e2e). Never on a Vercel production deployment.
-  const isDev =
-    process.env.NODE_ENV !== "production" ||
-    (process.env.PORTAL_DEV_PREVIEW === "true" && process.env.VERCEL_ENV !== "production");
+  const dev = devPreviewAllowed();
+  const jar = await cookies();
+  const devSession = (): PortalSession => {
+    const raw = jar.get(DEV_PERSONA_COOKIE)?.value;
+    const persona = isDevPersona(raw) ? raw : "all";
+    const ctx = devPersonaContext(persona);
+    return {
+      kind: "dev-preview",
+      persona,
+      ctx,
+      user: {
+        id: "dev-preview",
+        email: null,
+        phone: null,
+        name: `Dev preview: ${DEV_PERSONAS[persona].label}`,
+        roles: ctx.roles,
+      },
+    };
+  };
 
-  if (!supabaseEnv()) return isDev ? devPreview() : { kind: "anonymous" };
+  if (!supabaseEnv()) {
+    const path = (await headers()).get("x-jms-pathname") ?? "";
+    const usePersona = dev && (jar.has(DEV_PERSONA_COOKIE) || portalForPath(path.split("?")[0] ?? "") !== null);
+    return usePersona ? devSession() : { kind: "anonymous", ctx: ANONYMOUS };
+  }
 
   const supabase = await getSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return isDev ? devPreview() : { kind: "anonymous" };
-
+  if (error || !data.user) {
+    return dev && jar.has(DEV_PERSONA_COOKIE) ? devSession() : { kind: "anonymous", ctx: ANONYMOUS };
+  }
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   const u = data.user;
-  const roles = rolesFrom(u.app_metadata);
+  const ctx = contextFromUser(u, aal?.currentLevel);
   return {
     kind: "user",
+    ctx,
     user: {
       id: u.id,
       email: u.email ?? null,
+      phone: u.phone ? `+${u.phone.replace(/^\+/, "")}` : null,
       name: (u.user_metadata?.full_name as string | undefined) ?? null,
-      // Signed-in users with no assigned role are customers.
-      roles: roles.length ? roles : ["customer"],
+      roles: ctx.roles,
     },
   };
 });
+
+/** The path the middleware saw (for server-side re-checks in layouts). */
+export async function requestPath(): Promise<string | null> {
+  return (await headers()).get("x-jms-pathname");
+}

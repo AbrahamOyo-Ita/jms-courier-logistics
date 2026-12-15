@@ -2,9 +2,12 @@
 
 import * as React from "react";
 import type { CountryCode } from "libphonenumber-js/min";
+import { ChevronDown } from "lucide-react";
+import { Select as SelectPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 import { PHONE_COUNTRIES, dialCode, formatAsYouType, parsePhone } from "@/lib/phone";
+import { Select, SelectContent, SelectItem } from "@/components/ui/select";
 
 export type PhoneValue = {
   country: CountryCode;
@@ -61,22 +64,30 @@ function PhoneInput({
         className,
       )}
     >
-      <label className="sr-only" htmlFor={id ? `${id}-country` : undefined}>
-        Country code
-      </label>
-      <select
-        id={id ? `${id}-country` : undefined}
-        value={value.country}
-        disabled={disabled}
-        onChange={(e) => update(e.target.value as CountryCode, value.raw)}
-        className="border-r border-input bg-muted/60 pr-1 pl-3 text-base font-medium outline-none md:text-sm"
-      >
-        {list.map((c) => (
-          <option key={c.code} value={c.code}>
-            {c.flag} {dialCode(c.code)}
-          </option>
-        ))}
-      </select>
+      <Select value={value.country} disabled={disabled} onValueChange={(c) => update(c as CountryCode, value.raw)}>
+        <SelectPrimitive.Trigger
+          id={id ? `${id}-country` : undefined}
+          aria-label={`Country code, ${PHONE_COUNTRIES.find((c) => c.code === value.country)?.name ?? value.country}`}
+          className="group/cc flex shrink-0 items-center gap-1.5 border-r border-input bg-muted/60 pr-2 pl-3 text-base font-medium outline-none hover:bg-muted focus-visible:bg-muted md:text-sm"
+        >
+          <span aria-hidden>{list.find((c) => c.code === value.country)?.flag}</span>
+          <span className="tabular-nums">{dialCode(value.country)}</span>
+          <ChevronDown
+            aria-hidden
+            className="size-3.5 text-muted-foreground transition-transform group-data-[state=open]/cc:rotate-180"
+          />
+        </SelectPrimitive.Trigger>
+        <SelectContent className="min-w-[220px]">
+          {list.map((c) => (
+            <SelectItem key={c.code} value={c.code} description={dialCode(c.code)}>
+              <span aria-hidden className="mr-2">
+                {c.flag}
+              </span>
+              {c.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <input
         id={id}
         name={name}

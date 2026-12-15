@@ -19,7 +19,9 @@ export const brand = {
     connection: "Global Delivery. Local Connection.",
   },
   pillars: ["On-Time Delivery", "Safe & Secure", "Trusted Partner", "Dedicated Support"] as const,
-  coverage: ["Local (Calabar)", "Nationwide (Nigeria)", "International"] as const,
+  coverage: ["Local", "Nationwide (Nigeria)", "International"] as const,
+  /** How JMS moves goods (client, 13 Dec 2026). */
+  modes: ["Road", "Air", "Sea"] as const,
   headOffice: {
     street: "5 Akim Road",
     city: "Calabar",
@@ -29,9 +31,11 @@ export const brand = {
   },
   website: "https://www.jmslogistics.com",
   contact: {
-    phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || PLACEHOLDER,
+    // Supplied by the client, 12 Dec 2026.
+    phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+234 904 605 8884",
     whatsapp: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP || PLACEHOLDER,
-    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || PLACEHOLDER,
+    // Client wrote "Jms logistics89@gmail.com"; the space is assumed to be a typo (gmail addresses cannot contain spaces).
+    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "jmslogistics89@gmail.com",
     hours: PLACEHOLDER,
   },
   colours: {

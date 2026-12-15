@@ -1,0 +1,38 @@
+[
+  {
+    "id": "founded",
+    "label": "[PLACEHOLDER: year]",
+    "title": "JMS Courier & Logistics is founded",
+    "body": "The founding year, first service and first route are client inputs.",
+    "sortOrder": 1,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "nationwide",
+    "label": "[PLACEHOLDER: year]",
+    "title": "Door-to-door delivery across Nigeria",
+    "body": "When nationwide road delivery began and how many states were covered at launch.",
+    "sortOrder": 2,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "ng-gh",
+    "label": "[PLACEHOLDER: year]",
+    "title": "Nigeria ↔ Ghana corridor opens",
+    "body": "The first international lane, by air and by road.",
+    "sortOrder": 3,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "platform",
+    "label": "2026",
+    "title": "The JMS platform and app launch",
+    "body": "Instant quotes, online booking, live tracking and an installable app for customers, businesses and riders.",
+    "sortOrder": 4,
+    "isActive": true,
+    "placeholder": false
+  }
+]

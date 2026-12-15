@@ -5,7 +5,8 @@
     "label": "Parcels delivered",
     "sortOrder": 1,
     "isActive": true,
-    "placeholder": true
+    "placeholder": true,
+    "autoSource": "delivered_shipments"
   },
   {
     "id": "customers-served",

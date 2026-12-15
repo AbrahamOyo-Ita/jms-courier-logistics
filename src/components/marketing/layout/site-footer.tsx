@@ -8,6 +8,7 @@ import { FOOTER_COLUMNS, socialLinks } from "@/lib/marketing/site-map";
 import { whatsappUrl } from "@/lib/marketing/contact";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
+import { CookieSettingsButton } from "@/components/analytics/analytics-consent";
 import { BackToTop } from "./back-to-top";
 import { FooterInstall } from "./footer-install";
 import { NewsletterForm } from "./newsletter-form";
@@ -65,13 +66,13 @@ export function SiteFooter() {
             </Link>
             <p className="font-display text-xl font-bold text-gold-400">{brand.tagline}</p>
             <p className="text-sm leading-relaxed text-white/75">
-              {brand.name} is a Calabar-based courier and logistics company. We deliver locally, nationwide across
-              Nigeria and internationally. {brand.lines.connection}
+              {brand.name} is a global logistics company moving goods by road, air and sea. We deliver locally,
+              nationwide across Nigeria and internationally. {brand.lines.connection}
             </p>
             <ul className="flex flex-col gap-3 text-sm">
               <ContactLine
                 icon={MapPin}
-                label="Head office"
+                label="Office"
                 value={`${headOffice.street}, ${headOffice.city}, ${headOffice.region}, ${headOffice.country}`}
               />
               <ContactLine
@@ -148,6 +149,7 @@ export function SiteFooter() {
           <p>
             © {year} {brand.name}. All rights reserved.
           </p>
+          <CookieSettingsButton className="text-left text-white/70 underline-offset-4 hover:text-white hover:underline" />
           <p className="font-display font-semibold text-gold-400">{brand.tagline}</p>
           <BackToTop />
         </div>

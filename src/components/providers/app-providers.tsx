@@ -14,6 +14,9 @@ import { useHtmlDark } from "@/components/providers/html-dark";
 const InstallPrompt = dynamic(() => import("@/components/pwa/install-prompt").then((m) => m.InstallPrompt), {
   ssr: false,
 });
+const AnalyticsConsent = dynamic(() => import("@/components/analytics/analytics-consent").then((m) => m.AnalyticsConsent), {
+  ssr: false,
+});
 const IosInstallGuide = dynamic(() => import("@/components/pwa/install-prompt").then((m) => m.IosInstallGuide), {
   ssr: false,
 });
@@ -55,6 +58,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
             {children}
             <InstallPrompt />
             <IosInstallGuide />
+            <AnalyticsConsent />
             <ThemedToaster />
           </TooltipProvider>
         </PwaProvider>

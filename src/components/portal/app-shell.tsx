@@ -4,16 +4,29 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, Check, ChevronsLeft, ChevronsRight, ChevronsUpDown, Laptop, Moon, Sun } from "lucide-react";
+import {
+  Bell,
+  Check,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronsUpDown,
+  Laptop,
+  LogOut,
+  Moon,
+  ShieldCheck,
+  Sun,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { PORTALS, type PortalId, type Role } from "@/lib/auth/roles";
-import { activeHref, mobileTabsFor, navFor } from "@/lib/auth/navigation";
+import { activeHref, mobileTabBar, navFor } from "@/lib/auth/navigation";
 import { Logo } from "@/components/brand/logo";
 import { NAV_ICONS } from "@/components/portal/nav-icons";
+import { MobileTabBar } from "@/components/portal/mobile-tab-bar";
 import { usePortalTheme, type ThemePreference } from "@/components/portal/portal-theme";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { usePwa } from "@/components/pwa/pwa-provider";
+import { DevPersonaSwitcher } from "@/components/security/dev-persona-switcher";
 import { IconButton } from "@/components/ui/icon-button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -44,7 +57,7 @@ const COLLAPSE_KEY = "jms.portal.sidebarCollapsed";
 export function AppShell({ portal, roles, portals, userName, unread = 0, devPreview, children }: AppShellProps) {
   const pathname = usePathname();
   const items = navFor(portal, roles);
-  const tabs = mobileTabsFor(portal, roles);
+  const tabBar = mobileTabBar(portal, roles);
   const active = activeHref(pathname, items);
   const title = items.find((i) => i.href === active)?.label ?? PORTALS[portal].label;
   const { standalone } = usePwa();
@@ -59,7 +72,7 @@ export function AppShell({ portal, roles, portals, userName, unread = 0, devPrev
 
   return (
     <div
-      className="min-h-svh bg-background text-foreground [--install-offset:76px] md:[--install-offset:0px]"
+      className="min-h-svh bg-background text-foreground [--install-offset:104px] md:[--install-offset:0px]"
       data-portal={portal}
       data-standalone={standalone || undefined}
     >
@@ -144,9 +157,10 @@ export function AppShell({ portal, roles, portals, userName, unread = 0, devPrev
         {/* Top bar */}
         <header className="sticky top-0 z-20 border-b bg-background/85 pt-safe backdrop-blur-lg">
           {devPreview ? (
-            <p className="bg-gold-100 px-4 py-1 text-center text-xs font-medium text-[#6b3f00]">
-              Dev preview: sign-in and role checks arrive in Phase 2. All portals are visible locally only.
-            </p>
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-gold-100 px-4 py-1 text-center text-xs font-medium text-[#6b3f00]">
+              <span>Dev preview (local only). Viewing as:</span>
+              <DevPersonaSwitcher />
+            </div>
           ) : null}
           <div className="flex h-14 items-center gap-2 px-4 md:h-16 md:px-6">
             <h1 className="min-w-0 flex-1 truncate font-display text-lg font-bold md:text-xl">{title}</h1>
@@ -173,7 +187,7 @@ export function AppShell({ portal, roles, portals, userName, unread = 0, devPrev
           <OfflineBanner />
         </header>
 
-        <main id="main" className="flex-1 px-4 pt-4 pb-[calc(88px+var(--safe-bottom))] md:px-6 md:pt-6 md:pb-10">
+        <main id="main" className="flex-1 px-4 pt-4 pb-[calc(112px+var(--safe-bottom))] md:px-6 md:pt-6 md:pb-10">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={pathname}
@@ -188,46 +202,7 @@ export function AppShell({ portal, roles, portals, userName, unread = 0, devPrev
         </main>
       </div>
 
-      {/* Mobile bottom tab bar */}
-      <nav
-        aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/92 pb-safe backdrop-blur-lg md:hidden"
-      >
-        <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-          {tabs.map((tab) => {
-            const Icon = NAV_ICONS[tab.icon];
-            const isActive = tab.href === active;
-            return (
-              <li key={tab.href}>
-                <Link
-                  href={tab.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground",
-                  )}
-                >
-                  {isActive ? (
-                    <motion.span
-                      layoutId="tab-indicator"
-                      className="absolute top-0 h-0.5 w-10 rounded-full bg-primary"
-                    />
-                  ) : null}
-                  <span
-                    className={cn(
-                      "grid h-8 w-14 place-items-center rounded-full transition-colors",
-                      isActive && "bg-accent",
-                    )}
-                  >
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  {tab.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <MobileTabBar {...tabBar} active={active} />
     </div>
   );
 }
@@ -251,8 +226,6 @@ function PortalSwitcher({
     .slice(0, 2)
     .toUpperCase();
 
-  if (!multi && compact) return null;
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -260,22 +233,28 @@ function PortalSwitcher({
           "flex items-center gap-3 rounded-xl text-left outline-none hover:bg-sidebar-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/40",
           compact ? "h-9 px-2 text-sm font-medium" : "w-full p-2",
         )}
-        aria-label={multi ? `Switch portal. Current: ${PORTALS[current].label}` : "Account"}
       >
-        {compact ? (
+        {compact && !multi ? (
+          <span aria-hidden className="grid size-7 place-items-center rounded-full bg-blue-700 text-[11px] font-bold text-white">
+            {initials}
+          </span>
+        ) : null}
+        {compact && !multi ? <span className="sr-only">Account menu</span> : compact ? (
           <>
             {PORTALS[current].label}
+            <span className="sr-only">: switch portal or open account</span>
             <ChevronsUpDown className="size-4 text-muted-foreground" aria-hidden />
           </>
         ) : (
           <>
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-700 text-xs font-bold text-white">
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-700 text-xs font-bold text-white">
               {initials}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium">{userName ?? "Signed in"}</span>
               <span className="truncate text-xs text-muted-foreground">{PORTALS[current].label}</span>
             </span>
+            <span className="sr-only">{multi ? ": switch portal or open account" : ": open account menu"}</span>
             {multi ? <ChevronsUpDown className="size-4 text-muted-foreground" aria-hidden /> : null}
           </>
         )}
@@ -299,6 +278,20 @@ function PortalSwitcher({
             <Badge variant="secondary">1 portal</Badge> You have access to one portal.
           </p>
         ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/account/security">
+            <ShieldCheck className="size-4" aria-hidden /> Account &amp; security
+          </Link>
+        </DropdownMenuItem>
+        {/* A form POST, so sign-out can't be triggered by a prefetch or a crafted link. */}
+        <form action="/auth/sign-out" method="post">
+          <DropdownMenuItem asChild>
+            <button type="submit" className="w-full">
+              <LogOut className="size-4" aria-hidden /> Sign out
+            </button>
+          </DropdownMenuItem>
+        </form>
       </DropdownMenuContent>
     </DropdownMenu>
   );

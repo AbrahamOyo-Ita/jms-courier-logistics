@@ -20,7 +20,7 @@
   {
     "id": "where-deliver",
     "question": "Where do you deliver?",
-    "answer": "Locally within Calabar, nationwide across Nigeria, and internationally on the routes we have opened. The Quick Quote only lists destinations we can serve today. If your city is missing, leave your details and we will tell you when the route opens.",
+    "answer": "We move goods by road, air and sea: locally, nationwide across Nigeria and internationally on the routes we have opened. The Quick Quote only lists destinations we can serve today. If yours is missing, leave your details and we will tell you when the route opens.",
     "category": "coverage",
     "featured": true,
     "sortOrder": 3,
@@ -29,7 +29,7 @@
   {
     "id": "pickup",
     "question": "Can you collect the parcel from my home or office?",
-    "answer": "Yes. Choose pickup when you book and a JMS rider or partner collects from the address you give. You can also drop the parcel off at our Calabar head office at 5 Akim Road.",
+    "answer": "Yes. Choose pickup when you book and a JMS rider or partner collects from the address you give. You can also drop the parcel off at a JMS office.",
     "category": "shipping",
     "featured": true,
     "sortOrder": 4,
@@ -69,6 +69,447 @@
     "category": "business",
     "featured": true,
     "sortOrder": 8,
+    "isActive": true
+  },
+  {
+    "id": "ship-how-to-book",
+    "question": "How do I book a shipment?",
+    "answer": "Start on the Ship page or the Quick Quote. Choose where it is going from and to, enter the weight and dimensions, pick a service, choose pickup or drop-off, add the sender, receiver and item details, then pay. Your tracking ID is issued straight away.",
+    "category": "shipping",
+    "featured": false,
+    "sortOrder": 9,
+    "isActive": true
+  },
+  {
+    "id": "ship-packaging",
+    "question": "How should I pack my parcel?",
+    "answer": "Use a strong box, wrap each item separately, fill the gaps so nothing moves and seal every seam with strong tape. Remove old labels so only the JMS label can be scanned. Our help article on packaging has the full checklist.",
+    "category": "shipping",
+    "featured": false,
+    "sortOrder": 10,
+    "isActive": true
+  },
+  {
+    "id": "ship-limits",
+    "question": "Is there a maximum weight or size?",
+    "answer": "Limits depend on the route and service. The quote only offers services that can carry the weight and size you enter. [PLACEHOLDER: maximum weight and dimensions per service, supplied by JMS]",
+    "category": "shipping",
+    "featured": false,
+    "sortOrder": 11,
+    "isActive": true
+  },
+  {
+    "id": "ship-change-address",
+    "question": "Can I change the delivery address after booking?",
+    "answer": "Contact support with your tracking ID as early as possible. Before the parcel is out for delivery we can usually help, and any change is recorded on the tracking timeline. [PLACEHOLDER: address change fees, if any]",
+    "category": "shipping",
+    "featured": false,
+    "sortOrder": 12,
+    "isActive": true
+  },
+  {
+    "id": "ship-cancel",
+    "question": "Can I cancel a booking?",
+    "answer": "Yes, before the parcel is collected. Contact support or cancel from your account. [PLACEHOLDER: cancellation and refund policy, supplied by JMS]",
+    "category": "shipping",
+    "featured": false,
+    "sortOrder": 13,
+    "isActive": true
+  },
+  {
+    "id": "coverage-modes",
+    "question": "Do you ship by road, air and sea?",
+    "answer": "Yes. JMS moves goods by road, air and sea: across town, nationwide across Nigeria and internationally. Each route lists the services available on it, such as Express, Standard, Air Express, Road Freight and Sea Cargo.",
+    "category": "coverage",
+    "featured": false,
+    "sortOrder": 14,
+    "isActive": true
+  },
+  {
+    "id": "coverage-route-missing",
+    "question": "My route is not listed. Can I still book?",
+    "answer": "No. We only take bookings on routes we actively serve, so every shipment has a rate card, transit time and assigned partners behind it. Choose Notify me when this route opens and we will tell you as soon as it is available.",
+    "category": "coverage",
+    "featured": false,
+    "sortOrder": 15,
+    "isActive": true
+  },
+  {
+    "id": "coverage-countries",
+    "question": "Which countries do you ship to?",
+    "answer": "The Network page lists every route that is open today, and the Quick Quote only shows destinations we can serve. New routes are added as they open.",
+    "category": "coverage",
+    "featured": false,
+    "sortOrder": 16,
+    "isActive": true
+  },
+  {
+    "id": "coverage-offices",
+    "question": "Where are your offices?",
+    "answer": "JMS runs operations centrally across its network. Our office at 5 Akim Road, Calabar, Cross River State, Nigeria takes drop-offs and walk-in enquiries. Other offices and drop-off points are listed on the Network page as they open.",
+    "category": "coverage",
+    "featured": false,
+    "sortOrder": 17,
+    "isActive": true
+  },
+  {
+    "id": "tracking-id-format",
+    "question": "What does my tracking ID mean?",
+    "answer": "A JMS tracking ID has four parts: JMS, the origin country code, the destination country code and a six-digit number. JMS-NG-GH-000125 is Nigeria to Ghana; JMS-NG-NG-000431 is within Nigeria. It never changes for the life of the shipment.",
+    "category": "tracking",
+    "featured": false,
+    "sortOrder": 18,
+    "isActive": true
+  },
+  {
+    "id": "tracking-stages",
+    "question": "What do the tracking stages mean?",
+    "answer": "Shipments move through Booked, Collected, At origin hub, Export cleared (international only), In transit, At destination hub, Out for delivery and Delivered. Each stage is recorded with a time and place, and events are never edited or deleted.",
+    "category": "tracking",
+    "featured": false,
+    "sortOrder": 19,
+    "isActive": true
+  },
+  {
+    "id": "tracking-not-found",
+    "question": "My tracking ID is not found. What should I do?",
+    "answer": "Check the format (JMS, two letters, two letters, six digits) and that you have not mixed up the letter O and the number 0. A new booking appears as soon as payment is confirmed. If it still does not show, contact support with your payment reference.",
+    "category": "tracking",
+    "featured": false,
+    "sortOrder": 20,
+    "isActive": true
+  },
+  {
+    "id": "tracking-public-detail",
+    "question": "Why can't I see the full address on the tracking page?",
+    "answer": "To protect privacy, the public tracking page shows only the status, the last event, a city-level timeline and the estimated delivery date. Sign in as the sender, receiver or business that booked it to see full details and proof of delivery.",
+    "category": "tracking",
+    "featured": false,
+    "sortOrder": 21,
+    "isActive": true
+  },
+  {
+    "id": "tracking-receiver-sms",
+    "question": "Can the receiver get updates without an account?",
+    "answer": "Yes. On the tracking page, choose Get updates by SMS. We send a one-time code to confirm the number, then text the receiver at each milestone.",
+    "category": "tracking",
+    "featured": false,
+    "sortOrder": 22,
+    "isActive": true
+  },
+  {
+    "id": "tracking-delivery-code",
+    "question": "What is the delivery code?",
+    "answer": "When a shipment is out for delivery, the receiver gets a one-time code. Give it to the rider only once the parcel is in your hands. It confirms that the right person received it.",
+    "category": "tracking",
+    "featured": false,
+    "sortOrder": 23,
+    "isActive": true
+  },
+  {
+    "id": "tracking-exception",
+    "question": "What does Delivery attempted or On hold mean?",
+    "answer": "These are exceptions: something interrupted the journey. Delivery attempted means the rider could not complete the delivery and will try again or contact you. On hold means we are resolving an issue and will be in touch. Once cleared, the shipment carries on.",
+    "category": "tracking",
+    "featured": false,
+    "sortOrder": 24,
+    "isActive": true
+  },
+  {
+    "id": "pricing-volumetric",
+    "question": "What is volumetric weight?",
+    "answer": "It reflects the space a parcel takes up: length × width × height in cm ÷ the service's divisor. Express and Air Express use 5000; Standard and Road Freight use 4000. Sea cargo is priced per cubic metre instead. You pay on whichever is higher, the actual or the volumetric weight.",
+    "category": "pricing",
+    "featured": false,
+    "sortOrder": 25,
+    "isActive": true
+  },
+  {
+    "id": "pricing-quote-valid",
+    "question": "How long is a quote valid?",
+    "answer": "A quote is locked for 30 minutes. Pay within that time and you pay the quoted price. After that, the price is worked out again on the current rate card.",
+    "category": "pricing",
+    "featured": false,
+    "sortOrder": 26,
+    "isActive": true
+  },
+  {
+    "id": "pricing-hidden-fees",
+    "question": "Are there hidden fees?",
+    "answer": "No. The quote shows every line before you pay: base rate, freight, fuel surcharge, customs handling for international shipments and any minimum charge. Duties and taxes charged by customs authorities are separate and are not set by JMS.",
+    "category": "pricing",
+    "featured": false,
+    "sortOrder": 27,
+    "isActive": true
+  },
+  {
+    "id": "pricing-reweigh",
+    "question": "What if my parcel weighs more at the hub?",
+    "answer": "Every parcel is weighed and measured at the hub. If it is heavier or bigger than declared, the price is recalculated on the measured figures and you pay the difference. If it is smaller, you receive a refund of the difference.",
+    "category": "pricing",
+    "featured": false,
+    "sortOrder": 28,
+    "isActive": true
+  },
+  {
+    "id": "pricing-discounts",
+    "question": "Do you offer discounts for regular shippers?",
+    "answer": "Business accounts can ask about volume rates. [PLACEHOLDER: volume discount tiers, supplied by JMS]",
+    "category": "pricing",
+    "featured": false,
+    "sortOrder": 29,
+    "isActive": true
+  },
+  {
+    "id": "billing-wallet",
+    "question": "How does the JMS wallet work?",
+    "answer": "Top up your wallet with any supported payment method, then choose Wallet at checkout. Every top-up, payment and refund is a ledger entry, and your balance is always the total of those entries, so every amount can be accounted for.",
+    "category": "billing",
+    "featured": false,
+    "sortOrder": 30,
+    "isActive": true
+  },
+  {
+    "id": "billing-currency",
+    "question": "Which currency will I pay in?",
+    "answer": "Prices are shown in the currency of the country the shipment starts in, for example naira (NGN) in Nigeria and cedi (GHS) in Ghana. Naira payments go through Paystack and cedi payments through Flutterwave.",
+    "category": "billing",
+    "featured": false,
+    "sortOrder": 31,
+    "isActive": true
+  },
+  {
+    "id": "billing-debited",
+    "question": "I was debited but my booking is not confirmed. What now?",
+    "answer": "Do not pay again yet. Check your account's Payments page: the booking may already be confirmed. If not, contact support with the date, amount and bank reference. We check with the payment provider and either confirm the booking or refund you.",
+    "category": "billing",
+    "featured": false,
+    "sortOrder": 32,
+    "isActive": true
+  },
+  {
+    "id": "billing-refunds",
+    "question": "How do refunds work?",
+    "answer": "Every refund is recorded against your booking, so you can see it in your account. [PLACEHOLDER: where refunds are paid (original method or wallet), timelines and rules, confirmed by JMS finance]",
+    "category": "billing",
+    "featured": false,
+    "sortOrder": 33,
+    "isActive": true
+  },
+  {
+    "id": "customs-documents",
+    "question": "What documents do I need for international shipping?",
+    "answer": "Declare each item with a clear description, quantity, value and country of manufacture. JMS generates the commercial invoice and customs declaration from your booking. Some goods need permits or certificates; we tell you if yours do.",
+    "category": "customs",
+    "featured": false,
+    "sortOrder": 34,
+    "isActive": true
+  },
+  {
+    "id": "customs-duties",
+    "question": "Who pays duties and taxes?",
+    "answer": "Duties and taxes are set by the destination country's customs authority, not by JMS. The booking shows an estimate for international shipments. [PLACEHOLDER: whether sender or receiver pays duties, per route]",
+    "category": "customs",
+    "featured": false,
+    "sortOrder": 35,
+    "isActive": true
+  },
+  {
+    "id": "customs-hold",
+    "question": "Why is my shipment on customs hold?",
+    "answer": "Usually because the description or value is unclear, a permit is needed, duties are due, or the parcel was picked for inspection. We contact you with exactly what customs needs. Reply quickly to avoid storage charges.",
+    "category": "customs",
+    "featured": false,
+    "sortOrder": 36,
+    "isActive": true
+  },
+  {
+    "id": "customs-hs-code",
+    "question": "What is an HS code?",
+    "answer": "A Harmonized System code is an international number that classifies goods for customs. It helps customs assess your goods faster. Business shippers are encouraged to add one for each item.",
+    "category": "customs",
+    "featured": false,
+    "sortOrder": 37,
+    "isActive": true
+  },
+  {
+    "id": "customs-domestic",
+    "question": "Do shipments within Nigeria go through customs?",
+    "answer": "No. Domestic shipments skip the Export cleared stage and need no customs paperwork. Prohibited items screening still applies to every shipment.",
+    "category": "customs",
+    "featured": false,
+    "sortOrder": 38,
+    "isActive": true
+  },
+  {
+    "id": "claims-insurance",
+    "question": "Should I insure my shipment?",
+    "answer": "For valuable or fragile items, yes. You can add insurance cover when you book. [PLACEHOLDER: insurance options, prices and cover limits, supplied by JMS]",
+    "category": "claims",
+    "featured": false,
+    "sortOrder": 39,
+    "isActive": true
+  },
+  {
+    "id": "claims-how",
+    "question": "How do I make a claim?",
+    "answer": "Contact support with your tracking ID, a description of the problem and photos of the parcel and packaging. Keep the packaging until the claim is decided. Claims are handled under our claims policy. [PLACEHOLDER: deadline for reporting damage or loss]",
+    "category": "claims",
+    "featured": false,
+    "sortOrder": 40,
+    "isActive": true
+  },
+  {
+    "id": "claims-time",
+    "question": "How long does a claim take?",
+    "answer": "We keep you updated at each step of the review. [PLACEHOLDER: claim review and payout timelines, supplied by JMS]",
+    "category": "claims",
+    "featured": false,
+    "sortOrder": 41,
+    "isActive": true
+  },
+  {
+    "id": "business-bulk",
+    "question": "Can I upload many shipments at once?",
+    "answer": "Yes. Business accounts can upload a CSV or Excel file, fix any row problems inline, see the price of every row, pay once and download all the labels in one PDF.",
+    "category": "business",
+    "featured": false,
+    "sortOrder": 42,
+    "isActive": true
+  },
+  {
+    "id": "business-api",
+    "question": "Do you have an API?",
+    "answer": "Yes. Business accounts get test and live API keys for quotes, shipments, labels and tracking, plus signed webhooks for status changes. See the developer pages for details.",
+    "category": "business",
+    "featured": false,
+    "sortOrder": 43,
+    "isActive": true
+  },
+  {
+    "id": "business-credit",
+    "question": "Can my business pay monthly?",
+    "answer": "Approved merchants can use post-paid credit with monthly invoices. Others pay per booking or from the business wallet. [PLACEHOLDER: credit eligibility criteria]",
+    "category": "business",
+    "featured": false,
+    "sortOrder": 44,
+    "isActive": true
+  },
+  {
+    "id": "business-team",
+    "question": "Can my staff use our business account?",
+    "answer": "Yes. Invite team members by email and give each the permissions they need: create shipments, view billing, manage team and manage API.",
+    "category": "business",
+    "featured": false,
+    "sortOrder": 45,
+    "isActive": true
+  },
+  {
+    "id": "business-integrations",
+    "question": "Do you integrate with Shopify or WooCommerce?",
+    "answer": "Store plugins for Shopify and WooCommerce are planned. Until then, you can connect any store or system through the JMS API, or use bulk CSV booking.",
+    "category": "business",
+    "featured": false,
+    "sortOrder": 46,
+    "isActive": true
+  },
+  {
+    "id": "partners-rider-requirements",
+    "question": "What do I need to become a JMS rider?",
+    "answer": "A valid government ID, a rider's or driver's licence, your vehicle papers, a smartphone with a camera and a bank account in your name. [PLACEHOLDER: minimum age and accepted vehicle types]",
+    "category": "partners",
+    "featured": false,
+    "sortOrder": 47,
+    "isActive": true
+  },
+  {
+    "id": "partners-approval",
+    "question": "How does partner approval work?",
+    "answer": "JMS staff review every rider and partner application and check every document. You cannot take jobs until you are approved. [PLACEHOLDER: typical review time]",
+    "category": "partners",
+    "featured": false,
+    "sortOrder": 48,
+    "isActive": true
+  },
+  {
+    "id": "partners-earnings",
+    "question": "How are riders paid?",
+    "answer": "Each completed job adds its commission to your earnings wallet, and you can withdraw to your verified bank account. [PLACEHOLDER: commission rates and withdrawal schedule]",
+    "category": "partners",
+    "featured": false,
+    "sortOrder": 49,
+    "isActive": true
+  },
+  {
+    "id": "partners-company",
+    "question": "Can my courier or freight company partner with JMS?",
+    "answer": "Yes. Apply as a courier or freight company with your business licence and documents. Once approved, you accept trunk jobs, scan handovers and receive settlements through the partner portal.",
+    "category": "partners",
+    "featured": false,
+    "sortOrder": 50,
+    "isActive": true
+  },
+  {
+    "id": "partners-keep-open",
+    "question": "Why must riders keep the app open during deliveries?",
+    "answer": "Web apps cannot track location in the background. Your location is shared only while a job is active and JMS is open on screen, and the app keeps the screen awake to help. If you lose signal, scans and photos are saved and sent when you reconnect.",
+    "category": "partners",
+    "featured": false,
+    "sortOrder": 51,
+    "isActive": true
+  },
+  {
+    "id": "account-needed",
+    "question": "Do I need an account to send or track?",
+    "answer": "You can track any parcel with its tracking ID, no account needed. To book, pay and see full shipment details, create a free personal or business account.",
+    "category": "account",
+    "featured": false,
+    "sortOrder": 52,
+    "isActive": true
+  },
+  {
+    "id": "account-forgot-password",
+    "question": "I forgot my password. How do I get back in?",
+    "answer": "Choose Forgot password on the sign-in page and follow the link we email you. JMS staff will never ask for your password or the one-time codes we send you.",
+    "category": "account",
+    "featured": false,
+    "sortOrder": 53,
+    "isActive": true
+  },
+  {
+    "id": "account-app",
+    "question": "Is there a JMS app?",
+    "answer": "Yes. JMS installs straight from your browser, with no app store needed. On Android use Install app in Chrome; on iPhone use Share, then Add to Home Screen in Safari. It opens full screen and can send push notifications.",
+    "category": "account",
+    "featured": false,
+    "sortOrder": 54,
+    "isActive": true
+  },
+  {
+    "id": "account-iphone-push",
+    "question": "Why am I not getting push notifications on my iPhone?",
+    "answer": "Apple only delivers push notifications to web apps added to the Home Screen, on iOS 16.4 or later. Add JMS to your Home Screen from Safari, open it from the icon and allow notifications. Otherwise, use SMS or email updates.",
+    "category": "account",
+    "featured": false,
+    "sortOrder": 55,
+    "isActive": true
+  },
+  {
+    "id": "account-notifications",
+    "question": "How do I choose which notifications I get?",
+    "answer": "In your account's notification settings, choose in-app, push, SMS and email for shipment milestones. Changes apply to your next update.",
+    "category": "account",
+    "featured": false,
+    "sortOrder": 56,
+    "isActive": true
+  },
+  {
+    "id": "account-contact-support",
+    "question": "How do I contact JMS support?",
+    "answer": "Call or email us using the details on the Help centre and Contact pages, or open a ticket through the contact form. WhatsApp support is coming soon. [PLACEHOLDER: support hours]",
+    "category": "account",
+    "featured": false,
+    "sortOrder": 57,
     "isActive": true
   }
 ]

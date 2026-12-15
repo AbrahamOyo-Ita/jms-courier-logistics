@@ -116,7 +116,7 @@ export function TierComparison({
       key: "local",
       name: "Local Delivery",
       icon: Bike,
-      bestFor: "Same-city errands and deliveries in Calabar",
+      bestFor: "Same-city errands and deliveries",
       mode: "Dispatch bike or van",
       window: local,
       href: "/services/local-delivery",
