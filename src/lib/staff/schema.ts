@@ -30,6 +30,24 @@ export const STAFF_ROLE_INFO: Record<StaffRole, { label: string; description: st
     label: "Partner manager",
     description: "Onboarding and performance of partners and riders.",
   },
+  transport_manager: {
+    label: "Transport manager",
+    description: "All passenger transport: services, operators, trips, cases and performance.",
+  },
+  road_transport_manager: {
+    label: "Road transport manager",
+    description: "Road services, operators, drivers and trips.",
+  },
+  sea_transport_manager: { label: "Sea transport manager", description: "Sea services, operators, crews and trips." },
+  air_transport_manager: { label: "Air transport manager", description: "Air services, operators, crews and trips." },
+  logistics_manager: {
+    label: "Logistics manager",
+    description: "Parcel logistics, including luggage collections, hubs, routes and exceptions.",
+  },
+  dispatch_officer: {
+    label: "Dispatch officer",
+    description: "Assigns pickups (including passenger luggage) to riders and agents.",
+  },
 };
 
 export const STAFF_COUNTRY_CODES = COUNTRIES.map((c) => c.code) as [string, ...string[]];

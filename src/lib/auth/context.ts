@@ -26,7 +26,7 @@ export function approvalsFromMetadata(app: Record<string, unknown> | null | unde
   const raw = app?.approvals;
   if (!raw || typeof raw !== "object") return {};
   const out: Approvals = {};
-  for (const key of ["rider", "merchant", "partner"] as const) {
+  for (const key of ["rider", "merchant", "partner", "driver", "operator"] as const) {
     const v = (raw as Record<string, unknown>)[key];
     if (isApproval(v)) out[key] = v;
   }

@@ -227,3 +227,16 @@ Rule: no marketing page may feel short. Every page has at least 8 distinct secti
 /admin/...      JMS staff (role-gated menus)
 ```
 
+
+## A9. Passenger transport extension (client requirements, 15 Dec 2026)
+
+Full plan: PART D of `docs/BUILD_PROMPT.md` (Phases 10–17); source text in `docs/TRANSPORT_REQUIREMENTS.md`. Rules that must never break:
+
+1. Never disrupt logistics. Transport adds tables, modules (`src/lib/transport/*`) and screens; it does not change logistics tables, flows or URLs. The logistics test suite must pass unchanged after every transport phase.
+2. Activation gate: no transport service, operator, vehicle or driver can be scheduled or booked until its compliance checklist and documents are verified and unexpired. Enforced in Postgres, not only the UI.
+3. No double booking: seats are held with an expiry and sold in one transaction that locks the seat rows; a unique index is the final guard. Confirmation is idempotent.
+4. Fares are paid from the wallet through the double-entry ledger (A5 rules 6–8 apply). Fare, commission, operator payable, cancellation fee and refund are separate ledger lines.
+5. Tickets and luggage shipments are independent: luggage collection creates an ordinary logistics shipment with its own `JMS-...` tracking ID, payment and records, linked to the ticket by ID only.
+6. Trip events are append-only, like tracking events. Status changes follow a tested state machine.
+7. Road is built and tested first; sea and air follow. Unknown regulatory, fare and policy facts are `[PLACEHOLDER]` (see PART D, D4).
+8. Client decisions (15 Dec 2026, `docs/TRANSPORT_DECISIONS.md`): the module is "JMS Logistics & Transport" (customer brand stays JMS Courier & Logistics). Hybrid partner model; air is sold only through accredited airlines and travel partners, never as a charter or airline. Routes, fares, commission (per operator agreement), cancellation and refund policies, service charges and settlement cycles are data edited by admins, never hardcoded. Refunds go to the wallet after approval. Passenger tickets and cargo are never one transaction.

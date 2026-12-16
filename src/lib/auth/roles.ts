@@ -18,6 +18,15 @@ export const ROLES = [
   "finance_officer",
   "support_agent",
   "partner_manager",
+  "transport_manager",
+  "road_transport_manager",
+  "sea_transport_manager",
+  "air_transport_manager",
+  "logistics_manager",
+  "dispatch_officer",
+  "driver",
+  "transport_partner_admin",
+  "transport_partner_staff",
 ] as const;
 
 export type Role = (typeof ROLES)[number];
@@ -30,11 +39,26 @@ export const STAFF_ROLES = [
   "finance_officer",
   "support_agent",
   "partner_manager",
+  "transport_manager",
+  "road_transport_manager",
+  "sea_transport_manager",
+  "air_transport_manager",
+  "logistics_manager",
+  "dispatch_officer",
+] as const satisfies readonly Role[];
+
+/** Staff who manage passenger transport (PART D). Mode managers see their own mode. */
+export const TRANSPORT_STAFF_ROLES = [
+  "super_admin",
+  "transport_manager",
+  "road_transport_manager",
+  "sea_transport_manager",
+  "air_transport_manager",
 ] as const satisfies readonly Role[];
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
-export type PortalId = "app" | "biz" | "rider" | "partner" | "admin";
+export type PortalId = "app" | "biz" | "rider" | "partner" | "driver" | "operator" | "admin";
 
 export const PORTALS: Record<PortalId, { id: PortalId; label: string; basePath: `/${PortalId}`; description: string }> =
   {
@@ -46,6 +70,13 @@ export const PORTALS: Record<PortalId, { id: PortalId; label: string; basePath: 
       label: "Partner company",
       basePath: "/partner",
       description: "Trunk jobs, handovers and settlements",
+    },
+    driver: { id: "driver", label: "Driver", basePath: "/driver", description: "Your trips, manifests and boarding" },
+    operator: {
+      id: "operator",
+      label: "Transport operator",
+      basePath: "/operator",
+      description: "Fleet, drivers, trips and settlements",
     },
     admin: { id: "admin", label: "JMS Admin", basePath: "/admin", description: "Operations, finance and support" },
   };
@@ -64,10 +95,19 @@ export const ROLE_PORTAL: Record<Role, PortalId> = {
   finance_officer: "admin",
   support_agent: "admin",
   partner_manager: "admin",
+  transport_manager: "admin",
+  road_transport_manager: "admin",
+  sea_transport_manager: "admin",
+  air_transport_manager: "admin",
+  logistics_manager: "admin",
+  dispatch_officer: "admin",
+  driver: "driver",
+  transport_partner_admin: "operator",
+  transport_partner_staff: "operator",
 };
 
 /** Order of preference for the post-login home portal. */
-const HOME_PRIORITY: PortalId[] = ["admin", "partner", "rider", "biz", "app"];
+const HOME_PRIORITY: PortalId[] = ["admin", "operator", "partner", "driver", "rider", "biz", "app"];
 
 export function isRole(value: unknown): value is Role {
   return typeof value === "string" && (ROLES as readonly string[]).includes(value);

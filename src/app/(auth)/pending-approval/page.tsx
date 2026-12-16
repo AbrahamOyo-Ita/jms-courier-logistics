@@ -54,6 +54,13 @@ export default async function PendingApprovalPage() {
       });
   }
   const phone = brand.contact.phone;
+  // Transport drivers and operators manage their documents on their own application pages.
+  const transport = (
+    [
+      ["driver", "Driver application", "/partners/apply/driver"],
+      ["operator", "Transport operator application", "/partners/apply/operator"],
+    ] as const
+  ).filter(([k]) => session.ctx.approvals[k] && session.ctx.approvals[k] !== "approved");
 
   return (
     <AuthCard
@@ -79,7 +86,27 @@ export default async function PendingApprovalPage() {
         </div>
       }
     >
-      {apps.length ? (
+      {transport.length ? (
+        <div className="mb-4 flex flex-col gap-3">
+          {transport.map(([k, label, href]) => (
+            <div
+              key={k}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border bg-card p-5"
+            >
+              <span>
+                <span className="block font-semibold">{label}</span>
+                <span className="text-sm text-muted-foreground">
+                  Status: {String(session.ctx.approvals[k]).replaceAll("_", " ")}
+                </span>
+              </span>
+              <Button asChild size="sm" arrow>
+                <Link href={href}>Documents and status</Link>
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {apps.length || transport.length ? (
         <div className="flex flex-col gap-4">
           {apps.map((a) => (
             <ApplicationStatusCard key={`${a.kind}-${a.name ?? ""}`} app={a} />

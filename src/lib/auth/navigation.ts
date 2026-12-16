@@ -1,4 +1,6 @@
-import type { Role, PortalId } from "./roles";
+import { TRANSPORT_STAFF_ROLES, type Role, type PortalId } from "./roles";
+
+const TRANSPORT: Role[] = [...TRANSPORT_STAFF_ROLES];
 
 /**
  * Portal navigation. `mobileTab: true` items appear in the bottom tab bar (max 5 per
@@ -32,7 +34,12 @@ export type NavIcon =
   | "alert-triangle"
   | "file-text"
   | "badge-check"
-  | "list-checks";
+  | "list-checks"
+  | "bus"
+  | "ticket"
+  | "star"
+  | "siren"
+  | "gauge";
 
 export type NavItem = {
   href: string;
@@ -50,7 +57,10 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
     { href: "/app", label: "Home", icon: "home", mobileTab: true },
     { href: "/app/ship/new", label: "Send", icon: "package-plus", mobileTab: true, fab: true },
     { href: "/app/shipments", label: "Shipments", icon: "package", mobileTab: true },
+    { href: "/app/ride", label: "Book a ride", icon: "bus" },
+    { href: "/app/trips", label: "My trips", icon: "ticket" },
     { href: "/app/buy-and-ship", label: "Buy & Ship", icon: "shopping-bag" },
+    { href: "/app/wallet", label: "Wallet", icon: "wallet" },
     { href: "/app/addresses", label: "Addresses", icon: "map-pin" },
     { href: "/app/claims", label: "Claims", icon: "shield" },
     { href: "/app/notifications", label: "Alerts", icon: "bell", mobileTab: true },
@@ -86,29 +96,60 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
     { href: "/partner/settlements", label: "Settlements", icon: "receipt", mobileTab: true },
     { href: "/partner/account", label: "Account", icon: "user", mobileTab: true },
   ],
+  driver: [
+    { href: "/driver", label: "Trips", icon: "bus", mobileTab: true },
+    { href: "/driver/scan", label: "Board", icon: "scan", mobileTab: true, fab: true },
+    { href: "/driver/profile", label: "Profile", icon: "user", mobileTab: true },
+  ],
+  operator: [
+    { href: "/operator", label: "Dashboard", icon: "bar-chart", mobileTab: true },
+    { href: "/operator/trips", label: "Trips", icon: "bus", mobileTab: true, fab: true },
+    { href: "/operator/fleet", label: "Fleet", icon: "truck", mobileTab: true },
+    { href: "/operator/drivers", label: "Drivers", icon: "users", mobileTab: true },
+    { href: "/operator/fares", label: "Fares", icon: "receipt" },
+    { href: "/operator/cases", label: "Cases", icon: "siren" },
+    { href: "/operator/settlements", label: "Settlements", icon: "wallet" },
+    { href: "/operator/company", label: "Company & documents", icon: "file-text" },
+  ],
   admin: [
     { href: "/admin", label: "Dashboard", icon: "bar-chart", mobileTab: true },
-    { href: "/admin/shipments", label: "Shipments", icon: "package", mobileTab: true },
+    {
+      href: "/admin/shipments",
+      label: "Shipments",
+      icon: "package",
+      mobileTab: true,
+      roles: [
+        "super_admin",
+        "country_admin",
+        "office_manager",
+        "operations_manager",
+        "finance_officer",
+        "support_agent",
+        "partner_manager",
+        "logistics_manager",
+        "dispatch_officer",
+      ],
+    },
     {
       href: "/admin/hub",
       label: "Hub operations",
       icon: "warehouse",
       mobileTab: true,
       fab: true,
-      roles: ["super_admin", "country_admin", "office_manager"],
+      roles: ["super_admin", "country_admin", "office_manager", "logistics_manager", "dispatch_officer"],
     },
     {
       href: "/admin/exceptions",
       label: "Exceptions",
       icon: "alert-triangle",
       mobileTab: true,
-      roles: ["super_admin", "country_admin", "operations_manager"],
+      roles: ["super_admin", "country_admin", "operations_manager", "logistics_manager", "dispatch_officer"],
     },
     {
       href: "/admin/routes",
       label: "Routes & rates",
       icon: "route",
-      roles: ["super_admin", "country_admin", "operations_manager"],
+      roles: ["super_admin", "country_admin", "operations_manager", "logistics_manager"],
     },
     {
       href: "/admin/partners",
@@ -148,8 +189,44 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
       mobileTab: true,
       roles: ["super_admin", "support_agent"],
     },
+    {
+      href: "/admin/transport",
+      label: "Transport",
+      icon: "bus",
+      mobileTab: true,
+      roles: [...TRANSPORT, "finance_officer", "support_agent"],
+    },
+    { href: "/admin/transport/services", label: "Services & compliance", icon: "list-checks", roles: TRANSPORT },
+    { href: "/admin/transport/approvals", label: "Operators & drivers", icon: "badge-check", roles: TRANSPORT },
+    { href: "/admin/transport/network", label: "Terminals, routes & fares", icon: "route", roles: TRANSPORT },
+    {
+      href: "/admin/transport/commercial",
+      label: "Agreements & policies",
+      icon: "file-text",
+      roles: [...TRANSPORT, "finance_officer"],
+    },
+    { href: "/admin/transport/trips", label: "Trips", icon: "ticket", roles: [...TRANSPORT, "support_agent"] },
+    {
+      href: "/admin/transport/cases",
+      label: "Complaints & incidents",
+      icon: "siren",
+      roles: [...TRANSPORT, "support_agent"],
+    },
+    { href: "/admin/transport/performance", label: "Driver performance", icon: "gauge", roles: TRANSPORT },
+    { href: "/admin/transport/ratings", label: "Reviews", icon: "star", roles: [...TRANSPORT, "support_agent"] },
+    {
+      href: "/admin/transport/finance",
+      label: "Transport finance",
+      icon: "wallet",
+      roles: ["super_admin", "finance_officer"],
+    },
     { href: "/admin/cms", label: "Content", icon: "file-text", roles: ["super_admin", "country_admin"] },
-    { href: "/admin/placeholders", label: "Placeholders", icon: "list-checks", roles: ["super_admin", "country_admin"] },
+    {
+      href: "/admin/placeholders",
+      label: "Placeholders",
+      icon: "list-checks",
+      roles: ["super_admin", "country_admin"],
+    },
     {
       href: "/admin/notification-templates",
       label: "Notifications",

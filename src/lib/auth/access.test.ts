@@ -179,3 +179,24 @@ describe("safeNext", () => {
     "/x\n",
   ])("rejects %s", (input) => expect(safeNext(input as string | null)).toBeNull());
 });
+
+describe("driver and operator gates (A5 rule 9, PART D)", () => {
+  const driverOk = user(["customer", "driver"], { approvals: { driver: "approved" } });
+  const driverPending = user(["customer"], { approvals: { driver: "submitted" } });
+  const driverDraft = user(["customer"], { approvals: { driver: "draft" } });
+  const operatorOk = user(["transport_partner_admin"], { approvals: { operator: "approved" } });
+  const driverSuspended = user(["customer", "driver"], { approvals: { driver: "suspended" } });
+
+  it("opens the driver portal only after approval", () => {
+    expect(decideAccess("/driver", driverOk)).toEqual({ action: "allow" });
+    expect(decideAccess("/driver", driverPending)).toEqual({ action: "redirect", to: "/pending-approval" });
+    expect(decideAccess("/driver", driverSuspended)).toEqual({ action: "redirect", to: "/pending-approval" });
+    expect(homePath(driverDraft)).toBe("/partners/apply/driver");
+    expect(homePath(driverOk)).toBe("/driver");
+  });
+  it("sends approved operators to their portal", () => {
+    expect(homePath(operatorOk)).toBe("/operator");
+    expect(decideAccess("/operator/fleet", operatorOk)).toEqual({ action: "allow" });
+    expect(decideAccess("/operator", driverOk)).toEqual({ action: "redirect", to: "/driver" });
+  });
+});

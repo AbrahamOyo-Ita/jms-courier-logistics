@@ -142,7 +142,13 @@ export const totpCodeSchema = z.object({
 });
 
 /** Notification event groups and channels (A5 rule 5: per-user preferences). */
-export const NOTIFICATION_GROUPS = ["shipment_updates", "delivery_day", "payments", "promotions"] as const;
+export const NOTIFICATION_GROUPS = [
+  "shipment_updates",
+  "delivery_day",
+  "trip_updates",
+  "payments",
+  "promotions",
+] as const;
 export const NOTIFICATION_CHANNELS = ["in_app", "push", "sms", "email"] as const;
 export type NotificationPrefs = Record<
   (typeof NOTIFICATION_GROUPS)[number],
@@ -152,6 +158,7 @@ export type NotificationPrefs = Record<
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   shipment_updates: { in_app: true, push: true, sms: true, email: true },
   delivery_day: { in_app: true, push: true, sms: true, email: false },
+  trip_updates: { in_app: true, push: true, sms: true, email: true },
   payments: { in_app: true, push: false, sms: false, email: true },
   promotions: { in_app: true, push: false, sms: false, email: false },
 };

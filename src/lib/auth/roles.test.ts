@@ -23,7 +23,7 @@ describe("roles → portals", () => {
     expect(isRole("god_mode")).toBe(false);
     expect(isStaffRole("office_manager")).toBe(true);
     expect(isStaffRole("rider")).toBe(false);
-    expect(ROLES).toHaveLength(13);
+    expect(ROLES).toHaveLength(22);
   });
   it("maps paths to portals", () => {
     expect(portalForPath("/biz/shipments")).toBe("biz");
@@ -46,7 +46,7 @@ describe("navigation", () => {
     const app = mobileTabBar("app", ["customer"]);
     expect([app.left.length, app.right.length]).toEqual([2, 2]);
     // Too few tabs for a centre button: plain tabs only.
-    expect(mobileTabBar("admin", ["finance_officer"]).fab).toBeNull();
+    expect(mobileTabBar("admin", ["transport_manager"]).fab).toBeNull();
   });
   it("filters admin menus by role", () => {
     const finance = navFor("admin", ["finance_officer"]).map((i) => i.href);
@@ -63,5 +63,25 @@ describe("navigation", () => {
     expect(activeHref("/biz/shipments/JMS-NG-NG-000001", items)).toBe("/biz/shipments");
     expect(activeHref("/biz", items)).toBe("/biz");
     expect(activeHref("/bizarre", items)).toBeNull();
+  });
+});
+
+describe("transport portals (PART D)", () => {
+  it("routes drivers and operators to their own portals", () => {
+    expect(mobileTabBar("driver", ["driver"]).fab?.href).toBe("/driver/scan");
+    expect(mobileTabBar("operator", ["transport_partner_admin"]).fab?.href).toBe("/operator/trips");
+    expect(portalForPath("/driver/trips/x")).toBe("driver");
+    expect(portalForPath("/operator")).toBe("operator");
+  });
+  it("shows transport admin screens to transport roles only", () => {
+    const road = navFor("admin", ["road_transport_manager"]).map((i) => i.href);
+    expect(road).toContain("/admin/transport/services");
+    expect(road).not.toContain("/admin/hub");
+    const finance = navFor("admin", ["finance_officer"]).map((i) => i.href);
+    expect(finance).toContain("/admin/transport/finance");
+    expect(finance).not.toContain("/admin/transport/services");
+    const dispatch = navFor("admin", ["dispatch_officer"]).map((i) => i.href);
+    expect(dispatch).toContain("/admin/hub");
+    expect(dispatch).not.toContain("/admin/transport");
   });
 });

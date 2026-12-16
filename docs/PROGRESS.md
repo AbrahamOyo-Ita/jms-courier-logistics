@@ -2,19 +2,27 @@
 
 Phases from `docs/BUILD_PROMPT.md` (PART B), built in order. Each phase must pass its checklist before the next starts.
 
-| Phase                                         | Status                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------ |
-| 0. Foundation, design system, PWA shell       | **Done** (13 Dec 2026), with the device checks noted below still to do         |
-| 1A. Global layout and Home page               | **Done** (13 Dec 2026); Lighthouse mobile performance below target, see below  |
-| 1B. Other marketing pages                     | **Done** (13 Dec 2026)                                                         |
-| 2. Auth, roles, onboarding                    | **Done** (14 Dec 2026)                                                         |
-| 3. Serviceability, pricing, booking, payments | **Done** (14 Dec 2026); provider test-key run pending                          |
-| 4. Tracking, notifications, PWA features      | **Done** (15 Dec 2026); live-provider and device acceptance checks pending     |
-| 5. Admin and hub operations                   | **Done** (14 Dec 2026)                                                         |
-| 6. Rider and partner portals                  | **Done** (15 Dec 2026), gaps closed in the Phase 6 review below                |
-| 7. Merchant portal and public API             | **Done** (15 Dec 2026); staging run with real keys pending                     |
-| 8. Buy & Ship, claims, support, compliance    | **Done** (15 Dec 2026); fee rule and KYC threshold need client sign-off        |
-| 9. Hardening and launch                       | **Built** (15 Dec 2026); needs keys, PART C inputs and the staging walkthrough |
+| Phase                                         | Status                                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 0. Foundation, design system, PWA shell       | **Done** (13 Dec 2026), with the device checks noted below still to do                    |
+| 1A. Global layout and Home page               | **Done** (13 Dec 2026); Lighthouse mobile performance below target, see below             |
+| 1B. Other marketing pages                     | **Done** (13 Dec 2026)                                                                    |
+| 2. Auth, roles, onboarding                    | **Done** (14 Dec 2026)                                                                    |
+| 3. Serviceability, pricing, booking, payments | **Done** (14 Dec 2026); provider test-key run pending                                     |
+| 4. Tracking, notifications, PWA features      | **Done** (15 Dec 2026); live-provider and device acceptance checks pending                |
+| 5. Admin and hub operations                   | **Done** (14 Dec 2026)                                                                    |
+| 6. Rider and partner portals                  | **Done** (15 Dec 2026), gaps closed in the Phase 6 review below                           |
+| 7. Merchant portal and public API             | **Done** (15 Dec 2026); staging run with real keys pending                                |
+| 8. Buy & Ship, claims, support, compliance    | **Done** (15 Dec 2026); fee rule and KYC threshold need client sign-off                   |
+| 9. Hardening and launch                       | **Built** (15 Dec 2026); needs keys, PART C inputs and the staging walkthrough            |
+| 10. Transport foundation and activation gate  | **Built** (15 Dec 2026); checklist items are [PLACEHOLDER] until the client confirms them |
+| 11. Road schedules and passenger booking      | **Built** (15 Dec 2026); needs real routes, fares and commission                          |
+| 12. Trip management, driver app, notices      | **Built** (15 Dec 2026); WhatsApp needs a Meta template and keys                          |
+| 13. Luggage collection                        | **Built** (15 Dec 2026)                                                                   |
+| 14. Ratings, complaints, investigations       | **Built** (15 Dec 2026)                                                                   |
+| 15. Settlement and reporting (road launch)    | **Built** (15 Dec 2026); settlement cycle is a client decision                            |
+| 16. Sea transport                             | Engine ready (layouts, documents, gate); needs the sea compliance list                    |
+| 17. Air transport                             | Engine ready (flight status sync); needs the client's air model decision                  |
 
 ## Phase 0 checklist
 
@@ -358,3 +366,55 @@ Migration: `20261219000000_phase6_dispatch_ledger.sql`. DB tests: `src/test/db/p
     - an ambiguous selector in the shell test.
   - WebKit (iPhone) runs in CI only (macOS 12 here).
   - Not run: Lighthouse CI (needs GitHub Actions) and the staging flows (need a seeded staging project with keys).
+
+## Phases 10–17 implementation: passenger transport (15 Dec 2026)
+
+Built from `docs/TRANSPORT_REQUIREMENTS.md` (PART D). The client's decisions are in `docs/TRANSPORT_DECISIONS.md`; what is still open is in `docs/placeholders.md` rows 51–56.
+
+| Area                          | What exists                                                                                                                                                                                                                                                                                                                                                            | Verified by                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Data and rules                | Migrations `20261223000000_transport_roles.sql` and `20261223010000_transport_core.sql`: services, compliance checklist, operators, vehicles, drivers, documents, terminals, routes, fare rules, trips, seats, holds, bookings, tickets, trip events (append-only), locations, luggage links, ratings, cases, earnings, settlements, notice outbox, RLS on every table | `src/test/db/transport.test.ts` (20 tests on real migrations in PGlite) |
+| Activation gate (A9 rule 2)   | Postgres refuses to activate a service with an open required item, to schedule trips with an unapproved or expired operator/vehicle/driver, and to sell on a placeholder fare                                                                                                                                                                                          | DB tests                                                                |
+| No double booking (A9 rule 3) | Seat holds with 10-minute expiry and row locks; idempotent confirmation; unique index per live seat                                                                                                                                                                                                                                                                    | DB tests                                                                |
+| Money (A9 rule 4)             | Wallet → fares held → operator payable + commission on completion; cancellation fee and refund as separate journal lines; two-person settlement approval; departmental revenue from the ledger                                                                                                                                                                         | DB tests                                                                |
+| Customer                      | `/app` Book a Ride / Send a Package; `/app/ride` search, seat map and checkout; `/app/trips` tickets with QR, live trip, cancel, rate, report, luggage collection, receipt; `/app/wallet`                                                                                                                                                                              | tsc, e2e `transport.spec.ts`                                            |
+| Driver PWA                    | `/driver` trips, manifest, status controls, location sharing with wake lock, QR boarding scanner with offline cache and queue                                                                                                                                                                                                                                          | e2e (render and gates)                                                  |
+| Operator portal               | `/operator` dashboard, trips and scheduling, fleet, drivers, fares, cases, settlements, company documents                                                                                                                                                                                                                                                              | e2e (render and gates)                                                  |
+| Applications                  | `/partners/apply/driver` and `/partners/apply/operator` (form, then document checklist and uploads); linked from `/pending-approval`                                                                                                                                                                                                                                   | e2e                                                                     |
+| JMS staff                     | `/admin/transport`: dashboard, services and compliance, approvals with document review, terminals/routes/fares, trips with staff refunds, cases with investigation workflow, driver performance, review moderation, finance (revenue, settlements)                                                                                                                     | e2e (render), all actions audited                                       |
+| Jobs and notices              | `/api/cron/transport` every 5 minutes: hold release, departure and arrival notices, document expiry warnings (30/14/3 days), air status sync, outbox drain to in-app, push, SMS, email and WhatsApp                                                                                                                                                                    | unit tests                                                              |
+
+Checks on 15 Dec 2026: `tsc` clean, ESLint clean, Vitest 733 passed, `next build` passed, Playwright desktop (access, app shell, applications, dev UI, transport) passed.
+
+### Decisions
+
+- Tickets are paid from the wallet only (top-up through the existing Paystack/Flutterwave flow), so seat sale and payment are one Postgres transaction.
+- Departure times typed without a zone are read as Lagos time (UTC+1).
+- Luggage collection reuses the logistics booking flow: a draft shipment is prefilled and linked to the ticket by ID when created (A9 rule 5).
+- Written reviews are moderated before anyone else sees them; scores count immediately.
+- Sea and air use the same engine; each stays unbookable until its own checklist is confirmed and signed off.
+
+### Client decisions applied (15 Dec 2026)
+
+The client's answers are in `docs/TRANSPORT_DECISIONS.md`, with a table mapping each one to its implementation. Summary:
+
+| Decision                                                | Built as                                                                                                                                                                                                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module name "JMS Logistics & Transport"                 | Transport screens, receipts and admin eyebrows; customer brand stays JMS Courier & Logistics                                                                                                                                                        |
+| Hybrid model; air only through airlines/travel partners | Partner types (operator, airline, travel partner, JMS fleet) per operator; each service lists the partner types it accepts; air has no seat map or crew, needs a flight number and passenger ID; partners created by staff or by application        |
+| Compliance per mode and jurisdiction, routes included   | Services per mode and country; required documents per subject, jurisdiction and partner type (route permits included); routes start closed and Postgres refuses to open them until the service is live and permits are verified                     |
+| Nothing hardcoded                                       | Migration `20261223020000_transport_client_decisions.sql`: operator agreements (commission per operator and mode), cancellation policies, service charges, settlement cycles and integrations are all data, edited at `/admin/transport/commercial` |
+| Refunds to wallet after approval                        | Refunds queue as `TRF-` records; automatic or finance-approved per policy; rejected refunds are retained with a reason; `/admin/transport/finance` queue                                                                                            |
+| Luggage before payment; separate cargo                  | Allowance, excess charge and per-passenger ceiling shown at checkout; operators edit their own luggage charges; over-limit blocks payment and links to a cargo shipment                                                                             |
+| Automated settlement with full breakdown                | Weekly/fortnightly/monthly cycles create statements automatically; per-booking breakdown (customer paid, service charges, refunds, fees, operator fare, commission, payable) for finance and operators                                              |
+| Air configurable for many partners                      | Integration registry per operator (manual, aviationstack status; partner booking API stays inactive until an adapter and contract exist)                                                                                                            |
+| Inactive until launch requirements are met              | A trip is sellable only when terms resolve: live service, open route, confirmed fare, active agreement, applicable policy, compliant operator/vehicle/crew                                                                                          |
+
+Checks after the decisions (15 Dec 2026): `tsc` clean, ESLint clean, Vitest 749 passed (transport DB tests: 31), `next build` passed, Playwright desktop access, applications and transport specs passed (40).
+
+### Still to do
+
+- Client inputs, entered by admins: real regulatory requirements, launch partners and agreements, routes, fares, commission, policy values, service charges (rows 51–54 in `docs/placeholders.md`); ticket reference format, WhatsApp Business and lawyer review (rows 55–56).
+- Staging run with real Supabase: apply → approve → schedule → book → board → complete → settle.
+- Device checks: driver scanner and offline boarding on Android and iOS.
+- Optional public `/travel` marketing page once the road service is live.

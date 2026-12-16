@@ -165,6 +165,7 @@ export const NOTIFICATION_GROUP_LABELS: Record<
 > = {
   shipment_updates: { label: "Shipment updates", description: "Booked, collected, in transit and delivered" },
   delivery_day: { label: "Delivery day", description: "Out for delivery, delivery code and attempts" },
+  trip_updates: { label: "Trips", description: "Bookings, boarding, departure, delays and arrival" },
   payments: { label: "Payments and receipts", description: "Payment confirmations, refunds and invoices" },
   promotions: { label: "News and offers", description: "New routes, service news and occasional offers" },
 };

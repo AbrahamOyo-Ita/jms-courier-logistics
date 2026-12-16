@@ -5,21 +5,11 @@ import { MotionConfig } from "motion/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { PwaProvider } from "@/components/pwa/pwa-provider";
-import dynamic from "next/dynamic";
+import { InstallPrompt, IosInstallGuide } from "@/components/pwa/install-prompt";
+import { AnalyticsConsent } from "@/components/analytics/analytics-consent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { useHtmlDark } from "@/components/providers/html-dark";
-
-// Install UI is never needed for first paint; load it after hydration.
-const InstallPrompt = dynamic(() => import("@/components/pwa/install-prompt").then((m) => m.InstallPrompt), {
-  ssr: false,
-});
-const AnalyticsConsent = dynamic(() => import("@/components/analytics/analytics-consent").then((m) => m.AnalyticsConsent), {
-  ssr: false,
-});
-const IosInstallGuide = dynamic(() => import("@/components/pwa/install-prompt").then((m) => m.IosInstallGuide), {
-  ssr: false,
-});
 
 function makeQueryClient() {
   return new QueryClient({
@@ -38,9 +28,21 @@ function makeQueryClient() {
   });
 }
 
-function ThemedToaster() {
+function ClientOverlays() {
   const dark = useHtmlDark();
-  return <Toaster dark={dark} />;
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => setMounted(true), []);
+
+  if (!mounted) return null;
+  return (
+    <>
+      <InstallPrompt />
+      <IosInstallGuide />
+      <AnalyticsConsent />
+      <Toaster dark={dark} />
+    </>
+  );
 }
 
 /**
@@ -56,10 +58,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <PwaProvider>
           <TooltipProvider delayDuration={300}>
             {children}
-            <InstallPrompt />
-            <IosInstallGuide />
-            <AnalyticsConsent />
-            <ThemedToaster />
+            <ClientOverlays />
           </TooltipProvider>
         </PwaProvider>
       </MotionConfig>

@@ -17,11 +17,41 @@ export function ApplyIntro({
   needs,
   next,
 }: {
-  kind: "rider" | "courier";
+  kind: "rider" | "courier" | "driver" | "operator";
   needs: IntroNeed[];
   /** Where to come back to after signing up or logging in. */
   next: string;
 }) {
+  const copy = {
+    rider: {
+      fill: "About ten short steps. Use your phone camera for your ID, licence and selfie.",
+      done: "We'll text and email you. Once approved, open the rider app and go online.",
+      minutes: "15",
+      href: "/partners/riders",
+      link: "riding with JMS",
+    },
+    courier: {
+      fill: "Company details, licence, coverage, fleet, contact and payout account.",
+      done: "We'll contact your company. Once approved, your team gets the partner portal.",
+      minutes: "20",
+      href: "/partners/couriers",
+      link: "partnering with JMS as a company",
+    },
+    driver: {
+      fill: "Your licence and emergency contact, then photos of your licence and ID.",
+      done: "We'll text and email you. Once approved, your trips appear in the driver app.",
+      minutes: "10",
+      href: "/partners",
+      link: "partnering with JMS",
+    },
+    operator: {
+      fill: "Company, operating licence, insurance and payout account, then upload the documents.",
+      done: "Once approved, add your vehicles and drivers and propose fares in the operator portal.",
+      minutes: "20",
+      href: "/partners",
+      link: "partnering with JMS",
+    },
+  }[kind];
   const steps = [
     {
       title: "Create your account",
@@ -29,10 +59,7 @@ export function ApplyIntro({
     },
     {
       title: "Fill in the application",
-      body:
-        kind === "rider"
-          ? "About ten short steps. Use your phone camera for your ID, licence and selfie."
-          : "Company details, licence, coverage, fleet, contact and payout account.",
+      body: copy.fill,
     },
     {
       title: "JMS reviews it",
@@ -40,10 +67,7 @@ export function ApplyIntro({
     },
     {
       title: "Get your decision",
-      body:
-        kind === "rider"
-          ? "We'll text and email you. Once approved, open the rider app and go online."
-          : "We'll contact your company. Once approved, your team gets the partner portal.",
+      body: copy.done,
     },
   ];
   const q = `?next=${encodeURIComponent(next)}`;
@@ -55,7 +79,7 @@ export function ApplyIntro({
             What you&apos;ll need
           </h2>
           <p className="mt-2 text-muted-foreground">
-            Have these ready and the application takes about {kind === "rider" ? "15" : "20"} minutes.
+            Have these ready and the application takes about {copy.minutes} minutes.
           </p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {needs.map((n) => (
@@ -124,10 +148,10 @@ export function ApplyIntro({
         <p className="mt-6 text-sm text-muted-foreground">
           Want the full picture first? Read{" "}
           <Link
-            href={kind === "rider" ? "/partners/riders" : "/partners/couriers"}
-            className="font-medium text-blue-700 underline dark:text-highlight-offset-4 hover:underline"
+            href={copy.href}
+            className="dark:text-highlight-offset-4 font-medium text-blue-700 underline hover:underline"
           >
-            {kind === "rider" ? "riding with JMS" : "partnering with JMS as a company"}
+            {copy.link}
           </Link>
           .
         </p>

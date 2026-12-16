@@ -8,7 +8,21 @@ import { PORTALS, ROLE_PORTAL, isStaffRole, portalForPath, type PortalId, type R
 
 export const APPROVAL_STATUSES = ["draft", "submitted", "approved", "rejected", "suspended"] as const;
 export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
-export type Approvals = Partial<Record<"rider" | "merchant" | "partner", ApprovalStatus>>;
+export type Approvals = Partial<Record<"rider" | "merchant" | "partner" | "driver" | "operator", ApprovalStatus>>;
+
+/** Portals that open only after JMS approves the application (A5 rule 9). */
+const GATED: Partial<Record<PortalId, "rider" | "partner" | "driver" | "operator">> = {
+  rider: "rider",
+  partner: "partner",
+  driver: "driver",
+  operator: "operator",
+};
+const APPLY_PATH: Record<"rider" | "partner" | "driver" | "operator", string> = {
+  rider: "/partners/apply/rider",
+  partner: "/partners/apply/courier",
+  driver: "/partners/apply/driver",
+  operator: "/partners/apply/operator",
+};
 
 export type AccessContext = {
   signedIn: boolean;
@@ -71,18 +85,18 @@ export function accessiblePortals(ctx: AccessContext): PortalId[] {
   const out = new Set<PortalId>();
   for (const role of ctx.roles) {
     const portal = ROLE_PORTAL[role];
-    if (portal === "rider" && ctx.approvals.rider !== "approved") continue;
-    if (portal === "partner" && ctx.approvals.partner !== "approved") continue;
+    const gate = GATED[portal];
+    if (gate && ctx.approvals[gate] !== "approved") continue;
     // Unverified merchants still get their (limited) business portal.
     out.add(portal);
   }
   if (ctx.signedIn && out.size === 0) out.add("app");
-  return (["app", "biz", "rider", "partner", "admin"] as const).filter((p) => out.has(p));
+  return (["app", "biz", "rider", "partner", "driver", "operator", "admin"] as const).filter((p) => out.has(p));
 }
 
 /** Partner applications still in progress or under review (no working portal yet). */
-function pendingApplication(ctx: AccessContext): "rider" | "partner" | null {
-  for (const kind of ["partner", "rider"] as const) {
+function pendingApplication(ctx: AccessContext): "rider" | "partner" | "driver" | "operator" | null {
+  for (const kind of ["operator", "partner", "driver", "rider"] as const) {
     const s = ctx.approvals[kind];
     if (s && s !== "approved") return kind;
   }
@@ -92,11 +106,12 @@ function pendingApplication(ctx: AccessContext): "rider" | "partner" | null {
 /** Where a signed-in user belongs by default. */
 export function homePath(ctx: AccessContext): string {
   const portals = accessiblePortals(ctx);
-  for (const p of ["admin", "partner", "rider", "biz"] as const) if (portals.includes(p)) return PORTALS[p].basePath;
+  for (const p of ["admin", "operator", "partner", "driver", "rider", "biz"] as const)
+    if (portals.includes(p)) return PORTALS[p].basePath;
   const pending = pendingApplication(ctx);
   if (pending) {
     const s = ctx.approvals[pending];
-    return s === "draft" ? `/partners/apply/${pending === "rider" ? "rider" : "courier"}` : "/pending-approval";
+    return s === "draft" ? APPLY_PATH[pending] : "/pending-approval";
   }
   return PORTALS.app.basePath;
 }
@@ -179,9 +194,9 @@ export function decideAccess(pathWithQuery: string, ctx: AccessContext): AccessD
   }
 
   // Has the role but is not approved (or never applied): never reach jobs or payouts.
-  if ((portal === "rider" && ctx.approvals.rider) || (portal === "partner" && ctx.approvals.partner)) {
-    const s = portal === "rider" ? ctx.approvals.rider : ctx.approvals.partner;
-    return to(s === "draft" ? `/partners/apply/${portal === "rider" ? "rider" : "courier"}` : "/pending-approval");
+  const gate = GATED[portal];
+  if (gate && ctx.approvals[gate]) {
+    return to(ctx.approvals[gate] === "draft" ? APPLY_PATH[gate] : "/pending-approval");
   }
   return to(homePath(ctx));
 }
