@@ -20,7 +20,7 @@ You need: a Supabase account, a Vercel account, access to the jmslogistics.com D
 3. **Authentication → URL configuration**
    - Site URL: `https://www.jmslogistics.com`
    - Redirect URLs: `https://www.jmslogistics.com/auth/confirm`, `https://www.jmslogistics.com/auth/callback`. Add the staging and Vercel preview domains on the staging project.
-4. **Authentication → Email templates.** The app confirms links server-side, so each template must link to `/auth/confirm` with a token hash:
+4. **Authentication → Email templates.** Do step 5 (SMTP) first: on Supabase's free plan, custom templates are refused until custom SMTP is connected. With Supabase's default templates, password reset and staff invitations don't work. The app confirms links server-side, so each template must link to `/auth/confirm` with a token hash. Branded, ready-to-paste HTML for every template is in `supabase/templates/` (subjects in `AUTH_EMAILS`, `src/lib/email/templates.ts`). Don't edit the HTML by hand: change the source and run `pnpm emails:build`. The links inside are:
 
    | Template       | Link                                                                                                |
    | -------------- | --------------------------------------------------------------------------------------------------- |
@@ -29,6 +29,8 @@ You need: a Supabase account, a Vercel account, access to the jmslogistics.com D
    | Magic link     | `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=magiclink`                            |
    | Reset password | `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`                             |
    | Change email   | `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change`                         |
+
+   Reauthentication uses a code (`{{ .Token }}`) instead of a link. Under **Authentication → Providers → Email**, set the minimum password length to 10 (the app's own rule).
 
 5. **Authentication → SMTP.** Use Resend's SMTP (smtp.resend.com, user `resend`, password = your Resend API key) and a `jmslogistics.com` sender, so auth emails don't come from Supabase's rate-limited default sender.
 6. **Authentication → Providers → Phone**: enable phone sign-in. Then **Authentication → Hooks → Send SMS**: HTTPS hook to `https://www.jmslogistics.com/api/hooks/send-sms`. Copy the generated secret into `SUPABASE_SMS_HOOK_SECRET`. JMS then sends OTPs through Termii, falling back to Twilio.
@@ -44,7 +46,8 @@ You need: a Supabase account, a Vercel account, access to the jmslogistics.com D
 3. **Settings → Environment Variables**: add every `[LAUNCH]` variable from `.env` / [environment.md](environment.md) for **Production**. Add the staging values to **Preview**. Never set `PORTAL_DEV_PREVIEW`, `ENABLE_DEV_UI` or `SHOW_PLACEHOLDER_CONTENT` in Production.
 4. **Cron jobs** come from `vercel.json`:
    - notifications retry and webhook delivery every minute;
-   - credit invoices on the 1st of each month.
+   - credit invoices on the 1st of each month;
+   - transport (expired seat holds, reminders) every five minutes.
 
    Per-minute crons need the **Pro** plan; Hobby runs crons once a day. Vercel sends `CRON_SECRET` automatically.
 

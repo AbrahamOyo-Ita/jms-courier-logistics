@@ -6,6 +6,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import { describePolicy, type PolicyTier } from "@/lib/transport/fares";
 import { saveCancellationPolicy } from "@/server/actions/transport-admin";
+import { SelectField } from "@/components/ui/form-fields";
 
 const input = "mt-1 h-10 w-full rounded-xl border bg-background px-3 text-sm";
 
@@ -69,14 +70,14 @@ export function PolicyForm({
         </label>
         <label className="block text-sm font-medium">
           Mode
-          <select name="mode" defaultValue={policy?.mode ?? ""} className={input}>
+          <SelectField name="mode" defaultValue={policy?.mode ?? ""} className={input}>
             {canAllModes ? <option value="">All modes</option> : null}
             {modes.map((m) => (
               <option key={m} value={m}>
                 {m}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="block text-sm font-medium">
           Country (ISO code)
@@ -89,10 +90,10 @@ export function PolicyForm({
         </label>
         <label className="block text-sm font-medium">
           Refunds
-          <select name="refundApproval" defaultValue={policy?.refund_approval ?? "manual"} className={input}>
+          <SelectField name="refundApproval" defaultValue={policy?.refund_approval ?? "manual"} className={input}>
             <option value="manual">Need finance approval</option>
             <option value="auto">Paid automatically (where permitted)</option>
-          </select>
+          </SelectField>
         </label>
         <div className="flex flex-col justify-end gap-1.5 text-sm">
           <label className="flex items-center gap-2">
@@ -152,7 +153,7 @@ export function PolicyForm({
           type="button"
           onClick={() => setTiers((x) => [...x, { min_hours: 0, fee_bps: 0 }])}
           disabled={tiers.length >= 8}
-          className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-blue-700"
+          className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight"
         >
           <Plus className="size-4" aria-hidden /> Add tier
         </button>

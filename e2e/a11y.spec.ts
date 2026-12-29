@@ -52,11 +52,16 @@ async function as(context: BrowserContext, persona: string, baseURL: string) {
 test.describe("accessibility (axe)", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "axe runs on Chrome; layout parity is covered elsewhere");
 
-  test("public pages", async ({ page, baseURL }) => {
-    test.setTimeout(900_000);
-    const paths = await sitemapPaths(baseURL!);
-    expect(await audit(page, paths)).toEqual([]);
-  });
+  // In parts, so they can run in parallel and none takes many minutes.
+  const PARTS = 4;
+  for (let part = 0; part < PARTS; part++) {
+    test(`public pages (${part + 1} of ${PARTS})`, async ({ page, baseURL }) => {
+      test.setTimeout(600_000);
+      const paths = (await sitemapPaths(baseURL!)).filter((_, i) => i % PARTS === part);
+      expect(paths.length).toBeGreaterThan(0);
+      expect(await audit(page, paths)).toEqual([]);
+    });
+  }
 
   test("auth and application pages", async ({ page }) => {
     test.setTimeout(300_000);

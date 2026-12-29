@@ -16,3 +16,11 @@ export function hasPermission(
   if (!member) return false;
   return member.role === "merchant_owner" || member.permissions.includes(permission);
 }
+
+/** Of `wanted`, what this member does not hold and so may not give to (or take from) anyone. */
+export function permissionsBeyond(
+  member: { role: string; permissions: readonly string[] },
+  wanted: readonly MerchantPermission[],
+): MerchantPermission[] {
+  return wanted.filter((p) => !hasPermission(member, p));
+}

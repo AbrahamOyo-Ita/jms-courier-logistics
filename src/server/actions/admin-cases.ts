@@ -1,5 +1,7 @@
 "use server";
 
+import { supportReplyEmail } from "@/lib/email/templates";
+import { emailConfigured, sendEmail } from "@/server/email/send";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaffActor } from "@/lib/security/server/staff-guard";
@@ -50,6 +52,7 @@ export async function updateAdminClaim(input:unknown){
   if(!access.ok)return fail("You cannot decide claims.");
   const db=adminDb();const {data:before}=await db.from("claims").select("*").eq("id",parsed.data.id).maybeSingle();
   if(!before||!(await scopedShipment(before.shipment_id)))return fail("Claim is outside your scope.");
+  if(before.claimant_user_id===access.actor.id)return fail("You cannot decide your own claim.");
   if(["paid","denied"].includes(before.status))return fail("This claim is closed.");
   if(parsed.data.status==="approved"&&(!parsed.data.approvedAmountMinor||parsed.data.approvedAmountMinor<=0))return fail("Enter the approved payout amount.");
   const after={status:parsed.data.status,decision_note:parsed.data.decisionNote,
@@ -122,13 +125,11 @@ export async function addSupportReply(input:unknown){
   if(parsed.data.visibility==="customer"){
     if(!ticket.customer_user_id){
       if(!ticket.contact_message_id)return fail("This ticket has no customer email. Add an internal note instead.");
-      if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)return fail("Email delivery is not configured. Save an internal note instead.");
+      if(!emailConfigured())return fail("Email delivery is not configured. Save an internal note instead.");
       const {data:contact}=await db.from("contact_messages").select("email").eq("id",ticket.contact_message_id).single();
       if(!contact?.email)return fail("Customer email is unavailable.");
-      try{
-        const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[contact.email],subject:`JMS support: ${ticket.subject}`,text:parsed.data.body}),signal:AbortSignal.timeout(10000)});
-        if(!response.ok)return fail("Email delivery failed. The reply was not recorded; try again.");
-      }catch{return fail("Email delivery failed. The reply was not recorded; try again.");}
+      const message=supportReplyEmail({subject:ticket.subject,reply:parsed.data.body,reference:ticketRef(ticket.id)});
+      if(!(await sendEmail(contact.email,message)))return fail("Email delivery failed. The reply was not recorded; try again.");
     }
   }
   const row={ticket_id:ticket.id,author_id:access.actor.id,body:parsed.data.body,visibility:parsed.data.visibility};

@@ -12,6 +12,7 @@ import {
   revokeTeamInvite,
   updateMemberPermissions,
 } from "@/server/actions/biz-team";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 type Result = { ok: boolean; message: string };
 
@@ -172,8 +173,9 @@ export function MemberRow({
             <button
               type="button"
               disabled={pending}
-              onClick={() => {
-                if (window.confirm(`Remove ${name || email} from the team? They lose access immediately.`)) run(() => removeTeamMember(userId));
+              onClick={async () => {
+                if (await confirmDialog({ title: `Remove ${name || email}?`, description: "They lose access immediately.", confirmLabel: "Remove", danger: true }))
+                  run(() => removeTeamMember(userId));
               }}
               className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-200 px-4 text-sm font-semibold text-red-700 disabled:opacity-50"
             >

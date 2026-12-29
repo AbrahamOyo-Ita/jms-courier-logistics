@@ -8,6 +8,8 @@ import { ArrowDown, ArrowUp, ArrowUpRight, ChevronLeft, ChevronRight, ImageUp, P
 import { Switch } from "@/components/ui/switch";
 import type { CmsCollection, CmsField } from "@/lib/cms/collections";
 import { deleteCmsRow, importCmsSeed, moveCmsRow, saveCmsRow, setCmsLive, uploadCmsImage } from "@/server/actions/admin-cms";
+import { SelectField } from "@/components/ui/form-fields";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 export type CmsRow = Record<string, unknown>;
 
@@ -91,8 +93,8 @@ function RowForm({ c, row, onDone }: { c: CmsCollection; row: CmsRow | null; onD
         return (
           <label key={f.name} htmlFor={id} className={`text-sm font-medium ${wide ? "sm:col-span-2" : ""}`}>
             {f.label}{f.required && " *"}
-            {f.kind === "select" ? <select id={id} value={String(values[f.name])} onChange={(e) => set(f.name, e.target.value)} className={`${input} h-11`}>
-                {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+            {f.kind === "select" ? <SelectField id={id} value={String(values[f.name])} onChange={(e) => set(f.name, e.target.value)} className={`${input} h-11`}>
+                {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
               : f.kind === "money" ? <input id={id} inputMode="decimal" value={String(values[f.name])} required={f.required} placeholder="0.00" onChange={(e) => set(f.name, e.target.value)} className={`${input} h-11 font-mono`} />
               : f.kind === "textarea" ? <textarea id={id} value={String(values[f.name])} maxLength={f.max} required={f.required} onChange={(e) => set(f.name, e.target.value)} className={`${input} min-h-24 py-2`} />
               : f.kind === "lines" ? <textarea id={id} value={(values[f.name] as string[]).join("\n")} onChange={(e) => set(f.name, e.target.value.split("\n").map((l) => l.trim()).filter(Boolean))} className={`${input} min-h-28 py-2`} />
@@ -163,7 +165,7 @@ export function CollectionEditor({ c, rows, hasSeed, preview }: { c: CmsCollecti
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <Link href={c.publicPath} target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-xl border bg-card px-4 text-sm font-semibold text-blue-700">View on site <ArrowUpRight className="size-4" /></Link>
+        <Link href={c.publicPath} target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-xl border bg-card px-4 text-sm font-semibold text-blue-700 dark:text-highlight">View on site <ArrowUpRight className="size-4" /></Link>
         {c.canCreate && rows.length > 0 && <button type="button" onClick={() => setEditing("new")} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white"><Plus className="size-4" />New {c.singular}</button>}
       </div>
       {message && <p role="status" className={`rounded-xl px-4 py-2.5 text-sm ${message.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>{message.text}</p>}
@@ -219,7 +221,7 @@ export function CollectionEditor({ c, rows, hasSeed, preview }: { c: CmsCollecti
                       <button type="button" aria-label="Move down" disabled={pending || index === rows.length - 1} onClick={() => act(() => moveCmsRow({ collection: c.key, id, direction: "down" }))} className="grid size-9 place-items-center rounded-lg border disabled:opacity-30"><ArrowDown className="size-4" /></button>
                     </>}
                     <button type="button" aria-label={editing === id ? "Close editor" : "Edit"} onClick={() => setEditing(editing === id ? null : id)} className="grid size-9 place-items-center rounded-lg border">{editing === id ? <X className="size-4" /> : <Pencil className="size-4" />}</button>
-                    {c.canCreate && <button type="button" aria-label="Delete" disabled={pending} onClick={() => window.confirm(`Delete this ${c.singular}? This cannot be undone.`) && act(() => deleteCmsRow({ collection: c.key, id }))} className="grid size-9 place-items-center rounded-lg border text-red-700"><Trash2 className="size-4" /></button>}
+                    {c.canCreate && <button type="button" aria-label="Delete" disabled={pending} onClick={async () => { if (await confirmDialog({ title: `Delete this ${c.singular}?`, description: "This cannot be undone.", confirmLabel: "Delete", danger: true })) act(() => deleteCmsRow({ collection: c.key, id })); }} className="grid size-9 place-items-center rounded-lg border text-red-700"><Trash2 className="size-4" /></button>}
                   </div>
                 </div>
                 {editing === id && <div className="mt-4"><RowForm c={c} row={row} onDone={done} /></div>}

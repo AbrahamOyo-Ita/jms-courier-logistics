@@ -101,7 +101,7 @@ export function AnalyticsConsent() {
       <p className="mt-1 text-sm text-muted-foreground">
         With your permission we count page visits to see which parts of the site people use. We never record what you
         type. You can change this any time.{" "}
-        <Link href="/legal/cookies" className="font-medium text-blue-700 underline-offset-4 hover:underline">
+        <Link href="/legal/cookies" className="font-medium text-blue-700 dark:text-highlight underline-offset-4 hover:underline">
           Cookie policy
         </Link>
       </p>

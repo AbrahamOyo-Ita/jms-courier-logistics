@@ -15,6 +15,7 @@
     "e2e": "playwright test",
     "e2e:install": "playwright install --with-deps chromium webkit",
     "pwa:assets": "node scripts/generate-pwa-assets.mjs",
+    "emails:build": "UPDATE_EMAILS=1 vitest run src/lib/email/email.test.ts",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
@@ -50,7 +51,7 @@
     "lucide-react": "^1.91.0",
     "mapbox-gl": "^3.37.0",
     "motion": "^15.0.2",
-    "next": "15.5.29",
+    "next": "15.5.31",
     "next-themes": "^0.4.6",
     "posthog-js": "^1.460.0",
     "radix-ui": "^1.8.4",
@@ -79,7 +80,8 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9",
-    "eslint-config-next": "15.5.29",
+    "eslint-config-next": "15.5.31",
+    "eslint-plugin-react-hooks": "5.2.0",
     "jsdom": "^31.2.0",
     "lighthouse": "^13.8.0",
     "prettier": "^3.10.2",
@@ -95,5 +97,12 @@
   "engines": {
     "node": ">=20.18"
   },
-  "packageManager": "pnpm@10.12.1"
+  "packageManager": "pnpm@10.12.1",
+  "pnpm": {
+    "overrides": {
+      "next>postcss": "^8.5.23",
+      "@serwist/next>semver": "^7.8.6",
+      "archiver-utils>glob": "^14.0.6"
+    }
+  }
 }

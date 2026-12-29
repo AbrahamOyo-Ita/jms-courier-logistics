@@ -7,6 +7,7 @@ import { addressSchema } from "@/lib/merchant/address-schema";
 import { parseCsvText } from "@/lib/bulk/template";
 import { parsePhone } from "@/lib/phone";
 import { deleteAddress, importAddresses, saveAddress } from "@/server/actions/address-book";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 export type SavedAddress = {
   id: string;
@@ -83,8 +84,8 @@ export function AddressBook({
     });
   }
 
-  function remove(id: string) {
-    if (!window.confirm("Delete this address?")) return;
+  async function remove(id: string) {
+    if (!(await confirmDialog({ title: "Delete this address?", confirmLabel: "Delete", danger: true }))) return;
     start(async () => {
       const r = await deleteAddress(scope, id);
       setMessage({ ok: r.ok, text: r.message });

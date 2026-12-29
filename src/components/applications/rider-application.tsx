@@ -130,7 +130,7 @@ export function RiderApplication({
       ) : null}
       {!live ? (
         <div className="flex items-start gap-3 rounded-[20px] border bg-card p-4 text-sm">
-          <CloudOff className="mt-0.5 size-5 shrink-0 text-blue-700" aria-hidden />
+          <CloudOff className="mt-0.5 size-5 shrink-0 text-blue-700 dark:text-highlight" aria-hidden />
           <p className="text-slate-700 dark:text-muted-foreground">
             <span className="font-semibold text-foreground">Preview mode.</span> Applications open when JMS accounts go
             live. You can walk through every step now; your answers are saved on this device only and nothing is sent to
@@ -421,7 +421,7 @@ function PhoneStep({
       ) : (
         <div className="flex flex-col gap-4 rounded-[20px] border bg-slate-50/60 p-5 dark:bg-white/[0.02]">
           <div className="flex items-start gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-blue-700">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-blue-700 dark:text-highlight">
               <Smartphone className="size-5" aria-hidden />
             </span>
             <div className="text-sm">

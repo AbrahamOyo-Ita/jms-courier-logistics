@@ -67,7 +67,7 @@ export default async function Page({
         ) : null
       }
     >
-      <Link href="/biz/bulk" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+      <Link href="/biz/bulk" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" aria-hidden /> Bulk upload
       </Link>
       {!paid ? (

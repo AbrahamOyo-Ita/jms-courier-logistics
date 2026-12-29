@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { BUY_SHIP_STATUS_META, type BuyShipStatus } from "@/lib/buyship/schema";
+import { formatMoney, type Currency } from "@/lib/pricing/engine";
 import type { Role } from "@/lib/auth/roles";
 import { requireStaffActor } from "@/lib/security/server/staff-guard";
 import { getAdminScope } from "@/server/admin/operations";
@@ -66,7 +67,7 @@ export async function quoteBuyShip(input: unknown): Promise<Result> {
   await recordAudit({ actorId: access.actor.id, actorRoles: access.actor.roles, action: "buy_ship_quoted", entityType: "buy_ship_request", entityId: String(before.id), before, after });
   await tell(after ?? before, "quoted");
   revalidatePath(`/admin/buy-and-ship/${before.id}`);
-  return { ok: true, message: `Quote sent: total ${Number(total).toLocaleString("en-GB")} (minor units).` };
+  return { ok: true, message: `Quote sent. Total ${formatMoney(Number(total), (after ?? before).currency as Currency)}.` };
 }
 
 export async function advanceBuyShip(input: unknown): Promise<Result> {

@@ -46,7 +46,7 @@ export default async function Page() {
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="rounded-[24px] border bg-card p-5">
-          <Bike className="size-5 text-blue-700" />
+          <Bike className="size-5 text-blue-700 dark:text-highlight" />
           <h3 className="mt-3 font-display text-lg font-bold">Vehicle and service area</h3>
           <p className="mt-2 text-sm capitalize">
             {application?.vehicle_type?.replaceAll("_", " ") ?? "Not recorded"}
@@ -65,7 +65,7 @@ export default async function Page() {
         </section>
       </div>
       <section className="rounded-[24px] border bg-card p-5">
-        <BadgeCheck className="size-5 text-blue-700" />
+        <BadgeCheck className="size-5 text-blue-700 dark:text-highlight" />
         <h3 className="mt-3 font-display text-lg font-bold">Payout account</h3>
         <p className="mt-2 text-sm">
           {application?.payout_verified_at
@@ -79,7 +79,7 @@ export default async function Page() {
         <div className="mt-3 divide-y">
           {documents.map((document) => (
             <div key={document.id} className="flex items-center gap-3 py-3 text-sm">
-              <FileText className="size-4 text-blue-700" />
+              <FileText className="size-4 text-blue-700 dark:text-highlight" />
               <span className="flex-1 capitalize">{document.kind.replaceAll("_", " ")}</span>
               <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold capitalize">
                 {document.status}

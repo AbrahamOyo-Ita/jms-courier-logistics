@@ -49,7 +49,7 @@ function Channels({ whatsappText }: { whatsappText: string }) {
       </li>
       <li>
         <a href={`tel:${brand.contact.phone.replace(/\s/g, "")}`} className={card}>
-          <Phone className="size-5 text-blue-700" aria-hidden />
+          <Phone className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
           <span className="min-w-0">
             <span className="block text-xs text-muted-foreground">Call us</span>
             <span className="block truncate text-sm font-semibold">{brand.contact.phone}</span>
@@ -58,7 +58,7 @@ function Channels({ whatsappText }: { whatsappText: string }) {
       </li>
       <li>
         <a href={`mailto:${brand.contact.email}`} className={card}>
-          <Mail className="size-5 text-blue-700" aria-hidden />
+          <Mail className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
           <span className="min-w-0">
             <span className="block text-xs text-muted-foreground">Email</span>
             <span className="block truncate text-sm font-semibold">{brand.contact.email}</span>
@@ -101,7 +101,7 @@ export async function SupportIndex({
     <BizPage icon={LifeBuoy} eyebrow="Support" title="How can we help?" description="Send a request and the JMS support team replies here and by email. For urgent delivery problems, call or message us.">
       <Panel>
         <Channels whatsappText="Hello JMS, I need help with " />
-        <Link href="/support" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">
+        <Link href="/support" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-highlight">
           <BookOpen className="size-4" aria-hidden /> Browse the help centre
         </Link>
       </Panel>
@@ -164,7 +164,7 @@ export async function TicketDetail({ basePath, id }: { basePath: Base; id: strin
   const wa = whatsappHref(`Hello JMS, about my support request ${ref}${tracking ? ` (${tracking})` : ""}: `);
   return (
     <BizPage icon={LifeBuoy} eyebrow={`Request ${ref}`} title={t.subject} description={`${ticketCategoryLabel(t.category)}${tracking ? ` · ${tracking}` : ""}`}>
-      <Link href={`${basePath}/support`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+      <Link href={`${basePath}/support`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" aria-hidden /> Support
       </Link>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)]">

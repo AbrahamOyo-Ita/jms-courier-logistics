@@ -34,8 +34,9 @@ describe("marketingPaths", () => {
       expect(paths).toContain(p);
   });
 
-  it("lists all seven service pages", () => {
-    expect(paths.filter((p) => p.startsWith("/services/"))).toHaveLength(7);
+  it("lists all seven shipping service pages plus passenger transport", () => {
+    expect(paths.filter((p) => p.startsWith("/services/"))).toHaveLength(8);
+    expect(paths).toContain("/services/passenger-transport");
   });
 
   it("has no duplicates and only site-relative paths", () => {

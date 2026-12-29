@@ -51,7 +51,7 @@ export default async function Page() {
         </dl>
       </section>
       <section className="rounded-[24px] border bg-card p-5">
-        <BadgeCheck className="size-5 text-blue-700" />
+        <BadgeCheck className="size-5 text-blue-700 dark:text-highlight" />
         <h3 className="mt-3 font-display text-lg font-bold">Payout verification</h3>
         <p className="mt-2 text-sm">
           {application?.payout_verified_at

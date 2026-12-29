@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { formatMoney } from "@/lib/pricing/engine";
 import { adjustWallet } from "@/server/actions/admin-finance";
+import { SelectField } from "@/components/ui/form-fields";
 
 type Currency = "NGN" | "GHS";
 export type WalletRow = { wallet_id: string; owner: string; owner_kind: "Customer" | "Business"; currency: Currency; balance_minor: number };
@@ -65,11 +66,11 @@ export function WalletsView({ wallets, ledger, canAdjust }: { wallets: WalletRow
           <p className="mt-1 text-sm text-muted-foreground">Posts a balanced pair of entries against the adjustments account. Entries are never edited; correct a mistake with an opposite adjustment.</p>
           <form action={submit} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-sm font-medium lg:col-span-2">Wallet
-              <select name="walletId" required className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
+              <SelectField name="walletId" required className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
                 {wallets.map((w) => <option key={w.wallet_id} value={w.wallet_id}>{w.owner} · {w.currency} · {formatMoney(w.balance_minor, w.currency)}</option>)}
-              </select></label>
+              </SelectField></label>
             <label className="text-sm font-medium">Direction
-              <select name="direction" className="mt-1 h-11 w-full rounded-xl border bg-background px-3"><option value="credit">Credit (add)</option><option value="debit">Debit (remove)</option></select></label>
+              <SelectField name="direction" className="mt-1 h-11 w-full rounded-xl border bg-background px-3"><option value="credit">Credit (add)</option><option value="debit">Debit (remove)</option></SelectField></label>
             <label className="text-sm font-medium">Amount
               <input name="amount" inputMode="decimal" required placeholder="0.00" className="mt-1 h-11 w-full rounded-xl border bg-background px-3 font-mono" /></label>
             <label className="text-sm font-medium sm:col-span-2 lg:col-span-3">Reason (kept in the audit log)

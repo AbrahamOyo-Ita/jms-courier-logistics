@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BarChart3 } from "lucide-react";
+import { Bus, IdCard, Siren } from "lucide-react";
 
-import { BizPage, Kpi, Panel } from "@/components/biz/biz-shell";
+import { Gauge } from "@/components/dashboard/charts";
+import { DashAction, DashCard, DashHead, Quiet, StatRail, WorkList } from "@/components/dashboard/kit";
 import { TripChip } from "@/components/transport/chips";
 import { tripDateTime } from "@/components/transport/format";
 import { NoOperator } from "@/components/transport/no-operator";
@@ -17,7 +18,6 @@ export default async function Page() {
   const op = await currentOperator();
   if (!op) return <NoOperator />;
   const db = adminDb();
-  const now = new Date().toISOString();
   const [{ data: trips }, { count: openCases }, { data: earnings }, { data: vehicles }, { data: drivers }] =
     await Promise.all([
       db
@@ -48,63 +48,111 @@ export default async function Page() {
   const unsettled = (earnings ?? []).filter((e) => !e.settlement_id).reduce((s, e) => s + Number(e.net_minor), 0);
   const soon = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
   const expiring = (drivers ?? []).filter((d) => d.licence_expires_on <= soon).length;
+  const approved = (vehicles ?? []).filter((v) => v.status === "approved").length;
+  const seats = (trips ?? []).reduce((n, t) => n + t.seats_total, 0);
+  const seatsSold = [...soldBy.values()].reduce((a, b) => a + b, 0);
   return (
-    <BizPage
-      icon={BarChart3}
-      eyebrow={op.name}
-      title="Operator dashboard"
-      description={`Updated ${now.slice(11, 16)} UTC. Trips, fleet, earnings and cases at a glance.`}
-    >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Upcoming trips" value={(trips ?? []).length} />
-        <Kpi label="Unsettled earnings" value={formatMoney(unsettled, "NGN")} note="Net of JMS commission" />
-        <Kpi
-          label="Approved fleet"
-          value={`${(vehicles ?? []).filter((v) => v.status === "approved").length}/${(vehicles ?? []).length}`}
-        />
-        <Kpi
-          label="Open cases"
-          value={openCases ?? 0}
-          tone={openCases ? "warn" : "default"}
-          note={expiring ? `${expiring} driver licence(s) expire within 30 days` : undefined}
-        />
-      </div>
-      <Panel
-        title="Next departures"
-        action={
-          <Link href="/operator/trips" className="text-sm font-semibold text-blue-700 underline">
-            All trips
-          </Link>
+    <div className="mx-auto max-w-[1280px] space-y-6 pb-8">
+      <DashHead
+        title={op.name}
+        description="Your departures, fleet, earnings and open cases."
+        actions={
+          <DashAction href="/operator/trips" icon={Bus} tone="primary">
+            Manage trips
+          </DashAction>
         }
-      >
-        {trips?.length ? (
-          <ul className="divide-y text-sm">
-            {trips.map((t) => {
-              const r = t.transport_routes as unknown as { origin: { name: string }; destination: { name: string } };
-              return (
-                <li key={t.id}>
-                  <Link
-                    href={`/operator/trips/${t.id}`}
-                    className="flex flex-wrap items-center gap-3 py-3 hover:bg-slate-50/60"
-                  >
-                    <span className="font-mono font-semibold">{t.reference}</span>
-                    <span className="flex-1">
-                      {r.origin.name} → {r.destination.name}
-                      <span className="block text-muted-foreground">{tripDateTime(t.departure_at)}</span>
-                    </span>
-                    <span className="font-mono">
-                      {soldBy.get(t.id) ?? 0}/{t.seats_total} sold
-                    </span>
-                    <TripChip status={displayStatus(isTripPhase(t.status) ? t.status : "scheduled", t.is_delayed)} />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">No upcoming trips. Schedule departures from the Trips page.</p>
-        )}
-      </Panel>
-    </BizPage>
+      />
+      <StatRail
+        stats={[
+          {
+            label: "Next departures",
+            value: (trips ?? []).length,
+            note: "Scheduled or under way",
+            href: "/operator/trips",
+          },
+          {
+            label: "To be settled",
+            value: <span className="text-2xl">{formatMoney(unsettled, "NGN", { compact: true })}</span>,
+            note: "After JMS commission",
+            href: "/operator/settlements",
+          },
+          {
+            label: "Approved fleet",
+            value: approved,
+            note: `of ${(vehicles ?? []).length} registered`,
+            href: "/operator/fleet",
+          },
+          {
+            label: "Open cases",
+            value: openCases ?? 0,
+            note: "Complaints and incidents",
+            href: "/operator/cases",
+            alert: Boolean(openCases),
+          },
+        ]}
+      />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_310px]">
+        <DashCard title="Next departures" tone="tile" href="/operator/trips" hrefLabel="Open all trips">
+          {trips?.length ? (
+            <ul className="divide-y text-sm">
+              {trips.map((t) => {
+                const r = t.transport_routes as unknown as { origin: { name: string }; destination: { name: string } };
+                const sold = soldBy.get(t.id) ?? 0;
+                return (
+                  <li key={t.id}>
+                    <Link
+                      href={`/operator/trips/${t.id}`}
+                      className="group grid gap-x-4 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_9rem_auto] sm:items-center"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold group-hover:text-blue-700 dark:group-hover:text-highlight">
+                          {r.origin.name} to {r.destination.name}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          <span className="font-mono">{t.reference}</span>, {tripDateTime(t.departure_at)}
+                        </span>
+                      </span>
+                      <span>
+                        <span className="block text-xs text-muted-foreground tabular-nums">
+                          {sold} of {t.seats_total} seats sold
+                        </span>
+                        <span aria-hidden className="mt-1.5 block h-2 overflow-hidden rounded-full bg-secondary">
+                          <span
+                            className="block h-full rounded-full bg-mark"
+                            style={{ width: `${t.seats_total ? (sold / t.seats_total) * 100 : 0}%` }}
+                          />
+                        </span>
+                      </span>
+                      <TripChip status={displayStatus(isTripPhase(t.status) ? t.status : "scheduled", t.is_delayed)} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Quiet icon={Bus} title="No upcoming trips">
+              Schedule a departure from the Trips page and it will show here.
+            </Quiet>
+          )}
+        </DashCard>
+        <DashCard title="Seats sold" href="/operator/trips" hrefLabel="Open all trips">
+          <Gauge
+            good={seatsSold}
+            bad={Math.max(0, seats - seatsSold)}
+            goodLabel="sold"
+            badLabel="still open"
+            emptyLabel="No seats on sale yet"
+          />
+          <div className="mt-4 border-t pt-3">
+            <WorkList
+              rows={[
+                { href: "/operator/cases", label: "Open cases", icon: Siren, count: openCases ?? null },
+                { href: "/operator/drivers", label: "Licences to renew", icon: IdCard, count: expiring },
+              ]}
+            />
+          </div>
+        </DashCard>
+      </div>
+    </div>
   );
 }

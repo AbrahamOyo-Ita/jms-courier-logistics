@@ -40,7 +40,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const fmtForeign = (minor: number, c: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency: c }).format(minor / 100);
   return (
     <BizPage icon={ShoppingBag} eyebrow={`Buy & Ship · ${r.reference}`} title={BUY_SHIP_STATUS_META[status].label} description={`Requested ${new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} by ${profile?.full_name || authUser.data.user?.email || "customer"}.`}>
-      <Link href="/admin/buy-and-ship" className="text-sm font-semibold text-blue-700">← Buy & Ship queue</Link>
+      <Link href="/admin/buy-and-ship" className="text-sm font-semibold text-blue-700 dark:text-highlight">← Buy & Ship queue</Link>
       {status !== "cancelled" ? <Panel><BuyShipSteps status={status} /></Panel> : <p className="rounded-2xl border bg-card p-4 text-sm">Cancelled: {r.cancel_reason}{r.refunded_at ? " · refunded to wallet" : ""}</p>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
         <div className="space-y-4">
@@ -57,7 +57,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                       </span>
                       <span className="font-mono">{fmtForeign(Number(it.unit_price_minor), it.price_currency)} each</span>
                     </div>
-                    <a href={it.product_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 flex items-center gap-1 break-all text-xs text-blue-700">
+                    <a href={it.product_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 flex items-center gap-1 break-all text-xs text-blue-700 dark:text-highlight">
                       <ExternalLink className="size-3 shrink-0" aria-hidden /> {it.product_url}
                     </a>
                     {outcome !== "clear" ? <p className="mt-1 text-xs font-semibold text-amber-800">Screening: {outcome}. Check before buying.</p> : null}
@@ -104,7 +104,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               {r.store_order_ref ? ` Store order ${r.store_order_ref}.` : ""}
               {r.inbound_tracking ? ` Inbound tracking ${r.inbound_tracking}.` : ""}
             </p>
-            {shipment?.tracking_id ? <Link href={`/admin/shipments/${r.shipment_id}`} className="mt-2 inline-block font-mono text-sm text-blue-700 underline">{shipment.tracking_id}</Link> : null}
+            {shipment?.tracking_id ? <Link href={`/admin/shipments/${r.shipment_id}`} className="mt-2 inline-block font-mono text-sm text-blue-700 dark:text-highlight underline">{shipment.tracking_id}</Link> : null}
           </Panel>
           <Panel title="Deliver to">
             <p className="text-sm">{address.name} · {address.phone}<br />{address.line1}{address.line2 ? `, ${address.line2}` : ""}<br />{address.city}, {address.countryCode}</p>

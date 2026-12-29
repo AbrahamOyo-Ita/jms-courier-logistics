@@ -128,7 +128,7 @@ export default async function Page() {
                   )}
                   {editable.length ? (
                     <details className="mt-3">
-                      <summary className="cursor-pointer text-sm font-semibold text-blue-700">New agreement</summary>
+                      <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">New agreement</summary>
                       <div className="mt-3">
                         <ActionForm
                           action={saveAgreement}
@@ -204,7 +204,7 @@ export default async function Page() {
                   ) : null}
                   {t.modes.some((m) => m !== "road") && editable.length ? (
                     <details className="mt-3">
-                      <summary className="cursor-pointer text-sm font-semibold text-blue-700">
+                      <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">
                         Partner integrations ({(integrations ?? []).filter((i) => i.operator_id === o.id).length})
                       </summary>
                       <ul className="mt-2 text-sm">
@@ -323,7 +323,7 @@ export default async function Page() {
                 </div>
                 {!p.mode || managesMode(p.mode) ? (
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-xs font-semibold text-blue-700">Edit</summary>
+                    <summary className="cursor-pointer text-xs font-semibold text-blue-700 dark:text-highlight">Edit</summary>
                     <div className="mt-2">
                       <PolicyForm policy={p} modes={myModes} canAllModes={canAllModes} />
                     </div>
@@ -337,7 +337,7 @@ export default async function Page() {
         )}
         {myModes.length ? (
           <details className="mt-4 border-t pt-4">
-            <summary className="cursor-pointer text-sm font-semibold text-blue-700">New policy</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">New policy</summary>
             <div className="mt-3">
               <PolicyForm modes={myModes} canAllModes={canAllModes} />
             </div>
@@ -394,7 +394,7 @@ export default async function Page() {
           </p>
         )}
         <details className="mt-4 border-t pt-4">
-          <summary className="cursor-pointer text-sm font-semibold text-blue-700">New charge</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">New charge</summary>
           <div className="mt-3">
             <ActionForm
               action={saveServiceCharge}

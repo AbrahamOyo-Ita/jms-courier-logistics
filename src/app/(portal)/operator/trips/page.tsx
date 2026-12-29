@@ -99,11 +99,11 @@ export default async function Page() {
           <p className="text-sm text-muted-foreground">
             You need at least one active JMS route for your modes, one approved vehicle and one approved driver before
             you can schedule.{" "}
-            <Link href="/operator/fleet" className="font-semibold text-blue-700 underline">
+            <Link href="/operator/fleet" className="font-semibold text-blue-700 dark:text-highlight underline">
               Fleet
             </Link>{" "}
             ·{" "}
-            <Link href="/operator/drivers" className="font-semibold text-blue-700 underline">
+            <Link href="/operator/drivers" className="font-semibold text-blue-700 dark:text-highlight underline">
               Drivers
             </Link>
           </p>

@@ -27,7 +27,7 @@ export function NotificationTemplateEditor({
   }
   return (
     <form onSubmit={(event) => void save(event)} className="space-y-3 rounded-[22px] border bg-card p-5">
-      <p className="font-mono text-xs font-semibold tracking-wide text-blue-700 uppercase">
+      <p className="font-mono text-xs font-semibold tracking-wide text-blue-700 dark:text-highlight uppercase">
         {status.replaceAll("_", " ")}
       </p>
       <label className="block text-sm font-medium">

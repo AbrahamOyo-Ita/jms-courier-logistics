@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, TriangleAlert } from "lucide-react";
+import { Ban, Bus, TriangleAlert } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
 import { pageMetadata } from "@/lib/seo/page-metadata";
@@ -92,13 +92,21 @@ export default async function ServicesPage() {
           highlight={["every kind of delivery."]}
           description={brand.lines.reach}
           columns={4}
-          items={services.map((s) => ({
-            icon: SERVICE_ICONS[s.icon],
-            title: s.name,
-            body: s.summary,
-            href: `/services/${s.slug}`,
-            tag: routesForScope(net, s.network.scope).length ? undefined : "Coming soon",
-          }))}
+          items={services
+            .map((s) => ({
+              icon: SERVICE_ICONS[s.icon],
+              title: s.name,
+              body: s.summary,
+              href: `/services/${s.slug}`,
+              tag: routesForScope(net, s.network.scope).length ? undefined : "Coming soon",
+            }))
+            .concat({
+              icon: Bus,
+              title: "Passenger Transport",
+              body: "JMS Logistics & Transport: bus, boat and flight tickets, paid from your JMS wallet.",
+              href: "/services/passenger-transport",
+              tag: "New",
+            })}
         />
       </Suspense>
 
@@ -269,7 +277,10 @@ export default async function ServicesPage() {
           </div>
           <Callout title="This is a summary">
             The{" "}
-            <Link href="/legal/prohibited-items" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+            <Link
+              href="/legal/prohibited-items"
+              className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+            >
               full prohibited items list
             </Link>{" "}
             is the one our screening uses. Rules can differ by route and by mode.{" "}

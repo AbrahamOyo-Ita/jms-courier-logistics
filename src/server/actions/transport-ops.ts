@@ -18,7 +18,7 @@ import {
 import { TRANSPORT_STAFF_ROLES } from "@/lib/auth/roles";
 import { requireStaffActor } from "@/lib/security/server/staff-guard";
 import { adminDb } from "@/server/db";
-import { consume, limitKey, tooManyMessage } from "@/server/security/rate-limit";
+import { consume, limitKey, overLimit, PUBLIC_FORM_LIMITS, tooManyMessage } from "@/server/security/rate-limit";
 import { recordAudit } from "@/server/security/audit";
 import { currentOperator, driverFor, operatorFor, rpcMessage, signedInUser } from "@/server/transport/context";
 
@@ -93,6 +93,8 @@ export async function applyAsDriver(input: unknown): Promise<Result<{ driverId: 
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check the application.");
   const user = await signedInUser();
   if (!user) return fail("Sign in or create an account first.");
+  const over = await overLimit([limitKey("driver-apply", user.id), PUBLIC_FORM_LIMITS.applicationPerUser]);
+  if (over) return fail(over);
   const v = parsed.data;
   const db = adminDb();
   if (await driverFor(user.id)) return fail("You already have a driver application.");

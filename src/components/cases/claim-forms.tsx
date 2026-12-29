@@ -6,6 +6,7 @@ import { FileUp, Loader2, Paperclip, X } from "lucide-react";
 import { CLAIM_BUCKET, CLAIM_KINDS } from "@/lib/support/cases";
 import { confirmClaimEvidence, createCustomerClaim, startClaimEvidenceUpload } from "@/server/actions/customer-cases";
 import { ACCEPTED_FILES, prepareFile, uploadSigned } from "./upload";
+import { SelectField } from "@/components/ui/form-fields";
 
 const control =
   "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/15";
@@ -35,7 +36,7 @@ function FilePicker({ files, onChange, max }: { files: File[]; onChange: (f: Fil
   return (
     <div>
       <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center text-sm hover:border-blue-500 hover:bg-blue-50/40 focus-within:border-blue-500 dark:hover:bg-blue-950/30">
-        <FileUp className="size-6 text-blue-700" aria-hidden />
+        <FileUp className="size-6 text-blue-700 dark:text-highlight" aria-hidden />
         <span className="font-semibold">Add photos or documents</span>
         <span className="text-xs text-muted-foreground">Photos of the damage and packaging, receipts or invoices. JPEG, PNG, WebP or PDF, up to 10 MB each.</span>
         <input
@@ -104,14 +105,14 @@ export function ClaimForm({ shipments, basePath, preselect }: { shipments: Claim
     <form onSubmit={submit} className="space-y-5">
       <label className="block text-sm font-medium">
         Shipment
-        <select required value={shipmentId} onChange={(e) => setShipmentId(e.target.value)} className={control}>
+        <SelectField required value={shipmentId} onChange={(e) => setShipmentId(e.target.value)} className={control}>
           <option value="">Choose a shipment</option>
           {shipments.map((s) => (
             <option key={s.id} value={s.id}>
               {s.trackingId} · {s.route}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <fieldset>
         <legend className="mb-2 text-sm font-medium">What happened?</legend>

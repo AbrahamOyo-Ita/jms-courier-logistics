@@ -153,4 +153,41 @@ describe("re-weighing adjustments and refunds", () => {
     await db.query("select public.complete_refund($1,'rf_2')", [refund.id]);
     expect((await one<{ status: string }>("select status from public.claims where id=$1", [claim.id])).status).toBe("paid");
   });
+
+  const approvedClaim = async (kind: string) =>
+    (
+      await one<{ id: string }>(
+        `insert into public.claims(shipment_id,claimant_user_id,kind,description,status,approved_amount_minor,currency)
+         values($1,$2,$3,'Second box did not arrive as sent','approved',5000,'NGN') returning id`,
+        [shipmentId, userId, kind],
+      )
+    ).id;
+  const refund = (amount: number, claimId: string | null) =>
+    db.query(
+      `insert into public.refunds(payment_id,claim_id,reference,amount_minor,currency,reason,requested_by,status)
+       values($1,$2,'JMSREF-' || gen_random_uuid(),$3,'NGN','Audit check',$4,'processing')`,
+      [paymentId, claimId, amount, userId],
+    );
+  const payToWallet = async (claimId: string) => {
+    const wallet = (await one<{ id: string }>("select public.ensure_wallet_account($1,null,'NGN') as id", [userId])).id;
+    const expense = (await one<{ id: string }>("select public.system_ledger_account('claims_expense','NGN') as id")).id;
+    return db.query("select public.post_wallet_transfer($1,'claim_payout',$2,$3,5000)", [`claim:${claimId}`, expense, wallet]);
+  };
+
+  it("refuses refunds that add up to more than the payment", async () => {
+    await expect(refund(250000, null)).rejects.toThrow(/exceed the payment/);
+  });
+
+  it("pays a claim once: a refund in progress blocks the wallet payout", async () => {
+    const claim = await approvedClaim("damaged");
+    await refund(5000, claim);
+    await expect(refund(5000, claim)).rejects.toThrow(/refunds_one_live_claim/);
+    await expect(payToWallet(claim)).rejects.toThrow(/already has a refund/);
+  });
+
+  it("pays a claim once: a wallet payout blocks a refund", async () => {
+    const claim = await approvedClaim("lost");
+    await payToWallet(claim);
+    await expect(refund(5000, claim)).rejects.toThrow(/already paid to the wallet/);
+  });
 });

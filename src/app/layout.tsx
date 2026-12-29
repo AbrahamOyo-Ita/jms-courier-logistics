@@ -1,31 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { brand, siteUrl } from "@/lib/config/brand";
 import { splashStartupImages } from "@/lib/pwa/splash";
 import { AppProviders } from "@/components/providers/app-providers";
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -68,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en-NG"
-      className={`${jakarta.variable} ${inter.variable} ${jetbrains.variable}`}
+      className={fontVariables}
       suppressHydrationWarning
     >
       <body className="min-h-svh">

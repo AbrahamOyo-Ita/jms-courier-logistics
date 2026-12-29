@@ -51,7 +51,12 @@
   --input: #cfd7e6;
   --ring: var(--blue-500);
 
-  --sidebar: var(--white);
+  /* Portal surfaces: a tinted rail, a white canvas, and a soft tile for filled cards. */
+  --ink-from: var(--navy-950);
+  --ink-mid: var(--blue-800);
+  --canvas: var(--white);
+  --tile: var(--slate-50);
+  --sidebar: #e9eef7;
   --sidebar-foreground: var(--slate-900);
   --sidebar-primary: var(--blue-700);
   --sidebar-primary-foreground: var(--white);
@@ -66,6 +71,10 @@
   --chart-3: var(--blue-500);
   --chart-4: var(--green-800);
   --chart-5: var(--slate-400);
+  /* Dashboard marks, checked for colour-blind separation and 3:1 contrast on each surface. */
+  --mark: var(--blue-600);
+  --mark-quiet: #7189c2;
+  --mark-alert: #c27a00;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -95,7 +104,15 @@
   --input: #263a6e;
   --ring: #6d8ff5;
 
-  --sidebar: var(--navy-950);
+  --ink-from: #15296a;
+  --ink-mid: var(--blue-700);
+  --canvas: #0c1836;
+  --tile: #0e1d42;
+  --mark: #4f7cf0;
+  --mark-quiet: #5f78b8;
+  --mark-alert: #c98500;
+
+  --sidebar: #040b1e;
   --sidebar-foreground: #eef2fa;
   --sidebar-primary: #4f7cf0;
   --sidebar-primary-foreground: var(--navy-950);
@@ -148,6 +165,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-canvas: var(--canvas);
+  --color-tile: var(--tile);
+  --color-mark: var(--mark);
+  --color-mark-quiet: var(--mark-quiet);
+  --color-mark-alert: var(--mark-alert);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -163,9 +185,10 @@
   --color-chart-5: var(--chart-5);
 
   /* Typography (variables are set by next/font in the root layout). */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter-ext), var(--font-inter-accents), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta-ext), var(--font-jakarta-accents), var(--font-jakarta), var(--font-inter-ext), var(--font-inter-accents), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* JetBrains Mono has no ₦: Inter supplies it before the system font would. */
+  --font-mono: var(--font-jetbrains-ext), var(--font-jetbrains-accents), var(--font-inter-ext), var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 
   /* Fluid type scale */
   --text-hero: clamp(2.5rem, 6vw, 5.25rem);
@@ -292,6 +315,43 @@
 @utility font-display {
   font-family: var(--font-display);
   font-feature-settings: normal;
+}
+
+/* The one saturated surface on a dashboard: navy deepening into brand blue. White text passes
+   AA across the whole gradient. */
+@utility ink-panel {
+  color: var(--white);
+  background-color: var(--navy-900);
+  background-image: linear-gradient(160deg, var(--ink-from) 0%, var(--ink-mid) 65%, var(--blue-600) 100%);
+}
+
+/* Active sidebar tab: joins the page canvas, with an inverse curve above and below. */
+@utility rail-tab {
+  background-color: var(--canvas);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+  &::before {
+    bottom: 100%;
+    background: radial-gradient(circle at 0 0, transparent 17.5px, var(--canvas) 18px);
+  }
+  &::after {
+    top: 100%;
+    background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--canvas) 18px);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @utility text-balance {

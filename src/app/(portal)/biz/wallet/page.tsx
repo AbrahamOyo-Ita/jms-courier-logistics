@@ -152,7 +152,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                 <span className="w-28 text-muted-foreground">{new Date(h.at).toLocaleDateString("en-GB")}</span>
                 <span className="font-medium">{KIND_LABEL[h.kind] ?? h.kind.replaceAll("_", " ")}</span>
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{h.code === "credit" ? "Credit line" : "Wallet"}</span>
-                <span className={`ml-auto font-mono font-semibold ${h.amount < 0 ? "text-slate-800" : "text-green-700"}`}>
+                <span className={`ml-auto font-mono font-semibold ${h.amount < 0 ? "text-slate-800 dark:text-foreground" : "text-green-700"}`}>
                   {h.amount > 0 ? "+" : "−"}
                   {formatMoney(Math.abs(h.amount), ctx.currency)}
                 </span>

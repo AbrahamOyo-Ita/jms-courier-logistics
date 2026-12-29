@@ -48,9 +48,16 @@ test.describe("transport portals and gates", () => {
       await as(context, persona, baseURL!);
       const res = await page.goto(path);
       expect(res?.status()).toBeLessThan(400);
-      await expect(page.getByText(text).first()).toBeVisible();
+      // The desktop sidebar has the same labels but is hidden on phones.
+      await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
     });
   }
+
+  test("customer home links to booking a ride", async ({ context, page, baseURL }) => {
+    await as(context, "customer", baseURL!);
+    await page.goto("/app");
+    await expect(page.locator('a[href^="/app/ride"]').filter({ visible: true }).first()).toBeVisible();
+  });
 
   test("signed-out visitors see what operators need before applying", async ({ page }) => {
     await page.goto("/partners/apply/operator");

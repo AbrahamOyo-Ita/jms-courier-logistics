@@ -7,6 +7,9 @@ import { userDb } from "@/server/db";
 import { adminDb } from "@/server/db";
 import { createHash, randomBytes } from "node:crypto";
 import { getPartnerOrganization } from "@/server/phase6/partner";
+import { teamInviteEmail } from "@/lib/email/templates";
+import { emailConfigured, sendEmail } from "@/server/email/send";
+import { limitKey, overLimit, PUBLIC_FORM_LIMITS } from "@/server/security/rate-limit";
 
 const fail = (message: string) => ({ ok: false as const, message });
 
@@ -186,8 +189,10 @@ export async function invitePartnerStaff(email: string) {
   const session = await getPortalSession();
   const org = await getPartnerOrganization();
   if (session.kind !== "user" || !org?.isAdmin) return fail("Company admin access required.");
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !process.env.NEXT_PUBLIC_SITE_URL)
+  if (!emailConfigured() || !process.env.NEXT_PUBLIC_SITE_URL)
     return fail("Team invitations need email and site URL configuration.");
+  const over = await overLimit([limitKey("partner-invite", session.user.id), PUBLIC_FORM_LIMITS.invitesPerUser]);
+  if (over) return fail(over);
   const token = randomBytes(32).toString("hex");
   const hash = createHash("sha256").update(token).digest("hex");
   const db = adminDb();
@@ -204,20 +209,8 @@ export async function invitePartnerStaff(email: string) {
     .single();
   if (error || !invite) return fail("Could not create the invitation.");
   const url = new URL(`/partner-invite/${token}`, process.env.NEXT_PUBLIC_SITE_URL).toString();
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM,
-        to: [parsed.data],
-        subject: `Join ${org.name} on JMS`,
-        text: `${org.name} invited you to its JMS courier team. Sign in with ${parsed.data} and accept within seven days: ${url}`,
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error("email failed");
-  } catch {
+  const message = teamInviteEmail({ organization: org.name, team: "courier", email: parsed.data, url });
+  if (!(await sendEmail(parsed.data, message, `partner-invite/${invite.id}`))) {
     await db.from("partner_team_invites").delete().eq("id", invite.id);
     return fail("Invitation email could not be sent.");
   }

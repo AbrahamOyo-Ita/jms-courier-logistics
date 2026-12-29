@@ -47,7 +47,7 @@ export function OutboxStatus() {
   }, []);
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card px-4 py-3 text-sm">
-      <CloudUpload className="size-4 text-blue-700" />
+      <CloudUpload className="size-4 text-blue-700 dark:text-highlight" />
       <strong>{count} pending sync</strong>
       <span className="text-xs text-muted-foreground">Scans stay on this device until sent.</span>
       {count > 0 && (

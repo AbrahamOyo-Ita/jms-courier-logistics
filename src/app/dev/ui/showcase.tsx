@@ -31,6 +31,7 @@ import { CameraCapture } from "@/components/ui/camera-capture";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox } from "@/components/ui/combobox";
+import { ConfirmHost, confirmDialog, reasonDialog } from "@/components/ui/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import {
   Dialog,
@@ -45,6 +46,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Field } from "@/components/ui/field";
+import { DateField, DateTimeField, SelectField } from "@/components/ui/form-fields";
 import { FileDrop, type DroppedFile } from "@/components/ui/file-drop";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
@@ -664,7 +666,81 @@ function FormsSection() {
           <RadioCard value="dropoff" title="You drop it off" description="At your nearest JMS office." />
         </RadioGroup>
       </div>
+      <NativeContractDemo />
     </Section>
+  );
+}
+
+/** The controls that replace native selects, date inputs and browser dialogs, in a real form. */
+function NativeContractDemo() {
+  const [sent, setSent] = React.useState("");
+  const [answer, setAnswer] = React.useState("");
+  return (
+    <div className="grid gap-4 rounded-2xl border bg-card p-5">
+      <ConfirmHost />
+      <form
+        aria-label="Form fields demo"
+        className="grid gap-6 md:grid-cols-2"
+        onReset={() => setSent("")}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSent([...new FormData(e.currentTarget)].map(([k, v]) => `${k}=${String(v)}`).join("&"));
+        }}
+      >
+        <Field label="Vehicle type" required>
+          {(p) => (
+            <SelectField id={p.id} name="vehicle" required defaultValue="">
+              <option value="">Choose a vehicle</option>
+              <option value="bike">Motorcycle</option>
+              <option value="van">Van</option>
+              <option value="truck" disabled>
+                Truck
+              </option>
+            </SelectField>
+          )}
+        </Field>
+        <Field label="Status filter">
+          {(p) => (
+            <SelectField id={p.id} name="status">
+              <option value="">All statuses</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+            </SelectField>
+          )}
+        </Field>
+        <Field label="Collection date">{(p) => <DateField id={p.id} name="date" required />}</Field>
+        <Field label="Happened at">{(p) => <DateTimeField id={p.id} name="at" defaultValue="2026-12-29T09:30" />}</Field>
+        <div className="flex flex-wrap gap-3 md:col-span-2">
+          <Button type="submit">Send demo form</Button>
+          <Button type="reset" variant="outline">
+            Reset demo form
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () =>
+              setAnswer(
+                String(await confirmDialog({ title: "Delete this address?", description: "You can't undo this.", confirmLabel: "Delete", danger: true })),
+              )
+            }
+          >
+            Ask to confirm
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => setAnswer((await reasonDialog({ title: "Cancel this job?", confirmLabel: "Cancel job" })) ?? "dismissed")}
+          >
+            Ask for a reason
+          </Button>
+        </div>
+      </form>
+      <p className="text-sm text-muted-foreground">
+        Sent: <output data-testid="demo-sent">{sent}</output>
+        <br />
+        Answer: <output data-testid="demo-answer">{answer}</output>
+      </p>
+    </div>
   );
 }
 

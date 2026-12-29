@@ -6,6 +6,7 @@ import { brand } from "@/lib/config/brand";
 import { LEGAL_DOCS, LEGAL_LAST_UPDATED, LEGAL_SLUGS, type LegalDoc } from "@/content/legal";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { Callout, CtaBand, PlaceholderBadge } from "@/components/marketing/page/blocks";
+import { PlaceholderSlot } from "@/components/marketing/placeholder-values";
 import { LongForm } from "@/components/marketing/page/long-form";
 
 /**
@@ -64,15 +65,21 @@ export function LegalPage({ doc, children }: { doc: LegalDoc; children?: React.R
 
       <div className="mx-auto w-full max-w-[1440px] px-5 pt-12 md:px-10 md:pt-16">
         <div className="flex max-w-4xl flex-col gap-6">
-          <Callout title="Draft for legal review" tone="warning">
-            <p>
-              <PlaceholderBadge>[PLACEHOLDER: legal review required]</PlaceholderBadge>
-            </p>
-            <p className="mt-2">
-              This text is a working draft prepared for {brand.name}. It has not yet been reviewed by a lawyer and may
-              change before it takes effect.
-            </p>
-          </Callout>
+          {/* Staff record the lawyer's review in /admin/placeholders; their note then replaces the draft notice. */}
+          <PlaceholderSlot
+            token="[PLACEHOLDER: legal review required]"
+            fallback={
+              <Callout title="Draft for legal review" tone="warning">
+                <p>
+                  <PlaceholderBadge>[PLACEHOLDER: legal review required]</PlaceholderBadge>
+                </p>
+                <p className="mt-2">
+                  This text is a working draft prepared for {brand.name}. It has not yet been reviewed by a lawyer and may
+                  change before it takes effect.
+                </p>
+              </Callout>
+            }
+          />
           <p className="flex items-start gap-3 text-lg leading-relaxed text-slate-700">
             <Scale aria-hidden className="mt-1 size-5 shrink-0 text-blue-700" />
             <span>{doc.summary}</span>

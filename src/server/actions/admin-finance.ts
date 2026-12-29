@@ -143,8 +143,17 @@ export async function payClaim(input: unknown): Promise<Result> {
   const db = adminDb();
   const { data: claim } = await db.from("claims").select("*").eq("id", parsed.data.claimId).maybeSingle();
   if (!claim || claim.status !== "approved") return fail("Only an approved claim can be paid.");
+  if (claim.claimant_user_id === access.actor.id) return fail("You cannot pay your own claim.");
+  // Four eyes, like refunds: whoever approved the claim does not also send the money.
+  if (claim.assigned_to === access.actor.id && !access.actor.roles.includes("super_admin"))
+    return fail("Another finance colleague must pay a claim you approved.");
   const amount = Number(claim.approved_amount_minor ?? 0);
   if (!amount || !claim.currency) return fail("The claim has no approved amount.");
+
+  // Postgres refuses a second payout too; this gives the clear message.
+  const { data: open } = await db.from("refunds").select("id").eq("claim_id", claim.id)
+    .in("status", ["requested", "processing", "completed"]).limit(1);
+  if (open?.length) return fail("A refund for this claim already exists. Check it under Refunds.");
 
   if (parsed.data.method === "refund") {
     const { data: payment } = await db.from("payments").select("id").eq("shipment_id", claim.shipment_id).maybeSingle();
@@ -154,8 +163,6 @@ export async function payClaim(input: unknown): Promise<Result> {
       return fail("The original payment cannot be refunded. Pay to the wallet instead.");
     if (state.payment.currency !== claim.currency) return fail("The claim currency differs from the payment currency.");
     if (amount > state.available) return fail("The approved amount is more than what is left on the original payment. Pay to the wallet instead.");
-    const { data: open } = await db.from("refunds").select("id").eq("claim_id", claim.id).in("status", ["requested", "processing", "completed"]).limit(1);
-    if (open?.length) return fail("A refund for this claim already exists.");
     const row = { payment_id: payment.id, claim_id: claim.id, reference: `JMSREF-${crypto.randomUUID()}`,
       amount_minor: amount, currency: claim.currency, reason: `Claim payout (${claim.kind})`, requested_by: access.actor.id };
     const { data: refund, error } = await db.from("refunds").insert(row).select("id").single();

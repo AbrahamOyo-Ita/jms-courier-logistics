@@ -3,6 +3,7 @@ import {
   Bike,
   Boxes,
   Building2,
+  Bus,
   Code,
   DoorOpen,
   Globe,
@@ -28,6 +29,14 @@ import {
  */
 
 export type NavLink = { href: string; label: string; description?: string; icon?: LucideIcon };
+
+/** JMS Logistics & Transport: passenger travel by road, sea and air (PART D). */
+export const TRANSPORT_PAGE: NavLink = {
+  href: "/services/passenger-transport",
+  label: "Passenger Transport",
+  description: "Bus, boat and flight tickets in the JMS app.",
+  icon: Bus,
+};
 
 export const SERVICE_PAGES: NavLink[] = [
   {
@@ -67,6 +76,7 @@ export const SERVICE_PAGES: NavLink[] = [
     description: "Store, pack and ship your orders.",
     icon: Warehouse,
   },
+  TRANSPORT_PAGE,
 ];
 
 export const BUSINESS_PAGES: NavLink[] = [
@@ -221,7 +231,11 @@ export const SEARCH_PAGES: (NavLink & { group: string; keywords?: string[] })[] 
     icon: Receipt,
     keywords: ["cost", "volumetric", "weight"],
   },
-  ...SERVICE_PAGES.map((s) => ({ ...s, group: "Services" })),
+  ...SERVICE_PAGES.map((s) => ({
+    ...s,
+    group: "Services",
+    keywords: s === TRANSPORT_PAGE ? ["travel", "bus", "ticket", "ferry", "flight", "ride"] : undefined,
+  })),
   { group: "Services", href: "/services", label: "All services", icon: Boxes },
   ...BUSINESS_PAGES.map((s) => ({ ...s, group: "Business" })),
   { group: "Company", href: "/about", label: "About JMS", icon: Building2 },

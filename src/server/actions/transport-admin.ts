@@ -34,6 +34,9 @@ const MANAGERS: Role[] = [...TRANSPORT_STAFF_ROLES];
 const CASE_ROLES: Role[] = [...TRANSPORT_STAFF_ROLES, "support_agent"];
 const FINANCE: Role[] = ["super_admin", "finance_officer"];
 
+/** Roles whose authority covers every mode. */
+const FINANCE_OR_MANAGERS_ALL = ["super_admin", "transport_manager", "finance_officer"] as const;
+
 function managesMode(actor: StaffActor, mode: string): boolean {
   return actor.roles.some((r) => r === "super_admin" || r === "transport_manager" || r === `${mode}_transport_manager`);
 }
@@ -247,6 +250,20 @@ export async function reviewTransportParty(input: unknown): Promise<Result> {
   return { ok: true, message: `${v.kind[0]!.toUpperCase()}${v.kind.slice(1)} ${v.status}.` };
 }
 
+/** The modes an operator, driver or vehicle works in, for mode-scoped managers. */
+async function subjectModes(type: string, id: string): Promise<string[]> {
+  const db = adminDb();
+  if (type === "vehicle") {
+    const { data } = await db.from("vehicles").select("mode").eq("id", id).maybeSingle();
+    return data ? [data.mode as string] : [];
+  }
+  const { data } =
+    type === "operator"
+      ? await db.from("transport_operators").select("modes").eq("organization_id", id).maybeSingle()
+      : await db.from("transport_drivers").select("modes").eq("id", id).maybeSingle();
+  return (data?.modes as string[] | undefined) ?? [];
+}
+
 export async function reviewTransportDocument(input: unknown): Promise<Result> {
   const parsed = z
     .object({
@@ -263,6 +280,8 @@ export async function reviewTransportDocument(input: unknown): Promise<Result> {
   const db = adminDb();
   const { data: doc } = await db.from("transport_documents").select("*").eq("id", parsed.data.id).maybeSingle();
   if (!doc) return fail("Document not found.");
+  if (!(await subjectModes(doc.subject_type, doc.subject_id)).some((m) => managesMode(g.actor, m)))
+    return fail("You don't manage this mode.");
   const expires = parsed.data.expiresOn || doc.expires_on;
   if (parsed.data.status === "accepted" && expires && expires < new Date().toISOString().slice(0, 10))
     return fail("This document has expired: reject it.");
@@ -870,6 +889,11 @@ export async function saveServiceCharge(input: unknown): Promise<Result> {
   const before = v.id
     ? (await db.from("transport_service_charges").select("*").eq("id", v.id).maybeSingle()).data
     : null;
+  if (v.id && !before) return fail("Charge not found.");
+  // Finance edits every charge; a manager only charges for modes they manage ("" = all modes).
+  const finance = g.actor.roles.some((r) => (FINANCE_OR_MANAGERS_ALL as readonly Role[]).includes(r));
+  const touched = [row.mode, ...(before ? [before.mode as string | null] : [])];
+  if (!finance && touched.some((m) => !m || !managesMode(g.actor, m))) return fail("You don't manage this mode.");
   const { error } = v.id
     ? await db.from("transport_service_charges").update(row).eq("id", v.id)
     : await db.from("transport_service_charges").insert(row);

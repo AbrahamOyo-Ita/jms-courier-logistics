@@ -90,7 +90,7 @@ export default async function Page() {
                   </div>
                   {can ? (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-sm font-semibold text-blue-700">
+                      <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">
                         {i.is_placeholder ? "Confirm requirement" : i.signed_off_at ? "Edit" : "Sign off or edit"}
                       </summary>
                       <div className="mt-3 grid gap-4 lg:grid-cols-2">
@@ -222,7 +222,7 @@ export default async function Page() {
               </ul>
               {can ? (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-semibold text-blue-700">
+                  <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">
                     Require another document
                   </summary>
                   <div className="mt-3">
@@ -263,7 +263,7 @@ export default async function Page() {
             </section>
             {can ? (
               <details className="mt-4 border-t pt-4">
-                <summary className="cursor-pointer text-sm font-semibold text-blue-700">Service settings</summary>
+                <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">Service settings</summary>
                 <div className="mt-3">
                   <ActionForm
                     action={saveServiceSettings}

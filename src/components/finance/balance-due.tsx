@@ -56,9 +56,9 @@ export async function BalanceDue({ shipmentId, basePath, returnedReference }: {
       {open && (
         <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-slate-900">Balance to pay</p>
-            <p className="font-mono text-2xl font-bold text-slate-900">{formatMoney(Number(open.amount_minor), open.currency as Currency)}</p>
-            <p className="mt-1 text-xs text-slate-600">The measured weight or size is higher than the booking. Your shipment continues once this is paid.</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-foreground">Balance to pay</p>
+            <p className="font-mono text-2xl font-bold text-slate-900 dark:text-foreground">{formatMoney(Number(open.amount_minor), open.currency as Currency)}</p>
+            <p className="mt-1 text-xs text-slate-600 dark:text-foreground">The measured weight or size is higher than the booking. Your shipment continues once this is paid.</p>
           </div>
           <PayBalanceButton chargeId={open.id} basePath={basePath} label="Pay balance" />
         </div>
@@ -72,7 +72,7 @@ export async function BalanceDue({ shipmentId, basePath, returnedReference }: {
         ))}
         {refunds?.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
-            <span className="flex items-center gap-2"><Undo2 className="size-4 text-blue-700" />
+            <span className="flex items-center gap-2"><Undo2 className="size-4 text-blue-700 dark:text-highlight" />
               Refund · {r.status === "completed" ? "sent to your card or account" : r.status === "processing" ? "being processed" : "awaiting approval"}
             </span>
             <strong className="font-mono">{formatMoney(Number(r.amount_minor), r.currency as Currency)}</strong>

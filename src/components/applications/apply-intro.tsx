@@ -84,7 +84,7 @@ export function ApplyIntro({
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {needs.map((n) => (
               <li key={n.title} className="flex gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-blue-700">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-blue-700 dark:text-highlight">
                   <n.icon className="size-5" aria-hidden />
                 </span>
                 <span>
@@ -139,7 +139,7 @@ export function ApplyIntro({
         <ol className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.title} className="flex flex-col gap-2 rounded-[20px] bg-slate-50 p-5 dark:bg-white/[0.03]">
-              <span className="font-mono text-sm font-medium text-blue-700">0{i + 1}</span>
+              <span className="font-mono text-sm font-medium text-blue-700 dark:text-highlight">0{i + 1}</span>
               <span className="font-semibold">{s.title}</span>
               <span className="text-sm text-muted-foreground">{s.body}</span>
             </li>

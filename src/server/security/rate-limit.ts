@@ -100,6 +100,33 @@ export const AUTH_LIMITS = {
   bankResolvePerUser: { max: 10, windowSeconds: 60 * 60 },
 } satisfies Record<string, LimitRule>;
 
+/** Public forms and invitations: generous for people, useless for scripts. */
+export const PUBLIC_FORM_LIMITS = {
+  contactPerIp: { max: 10, windowSeconds: 60 * 60 },
+  contactPerEmail: { max: 5, windowSeconds: 60 * 60 },
+  leadPerIp: { max: 5, windowSeconds: 60 * 60 },
+  signupListPerIp: { max: 20, windowSeconds: 60 * 60 },
+  invitesPerUser: { max: 20, windowSeconds: 60 * 60 },
+  draftsPerUser: { max: 600, windowSeconds: 60 * 60 },
+  applicationPerUser: { max: 10, windowSeconds: 60 * 60 },
+} satisfies Record<string, LimitRule>;
+
+/**
+ * Counts one attempt against every rule and returns the message to show when any is
+ * exceeded, or null when the request may go ahead. A limiter outage lets the form
+ * through: these are abuse brakes, not access control.
+ */
+export async function overLimit(...rules: [key: string, rule: LimitRule][]): Promise<string | null> {
+  try {
+    const results = await Promise.all(rules.map(([key, rule]) => consume(key, rule)));
+    const over = results.filter((r) => !r.ok);
+    return over.length ? tooManyMessage(Math.max(...over.map((r) => r.retryAfterSeconds))) : null;
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "rate_limit_unavailable", error: (err as Error).message }));
+    return null;
+  }
+}
+
 export const limitKey = (kind: string, id: string | null | undefined) => `${kind}:${(id ?? "unknown").toLowerCase()}`;
 
 export function tooManyMessage(retryAfterSeconds: number): string {

@@ -7,11 +7,13 @@ import { contactSchema, routeContactTopic } from "@/lib/contact/schema";
 import type { FormActionResult } from "@/lib/marketing/schemas";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { limitKey, PUBLIC_FORM_LIMITS, overLimit } from "@/server/security/rate-limit";
+import { requestMeta } from "@/server/security/request-meta";
 
 /**
  * Contact form. Writes to `contact_messages` with the service role (the table has no
  * public policies). Without a database we say so plainly and point people to phone and
- * email instead of pretending the message was sent. Rate limiting arrives in Phase 2.
+ * email instead of pretending the message was sent. Rate-limited per connection and per email.
  */
 
 function canWrite(): boolean {
@@ -31,6 +33,11 @@ export async function sendContactMessage(input: unknown): Promise<FormActionResu
     };
   }
   const { topic, name, email, phone, trackingId, message } = parsed.data;
+  const over = await overLimit(
+    [limitKey("contact-ip", (await requestMeta()).ip), PUBLIC_FORM_LIMITS.contactPerIp],
+    [limitKey("contact-email", email), PUBLIC_FORM_LIMITS.contactPerEmail],
+  );
+  if (over) return { status: "error", message: over };
   const routedTo = routeContactTopic(topic);
   const { error } = await db()
     .from("contact_messages")

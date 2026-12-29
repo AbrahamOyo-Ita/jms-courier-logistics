@@ -33,7 +33,7 @@ export function PayoutQueue({ rows }: { rows: PayoutQueueRow[] }) {
   }
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
-      <Link href="/admin/finance" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+      <Link href="/admin/finance" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" />
         Finance
       </Link>

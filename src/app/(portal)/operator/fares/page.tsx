@@ -153,7 +153,7 @@ export default async function Page() {
                   </div>
                   {op.isAdmin ? (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-xs font-semibold text-blue-700">Luggage charges</summary>
+                      <summary className="cursor-pointer text-xs font-semibold text-blue-700 dark:text-highlight">Luggage charges</summary>
                       <div className="mt-2 max-w-2xl">
                         <ActionForm
                           action={updateLuggageTerms}

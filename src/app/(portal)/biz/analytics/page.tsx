@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { BarChart3, Download } from "lucide-react";
 
-import { BarColumns, BizPage, Kpi, NoBusiness, Panel } from "@/components/biz/biz-shell";
+import { PillBars } from "@/components/dashboard/charts";
+import { BizPage, Kpi, NoBusiness, Panel } from "@/components/biz/biz-shell";
 import { formatMoney } from "@/lib/pricing/engine";
 import { getMerchantContext } from "@/server/merchant/context";
 import { getMerchantAnalytics, lastMonths, monthLabel } from "@/server/merchant/analytics";
@@ -22,7 +23,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
   const currencies = [...new Set(monthly.map((m) => m.currency))];
   const byMonth = (key: string) => monthly.filter((m) => m.month.slice(0, 10) === key);
   const totals = monthly.reduce(
-    (t, m) => ({ shipments: t.shipments + m.shipments, delivered: t.delivered + m.delivered, onTime: t.onTime + m.onTime }),
+    (t, m) => ({
+      shipments: t.shipments + m.shipments,
+      delivered: t.delivered + m.delivered,
+      onTime: t.onTime + m.onTime,
+    }),
     { shipments: 0, delivered: 0, onTime: 0 },
   );
   const spendBy = (cur: string) => monthly.filter((m) => m.currency === cur).reduce((n, m) => n + m.spendMinor, 0);
@@ -43,7 +48,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
                 key={r}
                 href={`/biz/analytics?months=${r}`}
                 aria-current={r === months ? "page" : undefined}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${r === months ? "bg-blue-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${r === months ? "bg-blue-700 text-white" : "text-slate-700 dark:text-foreground hover:bg-slate-100"}`}
               >
                 {r} months
               </a>
@@ -65,29 +70,47 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
           label="On-time rate"
           value={onTimeRate === null ? "—" : `${onTimeRate}%`}
           tone={onTimeRate === null ? "default" : onTimeRate >= 90 ? "good" : "warn"}
-          note={onTimeRate === null ? "Shows once shipments are delivered" : `${totals.onTime} of ${totals.delivered} on time`}
+          note={
+            onTimeRate === null
+              ? "Shows once shipments are delivered"
+              : `${totals.onTime} of ${totals.delivered} on time`
+          }
         />
         <Kpi
           label="Spend"
-          value={currencies.length ? currencies.map((c) => formatMoney(spendBy(c), c)).join(" · ") : formatMoney(0, ctx.currency)}
+          value={
+            currencies.length
+              ? currencies.map((c) => formatMoney(spendBy(c), c)).join(" · ")
+              : formatMoney(0, ctx.currency)
+          }
           note="Paid shipments, excluding refunds"
         />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Monthly volume" description="Shipments booked each month.">
-          <BarColumns
+          <PillBars
             label="Shipments per month"
-            data={keys.map((k) => ({ label: monthLabel(k), value: byMonth(k).reduce((n, m) => n + m.shipments, 0) }))}
+            data={keys.map((k, i) => ({
+              label: monthLabel(k),
+              value: byMonth(k).reduce((n, m) => n + m.shipments, 0),
+              current: i === keys.length - 1,
+            }))}
           />
         </Panel>
         <Panel title={`Monthly spend (${mainCurrency})`} description="What you paid for shipments booked each month.">
-          <BarColumns
+          <PillBars
             label={`Spend per month in ${mainCurrency}`}
-            format={(n) => formatMoney(n, mainCurrency)}
-            data={keys.map((k) => ({
-              label: monthLabel(k),
-              value: byMonth(k).filter((m) => m.currency === mainCurrency).reduce((n, m) => n + m.spendMinor, 0),
-            }))}
+            data={keys.map((k, i) => {
+              const spend = byMonth(k)
+                .filter((m) => m.currency === mainCurrency)
+                .reduce((n, m) => n + m.spendMinor, 0);
+              return {
+                label: monthLabel(k),
+                value: spend,
+                display: formatMoney(spend, mainCurrency, { compact: true }),
+                current: i === keys.length - 1,
+              };
+            })}
           />
         </Panel>
       </div>
@@ -96,11 +119,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
           <table className="w-full min-w-[560px] text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground uppercase">
-                <th scope="col" className="py-2 font-semibold">Month</th>
-                <th scope="col" className="py-2 text-right font-semibold">Shipments</th>
-                <th scope="col" className="py-2 text-right font-semibold">Spend</th>
-                <th scope="col" className="py-2 text-right font-semibold">Delivered</th>
-                <th scope="col" className="py-2 text-right font-semibold">On time</th>
+                <th scope="col" className="py-2 font-semibold">
+                  Month
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  Shipments
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  Spend
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  Delivered
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  On time
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -111,14 +144,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
                 return (
                   <tr key={k} className="border-b last:border-0">
                     <th scope="row" className="py-2.5 text-left font-medium">
-                      {new Date(`${k}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}
+                      {new Date(`${k}T00:00:00Z`).toLocaleDateString("en-GB", {
+                        month: "long",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })}
                     </th>
                     <td className="py-2.5 text-right font-mono">{rows.reduce((n, m) => n + m.shipments, 0)}</td>
                     <td className="py-2.5 text-right font-mono">
                       {rows.length ? rows.map((m) => formatMoney(m.spendMinor, m.currency)).join(" · ") : "—"}
                     </td>
                     <td className="py-2.5 text-right font-mono">{delivered}</td>
-                    <td className="py-2.5 text-right font-mono">{delivered ? `${Math.round((onTime / delivered) * 1000) / 10}%` : "—"}</td>
+                    <td className="py-2.5 text-right font-mono">
+                      {delivered ? `${Math.round((onTime / delivered) * 1000) / 10}%` : "—"}
+                    </td>
                   </tr>
                 );
               })}
@@ -130,8 +169,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
         {top.length ? (
           <ol className="divide-y">
             {top.map((r, i) => (
-              <li key={`${r.origin}-${r.destination}-${r.currency}`} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
-                <span className="grid size-7 place-items-center rounded-full bg-slate-100 text-xs font-bold">{i + 1}</span>
+              <li
+                key={`${r.origin}-${r.destination}-${r.currency}`}
+                className="flex flex-wrap items-center gap-3 py-2.5 text-sm"
+              >
+                <span className="grid size-7 place-items-center rounded-full bg-slate-100 text-xs font-bold">
+                  {i + 1}
+                </span>
                 <span className="font-medium">
                   {names.get(r.origin) ?? "Unknown city"} → {names.get(r.destination) ?? "Unknown city"}
                 </span>

@@ -2,6 +2,7 @@ import {
   BadgeCheck,
   Bell,
   Bike,
+  Bus,
   Building2,
   ClipboardList,
   Clock,
@@ -50,6 +51,13 @@ export const SERVICE_CARDS: ServiceCard[] = [
     href: "/services/air-express",
     image: "/images/hero/sunset-cargo-apron-operations.jpg",
     icon: Globe,
+  },
+  {
+    title: "Passenger Transport",
+    body: "JMS Logistics & Transport: book bus, boat and flight tickets and pay from your wallet.",
+    href: "/services/passenger-transport",
+    image: "/images/hero/golden-sunrise-highway-big-rig.jpg",
+    icon: Bus,
   },
   {
     title: "Door-to-Door Logistics",

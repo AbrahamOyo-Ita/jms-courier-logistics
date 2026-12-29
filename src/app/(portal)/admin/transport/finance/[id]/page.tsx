@@ -37,7 +37,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { data: org } = await db.from("organizations").select("name").eq("id", s.operator_id).maybeSingle();
   return (
     <BizPage {...header} title={`${s.reference} · ${org?.name ?? ""}`}>
-      <Link href="/admin/transport/finance" className="text-sm font-semibold text-blue-700">
+      <Link href="/admin/transport/finance" className="text-sm font-semibold text-blue-700 dark:text-highlight">
         ← Transport finance
       </Link>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

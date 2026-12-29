@@ -6,6 +6,7 @@ import { FileSpreadsheet, Upload } from "lucide-react";
 import { ISSUE_LABEL, type ReconcileIssue } from "@/lib/finance/reconcile";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { runReconciliation } from "@/server/actions/admin-finance";
+import { SelectField } from "@/components/ui/form-fields";
 
 export type RunRow = {
   id: string; provider: string; file_name: string; period_from: string | null; period_to: string | null;
@@ -42,7 +43,7 @@ export function ReconciliationView({ runs }: { runs: RunRow[] }) {
           if (r.ok) { router.refresh(); if (r.runId) setOpen(r.runId); }
         })}>
           <label className="block text-sm font-medium">Provider
-            <select name="provider" className="mt-1 h-11 w-full rounded-xl border bg-background px-3"><option value="paystack">Paystack (NGN)</option><option value="flutterwave">Flutterwave (GHS)</option></select></label>
+            <SelectField name="provider" className="mt-1 h-11 w-full rounded-xl border bg-background px-3"><option value="paystack">Paystack (NGN)</option><option value="flutterwave">Flutterwave (GHS)</option></SelectField></label>
           <label className="block text-sm font-medium">CSV export (up to 5 MB)
             <input name="file" type="file" accept=".csv,text/csv" required className="mt-1 block w-full rounded-xl border bg-background p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-blue-700" /></label>
           <button disabled={pending} className="h-11 w-full rounded-xl bg-blue-700 text-sm font-bold text-white disabled:opacity-50">{pending ? "Comparing…" : "Run reconciliation"}</button>

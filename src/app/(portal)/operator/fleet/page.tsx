@@ -118,7 +118,7 @@ export default async function Page() {
                 />
                 {op.isAdmin ? (
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-semibold text-blue-700">Upload a document</summary>
+                    <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">Upload a document</summary>
                     <div className="mt-3">
                       <DocumentUpload
                         subjectType="vehicle"

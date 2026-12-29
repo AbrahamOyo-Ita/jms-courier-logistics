@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               <li key={s.id} className="flex flex-wrap items-center gap-3 py-3">
                 <Link
                   href={`?statement=${s.id}`}
-                  className="font-mono font-semibold text-blue-700 underline-offset-2 hover:underline"
+                  className="font-mono font-semibold text-blue-700 dark:text-highlight underline-offset-2 hover:underline"
                 >
                   {s.reference}
                 </Link>

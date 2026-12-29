@@ -418,3 +418,35 @@ Checks after the decisions (15 Dec 2026): `tsc` clean, ESLint clean, Vitest 749 
 - Staging run with real Supabase: apply → approve → schedule → book → board → complete → settle.
 - Device checks: driver scanner and offline boarding on Android and iOS.
 - Optional public `/travel` marketing page once the road service is live.
+
+## Pre-launch audit (29 Dec 2026)
+
+Security:
+
+- Staff two-factor is now enforced in Postgres as well as the app: every staff policy needs an `aal2` session (`20261229000000_security_hardening.sql`). Before, a staff password alone could read staff-visible rows through the Data API.
+- Two transport policies failed for everyone ("permission denied for function"): passengers can now read their refunds and operators their agreements.
+- Refunds can never exceed the payment, and a claim is paid once (refund or wallet), enforced by triggers. A claim is paid by someone other than its approver, unless a super admin.
+- Public tracking no longer shows notes typed at the door.
+- Business members can only give or take permissions they hold; booking for a business needs `create_shipments`.
+- Webhooks connect only to the address that was checked (DNS rebinding); push subscriptions accept browser vendors only; the password reset form works only within an hour of opening an emailed link; cron secrets are compared in constant time.
+- Rate limits on contact, business lead, newsletter, route interest, invitations, driver applications and booking drafts.
+- Dependencies: Next.js 15.5.31 plus overrides for `postcss`, `semver` and `glob`; `pnpm audit --prod` is clean.
+
+Email: one branded design for every message (`src/lib/email`), sent through `src/server/email/send.ts` as HTML plus text, with idempotency keys on queued mail. The six Supabase Auth templates are generated from the same source. The templates are typed functions, not React Email (A4): its component package is deprecated and its renderer brought in packages with known vulnerabilities.
+
+Interface: no native `<select>`, date input, `confirm()` or `prompt()` is left. Use `SelectField`, `DateField` and `DateTimeField` (`src/components/ui/form-fields.tsx`) and `confirmDialog` / `reasonDialog` (`src/components/ui/confirm-dialog.tsx`).
+
+Fixed along the way: the support SLA date moved back an hour on each save, new rates defaulted to a time already past, and incident times were stored an hour late; date-and-time fields are now always Lagos time. A tracking message that keeps failing is dropped after about two days instead of being retried for ever.
+
+Build: the three brand fonts now live in the repo (`src/fonts`, loaded by `src/app/fonts.ts`), so a build no longer fails when Google Fonts can't be reached. `/admin/launch` and `/api/health` now report missing tables; before, a count on a missing table looked like zero rows and passed.
+
+## Portal dashboard redesign (29 Dec 2026)
+
+Client-supplied reference, rebuilt in JMS blue and gold. All seven portals share it.
+
+- Shell: tinted rail with a cut-out active tab, search (Ctrl/⌘ + K: any page in the portal, or a tracking ID), pill header buttons. Tokens `--canvas`, `--tile`, `--mark*`, `--ink-*` and utilities `ink-panel`, `rail-tab`, `no-scrollbar` in `globals.css`.
+- Kit: `src/components/dashboard` (cards, stat rail, work list, journey strip, gauge, pill bars, trend line, shipment table). Use it for new portal home pages. One ink panel per group. Chart colours were checked for colour-blind separation in light and dark.
+- Admin dashboard data: `src/server/admin/dashboard-extras.ts`, limited to the staff member's cities. Each block loads on its own; `null` means "could not be loaded" and shows as a dash, never as zero. Rider phone numbers show only to operational roles. Days are UTC.
+- Customer home shows the person's own parcels, wallet and next trip (it used to say "No shipments yet" to everyone).
+- Fixed: the header bell opened a 404 in the business, partner, driver, operator and admin portals. Link text in older portal screens was about 1.8:1 in dark mode.
+- Not yet seen with real records: the hosted database has no shipments, riders or operators.

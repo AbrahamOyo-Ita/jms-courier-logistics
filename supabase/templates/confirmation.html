@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Confirm your email</title>
+<style>@media (max-width:480px){.pad{padding-left:22px!important;padding-right:22px!important}.title{font-size:25px!important;line-height:32px!important}}</style>
+</head>
+<body style="margin:0;padding:0;background:#F4F6FA">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">One tap and your JMS account is ready.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6FA"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+<tr><td class="pad" bgcolor="#06122E" style="padding:30px 40px 28px;background:#06122E;border-radius:28px 28px 0 0"><img src="{{ .SiteURL }}/brand/jms-logo-white.png" width="112" height="52" alt="JMS Courier &amp; Logistics" style="display:block;border:0;font:700 18px/24px 'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#FFFFFF"><p style="margin:26px 0 10px;font:600 12px/16px 'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#FFC21A">Welcome to JMS</p><h1 class="title" style="margin:0;font:700 29px/37px 'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.5px;color:#FFFFFF">Confirm your email</h1></td></tr>
+<tr><td class="pad" bgcolor="#FFFFFF" style="padding:32px 40px 22px;background:#FFFFFF;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:0 0 20px"><p style="margin:0;font:400 16px/26px 'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5670">Thanks for creating a JMS account. Confirm your email address to book shipments, track parcels and get delivery updates.</p></td></tr><tr><td style="padding:4px 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#1B3FA0" style="border-radius:999px"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup" style="display:inline-block;padding:15px 30px;font:600 16px/20px 'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#FFFFFF;text-decoration:none;border-radius:999px">Confirm my email</a></td></tr></table></td></tr><tr><td style="padding:0 0 8px;font:400 13px/20px 'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#5B6780">Button not working? Copy this link into your browser:<br><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup" style="color:#1B3FA0;word-break:break-all">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup</a></td></tr></table></td></tr>
+<tr><td class="pad" style="padding:26px 40px;font:400 12px/20px 'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#5B6780"><strong style="color:#111827">JMS Courier &amp; Logistics</strong><br>Your Package. Our Priority.<br>5 Akim Road, Calabar, Cross River State, Nigeria<br>+234 904 605 8884 · jmslogistics89@gmail.com<br><br>Someone used this address to create a JMS account. If it wasn&#39;t you, ignore this email and no account is activated.</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>

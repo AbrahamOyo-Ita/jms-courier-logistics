@@ -6,6 +6,8 @@ import { Bike, Building2, Clock3, Truck, X } from "lucide-react";
 import { majorToMinor } from "@/lib/finance/reconcile";
 import { formatMoney } from "@/lib/pricing/engine";
 import { cancelJob, dispatchJob } from "@/server/actions/admin-dispatch";
+import { SelectField } from "@/components/ui/form-fields";
+import { reasonDialog } from "@/components/ui/confirm-dialog";
 
 type Currency = "NGN" | "GHS";
 export type DispatchJob = {
@@ -74,8 +76,14 @@ export function DispatchPanel({
     });
   }
 
-  function cancel(jobId: string) {
-    const reason = window.prompt("Why is this job being cancelled?");
+  async function cancel(jobId: string) {
+    const reason = await reasonDialog({
+      title: "Cancel this job?",
+      description: "The rider or partner is told straight away.",
+      label: "Why is it being cancelled?",
+      confirmLabel: "Cancel job",
+      danger: true,
+    });
     if (!reason) return;
     start(async () => {
       const r = await cancelJob({ jobId, reason });
@@ -156,7 +164,7 @@ export function DispatchPanel({
         <form action={submit} className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_150px_150px_auto] lg:items-end">
           <label className="text-sm font-medium">
             Job
-            <select
+            <SelectField
               value={kind}
               onChange={(e) => setKind(e.target.value as DispatchJob["kind"])}
               className="mt-1 h-11 w-full rounded-xl border bg-background px-3"
@@ -164,11 +172,11 @@ export function DispatchPanel({
               <option value="pickup">Pickup</option>
               <option value="delivery">Last-mile delivery</option>
               <option value="line_haul">Line haul (partner)</option>
-            </select>
+            </SelectField>
           </label>
           <label className="text-sm font-medium">
             Assign to
-            <select
+            <SelectField
               value={effectiveType}
               disabled={kind === "line_haul"}
               onChange={(e) => setType(e.target.value as "rider" | "partner")}
@@ -176,11 +184,11 @@ export function DispatchPanel({
             >
               <option value="rider">Rider</option>
               <option value="partner">Partner company</option>
-            </select>
+            </SelectField>
           </label>
           <label className="text-sm font-medium">
             {effectiveType === "rider" ? "Approved rider" : "Approved partner"}
-            <select name="assignee" required className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
+            <SelectField name="assignee" required className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
               <option value="">{options.length ? "Choose…" : "None approved yet"}</option>
               {options.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -188,7 +196,7 @@ export function DispatchPanel({
                   {o.detail ? ` · ${o.detail}` : ""}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="text-sm font-medium">
             Commission ({currency})
@@ -203,13 +211,13 @@ export function DispatchPanel({
             <span className="inline-flex items-center gap-1">
               <Clock3 className="size-3.5" aria-hidden /> Offer window
             </span>
-            <select name="offer" defaultValue="15" className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
+            <SelectField name="offer" defaultValue="15" className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
               <option value="5">5 minutes</option>
               <option value="15">15 minutes</option>
               <option value="60">1 hour</option>
               <option value="240">4 hours</option>
               <option value="1440">24 hours</option>
-            </select>
+            </SelectField>
           </label>
           <button
             disabled={pending || options.length === 0}

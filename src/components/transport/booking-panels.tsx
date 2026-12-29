@@ -17,6 +17,7 @@ import {
   submitRating,
   tripLive,
 } from "@/server/actions/transport-customer";
+import { DateTimeField, SelectField } from "@/components/ui/form-fields";
 
 const input = "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm";
 
@@ -264,17 +265,17 @@ export function CaseForm({ bookingId }: { bookingId: string }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           What happened?
-          <select name="category" required className={input}>
+          <SelectField name="category" required className={input}>
             {cats.map((c) => (
               <option key={c} value={c}>
                 {CASE_CATEGORY_LABEL[c]}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="block text-sm font-medium">
           When (optional)
-          <input name="occurredAt" type="datetime-local" className={input} />
+          <DateTimeField name="occurredAt" className="mt-1" />
         </label>
       </div>
       <label className="block text-sm font-medium">
@@ -433,7 +434,7 @@ export function LuggageForm({
       <button
         type="button"
         onClick={() => setPieces((ps) => (ps.length < 20 ? [...ps, { ...blankPiece }] : ps))}
-        className="text-sm font-semibold text-blue-700 underline"
+        className="text-sm font-semibold text-blue-700 dark:text-highlight underline"
       >
         Add another item
       </button>

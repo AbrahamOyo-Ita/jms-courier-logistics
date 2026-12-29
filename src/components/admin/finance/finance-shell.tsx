@@ -20,7 +20,7 @@ export function FinanceNav({ active }: { active: string }) {
           href={s.href}
           aria-current={active === s.href ? "page" : undefined}
           className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-            active === s.href ? "bg-blue-700 text-white" : "border bg-card text-slate-700 hover:border-blue-500/40 hover:text-blue-700"
+            active === s.href ? "bg-blue-700 text-white" : "border bg-card text-slate-700 dark:text-foreground hover:border-blue-500/40 hover:text-blue-700"
           }`}
         >
           {s.label}

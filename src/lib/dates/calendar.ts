@@ -53,6 +53,27 @@ export function todayIso(timeZone = "Africa/Lagos", now: Date = new Date()): Iso
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
+/**
+ * Date-and-time fields have no zone. JMS runs on Lagos time (UTC+1 all year, no daylight
+ * saving), so they are always shown and read as Lagos time, on the server and in the
+ * browser alike.
+ */
+const LAGOS_OFFSET_MS = 60 * 60 * 1000;
+
+/** ISO instant → "YYYY-MM-DDTHH:mm" in Lagos time, for a date-and-time field. */
+export function toLagosInput(instant: string | number | Date): string {
+  const ms = new Date(instant).getTime();
+  return Number.isNaN(ms) ? "" : new Date(ms + LAGOS_OFFSET_MS).toISOString().slice(0, 16);
+}
+
+/** "YYYY-MM-DDTHH:mm" typed as Lagos time → ISO instant, or null when it is not a real date. */
+export function fromLagosInput(local: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return null;
+  const date = new Date(`${local}:00+01:00`);
+  // Round trip: refuses 31 February, which Date would roll into March.
+  return Number.isNaN(date.getTime()) || toLagosInput(date) !== local ? null : date.toISOString();
+}
+
 export type CalendarDay = { iso: IsoDate; day: number; inMonth: boolean };
 
 /** Six Monday-first weeks covering the month, so the grid never changes height. */

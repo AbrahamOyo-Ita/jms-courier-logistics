@@ -3,12 +3,16 @@ import "server-only";
 import * as webpush from "web-push";
 
 import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs } from "@/lib/auth/schemas";
+import { deliveryCodeEmail, trackingEmail } from "@/lib/email/templates";
 import { STATUS_META, isShipmentStatus } from "@/lib/tracking/statuses";
 import { adminDb } from "@/server/db";
+import { emailSite, sendEmail } from "@/server/email/send";
 import { sendSms } from "@/server/sms/providers";
 
 type Row = Record<string, unknown>;
 type Channel = "push" | "sms" | "email";
+/** Backoff doubles from 30 seconds to an hour, so this is roughly two days. */
+const MAX_ATTEMPTS = 55;
 
 function prefs(value: unknown): NotificationPrefs {
   const stored = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -30,21 +34,6 @@ function emailAddress(value: unknown): string | null {
 }
 function phone(value: unknown): string | null {
   return typeof value === "string" && /^\+[1-9]\d{7,14}$/.test(value) ? value : null;
-}
-
-async function sendEmail(to: string, subject: string, body: string): Promise<boolean> {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return false;
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, text: body }),
-      signal: AbortSignal.timeout(8000),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
 }
 
 function configurePush(): boolean {
@@ -77,7 +66,24 @@ export async function notify(eventId: string): Promise<{ complete: boolean; atte
   const title = String(custom?.title ?? STATUS_META[status].label);
   const body = String(custom?.body ?? STATUS_META[status].description);
   const trackingId = String(s.tracking_id);
-  const publicUrl = `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.jmslogistics.com"}/track/${trackingId}`;
+  const publicUrl = `${emailSite()}/track/${trackingId}`;
+  const { data: cities } = await db
+    .from("cities")
+    .select("id,name")
+    .in("id", [s.origin_city_id, s.destination_city_id]);
+  const city = (id: unknown) => cities?.find((c) => c.id === id)?.name as string | undefined;
+  const [from, to] = [city(s.origin_city_id), city(s.destination_city_id)];
+  const email = (guest: boolean) =>
+    trackingEmail({
+      status,
+      title,
+      body,
+      trackingId,
+      route: from && to ? `${from} → ${to}` : null,
+      eta: s.eta ? new Date(String(s.eta)).toLocaleDateString("en-GB", { dateStyle: "medium", timeZone: "Africa/Lagos" }) : null,
+      url: publicUrl,
+      guest,
+    });
   const message = `${title}: ${body} Track ${trackingId}: ${publicUrl}`;
   const userIds = [
     ...new Set([s.sender_user_id, s.receiver_user_id].filter((v): v is string => typeof v === "string")),
@@ -124,7 +130,7 @@ export async function notify(eventId: string): Promise<{ complete: boolean; atte
     }
     if (preference.shipment_updates.email && userEmail && !sent.has(`email:${userEmail}`)) {
       attempts++;
-      if (await sendEmail(userEmail, title, message)) await record("email", userEmail);
+      if (await sendEmail(userEmail, email(false), `track/${eventId}/${userEmail}`)) await record("email", userEmail);
       else failures++;
     }
     if (preference.shipment_updates.push) {
@@ -167,7 +173,7 @@ export async function notify(eventId: string): Promise<{ complete: boolean; atte
     }
     if (receiverEmail && !sent.has(`email:${receiverEmail}`)) {
       attempts++;
-      if (await sendEmail(receiverEmail, title, message)) await record("email", receiverEmail);
+      if (await sendEmail(receiverEmail, email(true), `track/${eventId}/${receiverEmail}`)) await record("email", receiverEmail);
       else failures++;
     }
   }
@@ -193,7 +199,10 @@ export async function notify(eventId: string): Promise<{ complete: boolean; atte
     const otpText = `JMS delivery code for ${trackingId}: ${codeRow.code}. Give it only to the rider when your parcel arrives.`;
     let sentCode = false;
     if (receiverPhone) sentCode = (await sendSms(receiverPhone, otpText)).ok;
-    if (receiverEmail) sentCode = (await sendEmail(receiverEmail, "Your JMS delivery code", otpText)) || sentCode;
+    if (receiverEmail) {
+      const codeEmail = deliveryCodeEmail({ trackingId, code: String(codeRow.code), url: publicUrl });
+      sentCode = (await sendEmail(receiverEmail, codeEmail, `code/${eventId}/${receiverEmail}`)) || sentCode;
+    }
     if (sentCode) await db.from("delivery_code_outbox").delete().eq("event_id", eventId);
     else failures++;
   }
@@ -223,10 +232,16 @@ export async function drainNotificationOutbox(limit = 20): Promise<{ processed: 
     } catch (err) {
       pending++;
       const attempts = row.attempts + 1;
+      // After about two days a tracking update is old news. Without a limit, one address
+      // that always fails would be retried for ever and slow everyone else's messages.
+      const giveUp = attempts >= MAX_ATTEMPTS;
+      if (giveUp)
+        console.error(JSON.stringify({ level: "error", msg: "notification_given_up", event: row.event_id, attempts }));
       await db
         .from("notification_outbox")
         .update({
           attempts,
+          completed_at: giveUp ? new Date().toISOString() : null,
           next_attempt_at: new Date(Date.now() + Math.min(3600, 2 ** attempts * 15) * 1000).toISOString(),
           last_error: (err as Error).message.slice(0, 200),
         })

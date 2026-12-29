@@ -110,7 +110,7 @@ export default async function Page() {
         )}
         {myModes.length ? (
           <details className="mt-4 border-t pt-4">
-            <summary className="cursor-pointer text-sm font-semibold text-blue-700">Add a terminal</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">Add a terminal</summary>
             <div className="mt-3">
               <ActionForm
                 action={saveTerminal}
@@ -179,7 +179,7 @@ export default async function Page() {
                     if (!needed.length && !held.length) return null;
                     return (
                       <details className="mt-2">
-                        <summary className="cursor-pointer text-xs font-semibold text-blue-700">
+                        <summary className="cursor-pointer text-xs font-semibold text-blue-700 dark:text-highlight">
                           Route permits ({held.filter((d) => d.status === "accepted").length}/{needed.length} verified)
                         </summary>
                         <ul className="mt-2 space-y-1.5 text-xs">
@@ -216,7 +216,7 @@ export default async function Page() {
         )}
         {myModes.length && (terminals?.length ?? 0) > 1 ? (
           <details className="mt-4 border-t pt-4">
-            <summary className="cursor-pointer text-sm font-semibold text-blue-700">Add a route</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">Add a route</summary>
             <div className="mt-3">
               <ActionForm
                 action={saveTransportRoute}
@@ -300,7 +300,7 @@ export default async function Page() {
                   </div>
                   {mode && managesMode(mode) ? (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-xs font-semibold text-blue-700">
+                      <summary className="cursor-pointer text-xs font-semibold text-blue-700 dark:text-highlight">
                         Review and confirm
                       </summary>
                       <div className="mt-2">

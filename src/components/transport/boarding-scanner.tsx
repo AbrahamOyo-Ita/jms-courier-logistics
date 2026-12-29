@@ -13,6 +13,7 @@ import {
   ticketRefFromScan,
 } from "@/lib/transport/driver-outbox";
 import { boardTicket } from "@/server/actions/transport-ops";
+import { SelectField } from "@/components/ui/form-fields";
 
 type Outcome = { ok: boolean; title: string; detail?: string; offline?: boolean };
 
@@ -106,7 +107,7 @@ export function BoardingScanner({ trips }: { trips: { id: string; label: string 
     <div className="space-y-4">
       <label className="block text-sm font-medium">
         Trip
-        <select
+        <SelectField
           value={tripId}
           onChange={(e) => setTripId(e.target.value)}
           className="mt-1 h-12 w-full rounded-xl border bg-background px-3 text-sm"
@@ -116,7 +117,7 @@ export function BoardingScanner({ trips }: { trips: { id: string; label: string 
               {t.label}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <Scanner
         continuous

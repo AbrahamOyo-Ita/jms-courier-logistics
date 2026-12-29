@@ -10,7 +10,10 @@ const net = { countries: COUNTRIES, cities: CITIES, routes: ROUTES };
 
 describe("service content", () => {
   it("covers every service page in the site map, in order", () => {
-    expect(listServices().map((s) => `/services/${s.slug}`)).toEqual(SERVICE_PAGES.map((p) => p.href));
+    // Passenger transport has its own page (/services/passenger-transport), not shipment content.
+    expect(listServices().map((s) => `/services/${s.slug}`)).toEqual(
+      SERVICE_PAGES.map((p) => p.href).filter((h) => h !== "/services/passenger-transport"),
+    );
     expect(Object.keys(SERVICES).sort()).toEqual([...SERVICE_SLUGS].sort());
   });
 

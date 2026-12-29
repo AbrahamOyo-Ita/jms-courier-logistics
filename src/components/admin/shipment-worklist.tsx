@@ -7,6 +7,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { StatusPill } from "@/components/ui/status-pill";
 import { STATUS_META } from "@/lib/tracking/statuses";
 import type { AdminShipment } from "@/server/admin/operations";
+import { SelectField } from "@/components/ui/form-fields";
 
 const formatDate = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 
@@ -14,7 +15,7 @@ export function ShipmentWorklist({ rows, title, description, preview, exceptions
   const [status, setStatus] = React.useState("all");
   const filtered = React.useMemo(() => rows.filter(r => status === "all" || r.status === status), [rows, status]);
   const columns = React.useMemo<DataTableColumn<AdminShipment>[]>(() => [
-    { accessorKey: "tracking_id", header: "Tracking ID", meta: { label: "Tracking ID" }, cell: ({ row }) => <Link href={`/admin/shipments/${row.original.id}`} className="inline-flex items-center gap-1 font-mono text-xs font-bold text-blue-700 hover:underline" onClick={e => e.stopPropagation()}>{row.original.tracking_id}<ArrowUpRight className="size-3.5" /></Link> },
+    { accessorKey: "tracking_id", header: "Tracking ID", meta: { label: "Tracking ID" }, cell: ({ row }) => <Link href={`/admin/shipments/${row.original.id}`} className="inline-flex items-center gap-1 font-mono text-xs font-bold text-blue-700 dark:text-highlight hover:underline" onClick={e => e.stopPropagation()}>{row.original.tracking_id}<ArrowUpRight className="size-3.5" /></Link> },
     { id: "route", header: "Route", accessorFn: row => `${row.origin_city_id} → ${row.destination_city_id}`, meta: { label: "Route", csv: row => `${row.origin_city_id} to ${row.destination_city_id}` }, cell: ({ row }) => <span className="text-sm capitalize">{row.original.origin_city_id.replaceAll("-", " ")} <span className="text-muted-foreground">→</span> {row.original.destination_city_id.replaceAll("-", " ")}</span> },
     { accessorKey: "status", header: "Status", meta: { label: "Status", csv: row => STATUS_META[row.status]?.label ?? row.status }, cell: ({ row }) => <StatusPill status={row.original.status} size="sm" /> },
     { accessorKey: "created_at", header: "Booked", meta: { label: "Booked", csv: row => row.created_at }, cell: ({ row }) => <span className="whitespace-nowrap text-xs text-muted-foreground">{formatDate(row.original.created_at)}</span> },
@@ -29,7 +30,7 @@ export function ShipmentWorklist({ rows, title, description, preview, exceptions
       {label: "Past ETA", value: rows.filter(r => r.eta && new Date(r.eta) < new Date() && !["delivered","cancelled","returned_to_sender"].includes(r.status)).length},
     ].map(m => <div key={m.label} className="rounded-[22px] border bg-card p-5 shadow-sm"><p className="text-xs font-semibold text-muted-foreground uppercase">{m.label}</p><p className="mt-2 font-display text-3xl font-bold tabular-nums">{preview ? "—" : m.value}</p></div>)}</div>
     <section className="rounded-[28px] border bg-card p-4 shadow-sm sm:p-6" aria-label={title}>
-      <DataTable columns={columns} data={filtered} title={title} pageSize={15} searchPlaceholder="Search tracking ID, route or status" onRowClick={row => { window.location.href = `/admin/shipments/${row.id}`; }} empty={{ title: exceptions ? "No open exceptions" : "No shipments yet", description: exceptions ? "Held and delayed shipments will appear here." : "Bookings will appear here once they are created." }} toolbar={<label className="flex items-center gap-2 text-sm"><span className="sr-only">Filter status</span><select value={status} onChange={e => setStatus(e.target.value)} className="h-10 max-w-44 rounded-xl border bg-background px-3 text-sm"><option value="all">All statuses</option>{Object.entries(STATUS_META).map(([key, meta]) => <option key={key} value={key}>{meta.label}</option>)}</select></label>} />
+      <DataTable columns={columns} data={filtered} title={title} pageSize={15} searchPlaceholder="Search tracking ID, route or status" onRowClick={row => { window.location.href = `/admin/shipments/${row.id}`; }} empty={{ title: exceptions ? "No open exceptions" : "No shipments yet", description: exceptions ? "Held and delayed shipments will appear here." : "Bookings will appear here once they are created." }} toolbar={<label className="flex items-center gap-2 text-sm"><span className="sr-only">Filter status</span><SelectField value={status} onChange={e => setStatus(e.target.value)} className="h-10 max-w-44 rounded-xl border bg-background px-3 text-sm"><option value="all">All statuses</option>{Object.entries(STATUS_META).map(([key, meta]) => <option key={key} value={key}>{meta.label}</option>)}</SelectField></label>} />
       {rows.length >= 500 && <p className="mt-3 text-xs text-muted-foreground">Showing the 500 most recent records. Use the export for the current view.</p>}
     </section>
   </div>;

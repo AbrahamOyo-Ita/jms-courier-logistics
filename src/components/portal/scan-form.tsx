@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { CameraCapture } from "@/components/ui/camera-capture";
 import { SignaturePad } from "./signature-pad";
 import { enqueueScan, syncPendingScans } from "@/lib/rider/outbox";
+import { SelectField } from "@/components/ui/form-fields";
 
 export function ScanForm({ shipmentId, mode }: { shipmentId: string; mode: "staff" | "delivery" }) {
   const router = useRouter();
@@ -80,7 +81,7 @@ export function ScanForm({ shipmentId, mode }: { shipmentId: string; mode: "staf
       {mode === "staff" ? (
         <label className="block text-sm font-medium">
           Status
-          <select
+          <SelectField
             value={status}
             onChange={(event) => setStatus(event.target.value as ShipmentStatus)}
             className="mt-1 block min-h-11 w-full rounded-xl border bg-background px-3 focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -92,7 +93,7 @@ export function ScanForm({ shipmentId, mode }: { shipmentId: string; mode: "staf
                   {STATUS_META[s].label}
                 </option>
               ))}
-          </select>
+          </SelectField>
         </label>
       ) : null}
       {status === "delivered" ? (

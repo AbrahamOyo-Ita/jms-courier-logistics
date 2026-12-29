@@ -16,6 +16,7 @@ import {
   topUpPersonalWallet,
 } from "@/server/actions/transport-customer";
 import type { TripForBooking } from "@/server/transport/queries";
+import { SelectField } from "@/components/ui/form-fields";
 
 type Passenger = {
   seat: string;
@@ -194,7 +195,7 @@ export function SeatCheckout({
             <div className="flex flex-wrap items-end gap-3">
               <label className="block text-sm font-medium">
                 How many passengers?
-                <select
+                <SelectField
                   value={count}
                   disabled={Boolean(hold)}
                   onChange={(e) => setCount(Number(e.target.value))}
@@ -205,7 +206,7 @@ export function SeatCheckout({
                       {n}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <p className="max-w-md text-sm text-muted-foreground">
                 Seats are assigned for you{trip.mode === "air" ? "; the airline may change them at check-in" : ""}.
@@ -266,7 +267,7 @@ export function SeatCheckout({
                     : `${selected.length} seat${selected.length === 1 ? "" : "s"}`}{" "}
                   held for {formatLeft(left)}
                 </p>
-                <button type="button" onClick={change} className="text-sm font-semibold text-blue-700 underline">
+                <button type="button" onClick={change} className="text-sm font-semibold text-blue-700 dark:text-highlight underline">
                   {trip.seatSelection ? "Change seats" : "Change"}
                 </button>
               </>
@@ -323,7 +324,7 @@ export function SeatCheckout({
                     </label>
                     <label className="block text-sm font-medium">
                       Passenger type
-                      <select
+                      <SelectField
                         value={p.type}
                         onChange={(e) => set(i, { type: e.target.value as PassengerType })}
                         className={input}
@@ -331,7 +332,7 @@ export function SeatCheckout({
                         <option value="adult">Adult</option>
                         <option value="child">Child</option>
                         <option value="infant">Infant</option>
-                      </select>
+                      </SelectField>
                     </label>
                     <label className="block text-sm font-medium">
                       Phone (optional)
@@ -346,7 +347,7 @@ export function SeatCheckout({
                     <div className="grid grid-cols-[1fr_7rem] gap-2">
                       <label className="block text-sm font-medium">
                         ID type{trip.requiresPassengerId && p.type !== "infant" ? " (required)" : ""}
-                        <select
+                        <SelectField
                           value={p.idType}
                           required={trip.requiresPassengerId && p.type !== "infant"}
                           onChange={(e) => set(i, { idType: e.target.value })}
@@ -358,7 +359,7 @@ export function SeatCheckout({
                               {ID_TYPE_LABEL[t]}
                             </option>
                           ))}
-                        </select>
+                        </SelectField>
                       </label>
                       <label className="block text-sm font-medium">
                         Last 4
@@ -402,7 +403,7 @@ export function SeatCheckout({
               {formatMoney(fare.excessLuggagePerKgMinor, fare.currency)} per kg
               {price.maxLuggageKg !== null ? `, up to ${price.maxLuggageKg} kg in total` : ""}. Heavy goods and
               commercial cargo travel as a separate{" "}
-              <Link href="/app/ship/new" className="font-semibold text-blue-700 underline">
+              <Link href="/app/ship/new" className="font-semibold text-blue-700 dark:text-highlight underline">
                 cargo booking
               </Link>
               , not on your ticket.
@@ -510,7 +511,7 @@ export function SeatCheckout({
               />
               <span>
                 I accept the{" "}
-                <Link href="/legal/terms" className="font-semibold text-blue-700 underline">
+                <Link href="/legal/terms" className="font-semibold text-blue-700 dark:text-highlight underline">
                   terms of carriage
                 </Link>{" "}
                 and the cancellation policy.

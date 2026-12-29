@@ -80,7 +80,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
             ))}
             <li className="pt-2 text-muted-foreground">Business accounts are verified as a company and don’t need this.</li>
           </ul>
-          <Link href="/legal/privacy" className="mt-4 inline-block text-sm font-semibold text-blue-700 underline">
+          <Link href="/legal/privacy" className="mt-4 inline-block text-sm font-semibold text-blue-700 dark:text-highlight underline">
             How we protect your data
           </Link>
         </Panel>

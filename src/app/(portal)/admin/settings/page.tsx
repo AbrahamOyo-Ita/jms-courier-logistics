@@ -28,7 +28,7 @@ export default async function Page() {
           <Link key={x.href} href={x.href} className="group flex items-center gap-4 rounded-[22px] border bg-card p-5 shadow-sm transition hover:border-blue-500/40">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700"><x.icon className="size-5" /></span>
             <span className="min-w-0 flex-1"><strong className="block text-sm">{x.label}</strong><span className="text-xs text-muted-foreground">{x.body}</span></span>
-            <ArrowUpRight className="size-4 text-blue-700" />
+            <ArrowUpRight className="size-4 text-blue-700 dark:text-highlight" />
           </Link>
         ))}
       </div>

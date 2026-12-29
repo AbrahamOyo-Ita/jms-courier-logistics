@@ -140,8 +140,8 @@ export default async function HomePage() {
               headingId="services-heading"
               tone="dark"
               eyebrow="Our services"
-              title="Everything you need to move goods."
-              highlight={["move goods"]}
+              title="Everything you need to move goods and people."
+              highlight={["goods and people"]}
             />
             <Suspense>
               <ServicesCarousel />

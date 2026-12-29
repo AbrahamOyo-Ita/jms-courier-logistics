@@ -44,7 +44,7 @@ export default async function Page() {
       {ctx.org.status !== "approved" ? (
         <p role="status" className="rounded-2xl border bg-card p-4 text-sm">
           Some features (live API keys, credit and top-ups) open once JMS approves your business.{" "}
-          <Link href="/biz/verification" className="font-semibold text-blue-700 underline">
+          <Link href="/biz/verification" className="font-semibold text-blue-700 dark:text-highlight underline">
             Check verification
           </Link>
         </p>

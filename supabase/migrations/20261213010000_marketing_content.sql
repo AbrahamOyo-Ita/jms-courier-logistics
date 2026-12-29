@@ -86,7 +86,7 @@ create table public.blog_posts (
 -- tables are invisible to the public API.
 create table public.newsletter_subscribers (
   id uuid primary key default gen_random_uuid(),
-  email citext not null unique check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  email extensions.citext not null unique check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   source text not null default 'footer',
   consented_at timestamptz not null default now(),
   unsubscribed_at timestamptz,
@@ -95,7 +95,7 @@ create table public.newsletter_subscribers (
 
 create table public.route_interest (
   id uuid primary key default gen_random_uuid(),
-  email citext not null check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  email extensions.citext not null check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   origin_city text not null check (length(origin_city) between 1 and 120),
   destination_city text not null check (length(destination_city) between 1 and 120),
   notified_at timestamptz,

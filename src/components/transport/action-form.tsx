@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { DateField, DateTimeField, SelectField } from "@/components/ui/form-fields";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 /**
  * Generic form for a server action that takes one object and returns { ok, message }.
@@ -90,10 +92,11 @@ export function ActionForm({
   return (
     <form
       className={`space-y-3 ${className}`}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (confirm && !window.confirm(confirm)) return;
+        // currentTarget is cleared once the handler yields, so keep the form first.
         const form = e.currentTarget;
+        if (confirm && !(await confirmDialog({ title: confirm, confirmLabel: submitLabel, danger: tone === "danger" }))) return;
         const input = collect(form);
         start(async () => {
           const r = await action(input);
@@ -169,6 +172,7 @@ function Field({ f, id }: { f: FieldSpec; id: string }) {
         </div>
       </fieldset>
     );
+  const DateInput = f.type === "date" ? DateField : DateTimeField;
   return (
     <label htmlFor={id} className={`block text-sm font-medium ${span}`}>
       {f.label}
@@ -183,7 +187,7 @@ function Field({ f, id }: { f: FieldSpec; id: string }) {
           className="mt-1 w-full rounded-xl border bg-background px-3 py-2 text-sm"
         />
       ) : f.type === "select" ? (
-        <select
+        <SelectField
           id={id}
           name={f.name}
           required={f.required}
@@ -196,7 +200,15 @@ function Field({ f, id }: { f: FieldSpec; id: string }) {
               {o.label}
             </option>
           ))}
-        </select>
+        </SelectField>
+      ) : f.type === "date" || f.type === "datetime-local" ? (
+        <DateInput
+          id={id}
+          name={f.name}
+          required={f.required}
+          defaultValue={f.defaultValue as string | undefined}
+          className="mt-1"
+        />
       ) : (
         <input
           id={id}

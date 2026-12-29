@@ -14,7 +14,7 @@ import {
   type AuthActionResult,
 } from "@/lib/auth/schemas";
 import { siteUrl } from "@/lib/config/brand";
-import { businessSignupMetadata, crossedLockout, personalSignupMetadata } from "@/lib/auth-flows/flows";
+import { businessSignupMetadata, cameFromEmailLink, crossedLockout, personalSignupMetadata } from "@/lib/auth-flows/flows";
 import { afterEmailConfirmPath, callbackUrl, confirmUrl } from "@/lib/auth-flows/next-context";
 import { redirectAfterSignIn } from "@/lib/auth-flows/session-redirect.server";
 import { AUTH_UNAVAILABLE, adminConfigured, authConfigured, friendlyAuthError } from "@/server/auth/availability";
@@ -398,6 +398,15 @@ export async function resetPassword(input: unknown): Promise<Result> {
   if (!user) {
     return { status: "error", code: "link_expired", message: "Your reset link has expired. Request a new one." };
   }
+  // This form does not ask for the current password, so it only works straight after an
+  // emailed link. A session left open on a shared computer has to use Account → Security.
+  const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!cameFromEmailLink(level?.currentAuthenticationMethods ?? []))
+    return {
+      status: "error",
+      code: "link_expired",
+      message: "Request a new reset link and open it in this browser. If you know your password, change it under Account → Security.",
+    };
   const r = await consume(limitKey("password-change", user.id), AUTH_LIMITS.resetPerEmail);
   if (!r.ok) return limited(r.retryAfterSeconds);
 
@@ -405,6 +414,11 @@ export async function resetPassword(input: unknown): Promise<Result> {
   if (error) {
     if (error.code === "weak_password" || error.code === "same_password")
       return { status: "invalid", fieldErrors: { password: [friendlyAuthError(error.code)] } };
+    // Accounts with two-factor confirm it before the password can change, then come back.
+    if (error.code === "insufficient_aal") {
+      const back = `/reset-password${invite ? "?invite=1" : next ? `?next=${encodeURIComponent(next)}` : ""}`;
+      return { status: "ok", redirectTo: `/login/two-factor?next=${encodeURIComponent(back)}` };
+    }
     return unexpected("resetPassword", error.code);
   }
   await recordAuthEvent({

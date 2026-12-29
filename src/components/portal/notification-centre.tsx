@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
 
+import { DashHead } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { markNotificationsRead } from "@/server/actions/tracking";
 
@@ -43,18 +44,17 @@ export function NotificationCentre({ initial }: { initial: Notice[] }) {
   const shown = filter === "unread" ? items.filter((item) => !item.read_at) : items;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-blue-700 uppercase">Stay in the loop</p>
-          <h2 className="mt-1 font-display text-3xl font-bold">Notifications</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Updates on your shipments, in one place.</p>
-        </div>
-        {unread > 0 ? (
-          <Button variant="outline" disabled={busy} onClick={() => void mark()}>
-            <CheckCheck className="size-4" /> Mark all read
-          </Button>
-        ) : null}
-      </header>
+      <DashHead
+        title="Notifications"
+        description="Updates on your account, jobs and shipments, in one place."
+        actions={
+          unread > 0 ? (
+            <Button variant="outline" disabled={busy} onClick={() => void mark()}>
+              <CheckCheck className="size-4" /> Mark all read
+            </Button>
+          ) : undefined
+        }
+      />
       <div className="flex gap-2 border-b pb-3" role="group" aria-label="Filter notifications">
         {(["all", "unread"] as const).map((value) => (
           <button
@@ -76,7 +76,7 @@ export function NotificationCentre({ initial }: { initial: Notice[] }) {
               className={`rounded-[22px] border p-5 shadow-sm ${item.read_at ? "bg-card" : "border-blue-500/30 bg-blue-700/5"}`}
             >
               <div className="flex gap-3">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-blue-700/10 text-blue-700">
+                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-blue-700/10 text-blue-700 dark:text-highlight">
                   <Bell className="size-4" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ export function NotificationCentre({ initial }: { initial: Notice[] }) {
                   <div className="mt-3 flex items-center gap-4">
                     <Link
                       href={item.href}
-                      className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+                      className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-highlight"
                     >
                       View shipment
                     </Link>

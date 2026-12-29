@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { decideAccess } from "@/lib/auth/access";
+import { decideAccess, needsSession } from "@/lib/auth/access";
 import { updateSession } from "@/lib/supabase/middleware";
 
 /** Header the portal layouts read to re-check access server-side (defence in depth). */
@@ -8,6 +8,8 @@ const PATHNAME_HEADER = "x-jms-pathname";
 
 export async function middleware(request: NextRequest) {
   request.headers.set(PATHNAME_HEADER, request.nextUrl.pathname + request.nextUrl.search);
+  // Static marketing pages are the same for everyone: no session lookup, no Supabase call.
+  if (!needsSession(request.nextUrl.pathname)) return NextResponse.next({ request });
   const { response, ctx } = await updateSession(request);
   const decision = decideAccess(request.nextUrl.pathname + request.nextUrl.search, ctx);
   if (decision.action === "allow") return response;

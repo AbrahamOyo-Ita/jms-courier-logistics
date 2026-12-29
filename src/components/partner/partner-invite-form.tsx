@@ -19,7 +19,7 @@ export function PartnerInviteForm() {
   return (
     <form action={send} className="rounded-[24px] border bg-card p-5">
       <div className="flex items-center gap-2">
-        <MailPlus className="size-5 text-blue-700" />
+        <MailPlus className="size-5 text-blue-700 dark:text-highlight" />
         <h3 className="font-display text-lg font-bold">Invite a team member</h3>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { formatMoney } from "@/lib/pricing/engine";
 import { setCreditLimit } from "@/server/actions/admin-finance";
+import { SelectField } from "@/components/ui/form-fields";
 
 type Currency = "NGN" | "GHS";
 export type CreditRow = { id: string; name: string; status: string; country_code: string; limit_minor: number | null; currency: Currency | null; updated_at: string | null };
@@ -48,7 +49,7 @@ export function CreditLimits({ rows }: { rows: CreditRow[] }) {
                 {row.limit_minor != null && row.currency ? ` · current limit ${formatMoney(row.limit_minor, row.currency)}` : " · no credit"}</p>
             </div>
             <form action={(f) => save(row, f)} className="flex flex-wrap items-center gap-2">
-              <select name="currency" defaultValue={row.currency ?? (row.country_code === "GH" ? "GHS" : "NGN")} aria-label={`Currency for ${row.name}`} className="h-10 rounded-xl border bg-background px-2 text-sm"><option>NGN</option><option>GHS</option></select>
+              <SelectField name="currency" defaultValue={row.currency ?? (row.country_code === "GH" ? "GHS" : "NGN")} aria-label={`Currency for ${row.name}`} className="h-10 rounded-xl border bg-background px-2 text-sm"><option>NGN</option><option>GHS</option></SelectField>
               <input name="limit" inputMode="decimal" required defaultValue={row.limit_minor != null ? (row.limit_minor / 100).toFixed(2) : ""} placeholder="0.00" aria-label={`Credit limit for ${row.name}`} className="h-10 w-40 rounded-xl border bg-background px-3 font-mono text-sm" />
               <button disabled={busy === row.id || (row.status !== "approved" && row.limit_minor == null)} className="h-10 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white disabled:opacity-50">{busy === row.id ? "Saving…" : "Save"}</button>
             </form>

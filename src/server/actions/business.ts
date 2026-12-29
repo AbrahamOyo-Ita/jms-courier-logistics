@@ -7,12 +7,13 @@ import { businessLeadSchema } from "@/lib/business/schema";
 import type { FormActionResult } from "@/lib/marketing/schemas";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { limitKey, PUBLIC_FORM_LIMITS, overLimit } from "@/server/security/rate-limit";
+import { requestMeta } from "@/server/security/request-meta";
 
 /**
  * Business lead form (/business). Writes to `business_leads` with the service role
  * (the table has no public policies). Without a database we say so plainly instead of
- * pretending the request reached the sales team. Rate limiting arrives with the shared
- * limiter in Phase 2.
+ * pretending the request reached the sales team. Rate-limited per connection.
  */
 
 function canWrite(): boolean {
@@ -33,6 +34,8 @@ export async function submitBusinessLead(input: unknown): Promise<FormActionResu
     };
   }
   const { company, name, email, phone, monthlyVolume, lanes, message } = parsed.data;
+  const over = await overLimit([limitKey("lead-ip", (await requestMeta()).ip), PUBLIC_FORM_LIMITS.leadPerIp]);
+  if (over) return { status: "error", message: over };
   const { error } = await db()
     .from("business_leads")
     .insert({

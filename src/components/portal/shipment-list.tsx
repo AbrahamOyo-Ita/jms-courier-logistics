@@ -42,7 +42,7 @@ export async function ShipmentList({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <p className="text-xs font-bold tracking-widest text-blue-700 uppercase">Follow every step</p>
+        <p className="text-xs font-bold tracking-widest text-blue-700 dark:text-highlight uppercase">Follow every step</p>
         <h2 className="mt-1 font-display text-3xl font-bold">{heading}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Your active and past deliveries, with the latest recorded status.
@@ -61,7 +61,7 @@ export async function ShipmentList({
                 href={`${basePath}/shipments/${s.id}`}
                 className="group flex flex-wrap items-center gap-4 rounded-[22px] border bg-card p-5 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-500"
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-700/10 text-blue-700">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-700/10 text-blue-700 dark:text-highlight">
                   <Package className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export async function ShipmentList({
           <p className="mt-1 text-sm text-muted-foreground">Booked shipments will appear here automatically.</p>
           <Link
             href="/track"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-highlight hover:underline"
           >
             <Search className="size-4" /> Track by ID
           </Link>

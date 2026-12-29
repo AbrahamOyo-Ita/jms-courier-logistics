@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { MessageSquareText, PhoneCall } from "lucide-react";
 import { openRiderSupport, replyRiderSupport } from "@/server/actions/phase6";
+import { SelectField } from "@/components/ui/form-fields";
 
 type Ticket = { id: string; subject: string; status: string; description: string; created_at: string };
 type Reply = { id: string; body: string; author_id: string; created_at: string };
@@ -51,7 +52,7 @@ export function RiderSupport({
   return (
     <section className="rounded-[24px] border bg-card p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <MessageSquareText className="size-5 text-blue-700" />
+        <MessageSquareText className="size-5 text-blue-700 dark:text-highlight" />
         <h3 className="font-display text-lg font-bold">Support</h3>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -59,7 +60,7 @@ export function RiderSupport({
       </p>
       {ticket ? (
         <div className="mt-5">
-          <p className="text-xs font-semibold text-blue-700 uppercase">
+          <p className="text-xs font-semibold text-blue-700 dark:text-highlight uppercase">
             {ticket.subject} · {ticket.status.replaceAll("_", " ")}
           </p>
           <div className="mt-3 max-h-80 space-y-3 overflow-y-auto rounded-2xl bg-muted/40 p-4">
@@ -95,10 +96,10 @@ export function RiderSupport({
         <form action={open} className="mt-5 space-y-3">
           <label className="block text-sm font-medium">
             What do you need?
-            <select name="kind" className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
+            <SelectField name="kind" className="mt-1 h-11 w-full rounded-xl border bg-background px-3">
               <option value="chat">Chat with support</option>
               <option value="call">Request a callback</option>
-            </select>
+            </SelectField>
           </label>
           <label className="block text-sm font-medium">
             Message

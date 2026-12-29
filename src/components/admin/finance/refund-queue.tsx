@@ -7,6 +7,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { formatMoney } from "@/lib/pricing/engine";
 import { approveRefund, cancelRefund, checkRefund, waiveBalanceCharge } from "@/server/actions/admin-finance";
 import { StatusChip } from "./finance-shell";
+import { confirmDialog, reasonDialog } from "@/components/ui/confirm-dialog";
 
 type Currency = "NGN" | "GHS";
 export type RefundRow = {
@@ -39,18 +40,15 @@ export function RefundQueue({ refunds, charges, isSuperAdmin }: { refunds: Refun
   const [tab, setTab] = React.useState<"open" | "all" | "charges">("open");
   const open = refunds.filter((r) => r.status === "requested" || r.status === "processing");
 
-  const ask = (label: string) => {
-    const reason = window.prompt(label);
-    return reason && reason.trim().length >= 3 ? reason.trim() : null;
-  };
+  const ask = (title: string, confirmLabel: string) => reasonDialog({ title, confirmLabel, danger: true });
 
   const refundColumns: DataTableColumn<RefundRow>[] = [
     { accessorKey: "tracking_id", header: "Shipment", meta: { label: "Shipment" }, cell: ({ row }) => row.original.shipment_id
-      ? <Link href={`/admin/shipments/${row.original.shipment_id}`} className="font-mono text-xs font-semibold text-blue-700">{row.original.tracking_id ?? "Open"}</Link> : "—" },
+      ? <Link href={`/admin/shipments/${row.original.shipment_id}`} className="font-mono text-xs font-semibold text-blue-700 dark:text-highlight">{row.original.tracking_id ?? "Open"}</Link> : "—" },
     { accessorKey: "amount_minor", header: "Amount", meta: { label: "Amount", csv: (r) => r.amount_minor },
       cell: ({ row }) => <span className="font-mono text-sm font-semibold">{formatMoney(row.original.amount_minor, row.original.currency)}</span> },
     { accessorKey: "reason", header: "Reason", meta: { label: "Reason" }, cell: ({ row }) => <span className="line-clamp-2 max-w-xs text-xs">
-      {row.original.claim_id ? <Link href={`/admin/claims/${row.original.claim_id}`} className="mr-1 font-semibold text-blue-700">Claim</Link> : null}
+      {row.original.claim_id ? <Link href={`/admin/claims/${row.original.claim_id}`} className="mr-1 font-semibold text-blue-700 dark:text-highlight">Claim</Link> : null}
       {row.original.measurement_id ? <span className="mr-1 font-semibold">Re-weigh ·</span> : null}{row.original.reason}</span> },
     { accessorKey: "status", header: "Status", meta: { label: "Status" }, cell: ({ row }) => <StatusChip status={row.original.status} /> },
     { accessorKey: "created_at", header: "Requested", meta: { label: "Requested" }, cell: ({ row }) => <span className="whitespace-nowrap text-xs">{new Date(row.original.created_at).toLocaleString("en-GB")}</span> },
@@ -60,9 +58,12 @@ export function RefundQueue({ refunds, charges, isSuperAdmin }: { refunds: Refun
         const blocked = r.requested_by_me && !isSuperAdmin;
         return <div className="flex gap-1.5">
           <button type="button" disabled={!!busy || blocked} title={blocked ? "Another finance colleague must approve a refund you requested" : undefined}
-            onClick={() => window.confirm(`Send ${formatMoney(r.amount_minor, r.currency)} back to the customer's card or account?`) && run(r.id, () => approveRefund(r.id))}
+            onClick={async () => {
+              if (await confirmDialog({ title: `Send ${formatMoney(r.amount_minor, r.currency)} back?`, description: "The money goes to the customer's card or bank account.", confirmLabel: "Approve and send" }))
+                void run(r.id, () => approveRefund(r.id));
+            }}
             className={`${btn} bg-blue-700 text-white`}>{busy === r.id ? "Sending…" : "Approve and send"}</button>
-          <button type="button" disabled={!!busy} onClick={() => { const reason = ask("Why cancel this refund?"); if (reason) void run(r.id, () => cancelRefund({ refundId: r.id, reason })); }}
+          <button type="button" disabled={!!busy} onClick={async () => { const reason = await ask("Cancel this refund?", "Cancel refund"); if (reason) void run(r.id, () => cancelRefund({ refundId: r.id, reason })); }}
             className={`${btn} border`}>Cancel</button>
         </div>;
       }
@@ -74,13 +75,13 @@ export function RefundQueue({ refunds, charges, isSuperAdmin }: { refunds: Refun
 
   const chargeColumns: DataTableColumn<ChargeRow>[] = [
     { accessorKey: "tracking_id", header: "Shipment", meta: { label: "Shipment" }, cell: ({ row }) =>
-      <Link href={`/admin/shipments/${row.original.shipment_id}`} className="font-mono text-xs font-semibold text-blue-700">{row.original.tracking_id ?? "Open"}</Link> },
+      <Link href={`/admin/shipments/${row.original.shipment_id}`} className="font-mono text-xs font-semibold text-blue-700 dark:text-highlight">{row.original.tracking_id ?? "Open"}</Link> },
     { accessorKey: "amount_minor", header: "Balance", meta: { label: "Balance", csv: (r) => r.amount_minor },
       cell: ({ row }) => <span className="font-mono text-sm font-semibold">{formatMoney(row.original.amount_minor, row.original.currency)}</span> },
     { accessorKey: "status", header: "Status", meta: { label: "Status" }, cell: ({ row }) => <StatusChip status={row.original.status} /> },
     { accessorKey: "created_at", header: "Opened", meta: { label: "Opened" }, cell: ({ row }) => <span className="whitespace-nowrap text-xs">{new Date(row.original.created_at).toLocaleString("en-GB")}</span> },
     { id: "actions", header: "Actions", enableSorting: false, cell: ({ row }) => row.original.status === "pending"
-      ? <button type="button" disabled={!!busy} onClick={() => { const reason = ask("Why waive this balance? (at least 5 characters)"); if (reason) void run(row.original.id, () => waiveBalanceCharge({ chargeId: row.original.id, reason })); }}
+      ? <button type="button" disabled={!!busy} onClick={async () => { const reason = await reasonDialog({ title: "Waive this balance?", confirmLabel: "Waive balance", minLength: 5, danger: true }); if (reason) void run(row.original.id, () => waiveBalanceCharge({ chargeId: row.original.id, reason })); }}
           className={`${btn} border`}>Waive</button> : null },
   ];
 

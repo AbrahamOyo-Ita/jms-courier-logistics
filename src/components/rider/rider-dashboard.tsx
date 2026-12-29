@@ -4,7 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Bike, Clock3, MapPinned, Radio, Wallet } from "lucide-react";
+import { ArrowUpRight, Clock3, Navigation } from "lucide-react";
+import { cityLabel } from "@/components/dashboard/city";
+import { DashCard, Quiet, StatRail } from "@/components/dashboard/kit";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { respondRiderJob, setRiderOnline } from "@/server/actions/phase6";
 
@@ -107,38 +109,33 @@ export function RiderDashboard({
   const offers = jobs.filter((job) => job.status === "assigned");
   const active = jobs.filter((job) => job.status === "in_progress");
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-10">
-      <motion.header
-        initial={reduce ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-[28px] bg-[#071c45] p-7 text-white sm:p-9"
+    <div className="mx-auto max-w-6xl space-y-5 pb-8">
+      <header
+        className={`flex flex-wrap items-center justify-between gap-5 rounded-[26px] p-5 transition-colors sm:p-6 ${isOnline ? "ink-panel" : "bg-tile"}`}
       >
-        <div className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-full bg-blue-500/20 blur-3xl" />
-        <div className="relative flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-white/10 text-[#efc273]">
-              <Bike className="size-6" />
-            </span>
-            <p className="text-xs font-bold tracking-[.18em] text-[#efc273] uppercase">Rider workspace</p>
-            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Your day on the move.</h2>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-[#c2d0ed]">
-              Manage offers, complete deliveries and keep customers updated while JMS is open.
-            </p>
-          </div>
-          <button
-            onClick={() => void toggle()}
-            disabled={busy === "presence" || !riderId}
-            className={`inline-flex h-12 items-center gap-3 rounded-2xl px-5 text-sm font-bold transition-colors disabled:opacity-50 ${isOnline ? "bg-emerald-400 text-[#06243a]" : "bg-white/10 text-white hover:bg-white/20"}`}
-            aria-pressed={isOnline}
-          >
-            <span className={`size-2.5 rounded-full ${isOnline ? "animate-pulse bg-emerald-900" : "bg-slate-400"}`} />
-            {isOnline ? "Online for jobs" : "Go online"}
-          </button>
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {isOnline ? "You're online" : "You're offline"}
+          </h2>
+          <p className={`mt-1 max-w-md text-sm ${isOnline ? "text-white/85" : "text-muted-foreground"}`}>
+            {isOnline
+              ? "New offers come to you while JMS is open. Keep the app open on a delivery."
+              : "Go online to get delivery offers in your area."}
+          </p>
         </div>
-      </motion.header>
+        <button
+          onClick={() => void toggle()}
+          disabled={busy === "presence" || !riderId}
+          aria-pressed={isOnline}
+          className={`inline-flex h-14 items-center gap-3 rounded-full px-7 text-base font-bold transition-colors disabled:opacity-50 ${isOnline ? "bg-white text-navy-950 hover:bg-slate-100" : "bg-blue-700 text-white hover:bg-blue-800"}`}
+        >
+          <span aria-hidden className={`size-3 rounded-full ${isOnline ? "bg-success" : "bg-white/60"}`} />
+          {isOnline ? "Go offline" : "Go online"}
+        </button>
+      </header>
       {alertCount > 0 && (
-        <p role="status" className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
-          Job updates received. Your list has refreshed.
+        <p role="status" className="rounded-2xl bg-accent p-4 text-sm text-accent-foreground">
+          Your jobs changed, so the list has been refreshed.
         </p>
       )}
       {message && (
@@ -146,115 +143,103 @@ export function RiderDashboard({
           {message}
         </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Metric label="Active jobs" value={active.length} icon={MapPinned} />
-        <Metric label="Offers" value={offers.length} icon={Clock3} />
-        <Link
-          href="/rider/earnings"
-          className="flex items-center justify-between rounded-[22px] border bg-card p-5 shadow-sm transition-colors hover:border-blue-400"
-        >
-          <span>
-            <Wallet className="mb-3 size-5 text-blue-700" />
-            <strong className="block font-display text-lg">Earnings</strong>
-            <span className="text-xs text-muted-foreground">History and payouts</span>
-          </span>
-          <ArrowUpRight className="size-5 text-blue-700" />
-        </Link>
-      </div>
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-xl font-bold">Offers to review</h3>
-          <span className="text-xs text-muted-foreground">{offers.length} waiting</span>
-        </div>
-        <AnimatePresence>
-          {offers.map((job, index) => (
-            <motion.article
-              key={job.id}
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ delay: reduce ? 0 : index * 0.05 }}
-              className="rounded-[24px] border bg-card p-5 shadow-sm sm:p-6"
-            >
-              <div className="flex flex-wrap justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold tracking-wider text-blue-700 uppercase">
-                    {job.kind.replaceAll("_", " ")} offer
-                  </p>
-                  <h4 className="mt-1 font-display text-lg font-bold">
-                    {job.origin} → {job.destination}
-                  </h4>
-                  <p className="mt-1 font-mono text-xs text-muted-foreground">{job.trackingId}</p>
+      <StatRail
+        lead={!isOnline}
+        stats={[
+          { label: "Active jobs", value: active.length, note: "Accepted and under way" },
+          { label: "Offers", value: offers.length, note: "Waiting for your answer", alert: offers.length > 0 },
+          {
+            label: "Earnings",
+            value: <span className="text-2xl">View</span>,
+            note: "History and payouts",
+            href: "/rider/earnings",
+          },
+        ]}
+      />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <DashCard title="Offers" meta={offers.length ? `${offers.length} waiting` : undefined}>
+          <AnimatePresence initial={false}>
+            {offers.map((job) => (
+              <motion.article
+                key={job.id}
+                initial={reduce ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                className="border-b py-4 first:pt-0 last:border-0 last:pb-0"
+              >
+                <div className="flex flex-wrap justify-between gap-3">
+                  <div>
+                    <h4 className="text-base font-bold">
+                      {cityLabel(job.origin)} to {cityLabel(job.destination)}
+                    </h4>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      <span className="capitalize">{job.kind.replaceAll("_", " ")}</span>,{" "}
+                      <span className="font-mono">{job.trackingId}</span>
+                    </p>
+                  </div>
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-gold-100 px-3 text-xs font-bold text-[#6b3f00] tabular-nums">
+                    <Clock3 className="size-3.5" aria-hidden />
+                    <Countdown expiresAt={job.offer_expires_at} now={now} />
+                  </span>
                 </div>
-                <span className="inline-flex h-8 items-center gap-1 rounded-full bg-amber-50 px-3 text-xs font-bold text-amber-900">
-                  <Clock3 className="size-3.5" />
-                  <Countdown expiresAt={job.offer_expires_at} now={now} />
-                </span>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-2 border-t pt-4">
-                <button
-                  onClick={() => void respond(job.id, true)}
-                  disabled={
-                    busy === job.id || Boolean(job.offer_expires_at && new Date(job.offer_expires_at).getTime() <= now)
-                  }
-                  className="h-11 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50"
-                >
-                  Accept job
-                </button>
-                <button
-                  onClick={() => void respond(job.id, false)}
-                  disabled={busy === job.id}
-                  className="h-11 rounded-xl border px-5 text-sm font-semibold disabled:opacity-50"
-                >
-                  Decline
-                </button>
-              </div>
-            </motion.article>
-          ))}
-        </AnimatePresence>
-        {offers.length === 0 && <Empty text="No offers waiting. Go online to receive new work in your service area." />}
-      </section>
-      <section className="space-y-3">
-        <h3 className="font-display text-xl font-bold">In progress</h3>
-        {active.map((job) => (
-          <Link
-            key={job.id}
-            href={`/rider/deliver/${job.shipment_id}`}
-            className="group flex flex-wrap items-center gap-4 rounded-[24px] border bg-card p-5 shadow-sm transition-all hover:border-blue-400 hover:shadow-md"
-          >
-            <span className="grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-700">
-              <Radio className="size-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <strong className="block font-display text-lg">
-                {job.origin} → {job.destination}
-              </strong>
-              <span className="font-mono text-xs text-muted-foreground">
-                {job.trackingId} · {job.kind.replaceAll("_", " ")}
-              </span>
-            </span>
-            <ArrowUpRight className="size-5 text-blue-700 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-          </Link>
-        ))}
-        {active.length === 0 && <Empty text="Accepted jobs will appear here with pickup and delivery steps." />}
-      </section>
-    </div>
-  );
-}
-
-function Metric({ label, value, icon: Icon }: { label: string; value: number; icon: typeof MapPinned }) {
-  return (
-    <div className="rounded-[22px] border bg-card p-5 shadow-sm">
-      <Icon className="mb-3 size-5 text-blue-700" />
-      <p className="text-xs font-semibold text-muted-foreground uppercase">{label}</p>
-      <p className="mt-1 font-display text-3xl font-bold">{value}</p>
-    </div>
-  );
-}
-function Empty({ text }: { text: string }) {
-  return (
-    <div className="rounded-[22px] border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
-      {text}
+                <div className="mt-4 grid grid-cols-[1.6fr_1fr] gap-2">
+                  <button
+                    onClick={() => void respond(job.id, true)}
+                    disabled={
+                      busy === job.id ||
+                      Boolean(job.offer_expires_at && new Date(job.offer_expires_at).getTime() <= now)
+                    }
+                    className="h-12 rounded-full bg-blue-700 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50"
+                  >
+                    Accept job
+                  </button>
+                  <button
+                    onClick={() => void respond(job.id, false)}
+                    disabled={busy === job.id}
+                    className="h-12 rounded-full border text-sm font-semibold hover:border-blue-500 disabled:opacity-50"
+                  >
+                    Decline
+                  </button>
+                </div>
+              </motion.article>
+            ))}
+          </AnimatePresence>
+          {offers.length === 0 ? (
+            <Quiet title="No offers waiting">
+              {isOnline ? "Stay online and new offers will show here." : "Go online to get new work in your area."}
+            </Quiet>
+          ) : null}
+        </DashCard>
+        <DashCard title="In progress" tone="tile">
+          {active.length ? (
+            <ul className="space-y-2">
+              {active.map((job) => (
+                <li key={job.id}>
+                  <Link
+                    href={`/rider/deliver/${job.shipment_id}`}
+                    className="flex min-h-16 items-center gap-3 rounded-[20px] border bg-card p-3 transition-colors hover:border-blue-500"
+                  >
+                    <span aria-hidden className="grid size-11 place-items-center rounded-full ink-panel">
+                      <Navigation className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block truncate">
+                        {cityLabel(job.origin)} to {cityLabel(job.destination)}
+                      </strong>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        <span className="font-mono">{job.trackingId}</span>, {job.kind.replaceAll("_", " ")}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Quiet title="No active jobs">Jobs you accept show here with each pickup and delivery step.</Quiet>
+          )}
+        </DashCard>
+      </div>
     </div>
   );
 }

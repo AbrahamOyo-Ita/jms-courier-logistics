@@ -11,6 +11,7 @@ import { displayStatus, isTripPhase } from "@/lib/transport/trip-status";
 import { scheduleTrips } from "@/server/actions/transport-ops";
 import { adminDb } from "@/server/db";
 import { CASE_PAGE_ROLES, transportStaffPage } from "@/server/transport/admin-page";
+import { DateField } from "@/components/ui/form-fields";
 
 export const metadata: Metadata = { title: "Trips" };
 
@@ -66,12 +67,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
         <label className="sr-only" htmlFor="date">
           Date
         </label>
-        <input
+        <DateField
           id="date"
-          type="date"
           name="date"
           defaultValue={date}
-          className="h-11 rounded-xl border bg-card px-3 text-sm"
+          className="min-w-44"
         />
         <label className="sr-only" htmlFor="q">
           Reference

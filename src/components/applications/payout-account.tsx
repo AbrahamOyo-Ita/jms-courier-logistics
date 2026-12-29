@@ -123,7 +123,7 @@ export function PayoutAccount({
     <div className="flex flex-col gap-4">
       {noBanks ? (
         <p className="flex items-start gap-2 rounded-2xl border bg-accent/50 p-4 text-sm text-slate-700 dark:text-muted-foreground">
-          <Info className="mt-0.5 size-4 shrink-0 text-blue-700" aria-hidden />
+          <Info className="mt-0.5 size-4 shrink-0 text-blue-700 dark:text-highlight" aria-hidden />
           <span>
             Bank verification isn&apos;t switched on yet, so the bank list can&apos;t load. You can continue and finish
             this step later; your application can&apos;t be submitted without a verified payout account.

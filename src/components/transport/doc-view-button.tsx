@@ -12,7 +12,7 @@ export function DocViewButton({ id }: { id: string }) {
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline"
+      className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight hover:underline"
       onClick={() =>
         start(async () => {
           const url = await transportDocumentUrl(id);

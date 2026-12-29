@@ -20,7 +20,9 @@ export type Tx = Transaction;
 export async function createTestDb(): Promise<Db> {
   const db = new PGlite({ extensions: { citext, pgcrypto } });
   await db.exec(readFileSync(join(__dirname, "supabase-shim.sql"), "utf8"));
-  await db.exec("set search_path = public, extensions;");
+  // `supabase db push` runs migrations without `extensions` on the path: an unqualified
+  // extension type must fail here, not in production.
+  await db.exec(`set search_path = "$user", public;`);
   for (const file of readdirSync(MIGRATIONS)
     .filter((f) => f.endsWith(".sql"))
     .sort()) {
@@ -30,6 +32,8 @@ export async function createTestDb(): Promise<Db> {
       throw new Error(`Migration ${file} failed: ${(err as Error).message}`);
     }
   }
+  // What the Data API uses (api.extra_search_path in supabase/config.jsonc).
+  await db.exec("set search_path = public, extensions;");
   return db;
 }
 
@@ -74,8 +78,9 @@ async function withRole<T>(
 }
 const ROLLBACK = Symbol("rollback");
 
-export const asUser = <T>(db: Db, userId: string, fn: (tx: Tx) => Promise<T>) =>
-  withRole(db, "authenticated", { sub: userId, role: "authenticated" }, fn);
+/** Two-factor verified by default (staff policies need it); pass "aal1" for a password-only session. */
+export const asUser = <T>(db: Db, userId: string, fn: (tx: Tx) => Promise<T>, aal: "aal1" | "aal2" = "aal2") =>
+  withRole(db, "authenticated", { sub: userId, role: "authenticated", aal }, fn);
 export const asAnon = <T>(db: Db, fn: (tx: Tx) => Promise<T>) => withRole(db, "anon", { role: "anon" }, fn);
 
 /** Rows visible to the caller. */

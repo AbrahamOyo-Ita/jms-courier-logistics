@@ -23,7 +23,7 @@ export function DutiesNotice({
   return (
     <section aria-labelledby="duties-title" className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-sm dark:border-blue-900 dark:bg-blue-950/30">
       <h4 id="duties-title" className="flex items-center gap-2 font-semibold text-navy-950 dark:text-white">
-        <Landmark className="size-4 text-blue-700" aria-hidden /> {d.title}
+        <Landmark className="size-4 text-blue-700 dark:text-highlight" aria-hidden /> {d.title}
       </h4>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-200">
         {d.points.map((p) => (
@@ -37,7 +37,7 @@ export function DutiesNotice({
       ) : null}
       <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
         More in{" "}
-        <Link href="/support/customs/duties-and-taxes" className="font-semibold text-blue-700 underline">
+        <Link href="/support/customs/duties-and-taxes" className="font-semibold text-blue-700 dark:text-highlight underline">
           customs help
         </Link>
         .

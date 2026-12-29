@@ -7,6 +7,8 @@ import { KYC_BUCKET } from "@/lib/applications/kyc";
 import { ID_TYPES } from "@/lib/customs/compliance";
 import { startIdentityUpload, submitIdentityCheck } from "@/server/actions/customer-cases";
 import { ACCEPTED_FILES, prepareFile, uploadSigned } from "./upload";
+import { DateField, SelectField } from "@/components/ui/form-fields";
+import { todayIso } from "@/lib/dates/calendar";
 
 const control =
   "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/15";
@@ -18,13 +20,13 @@ function UploadField({ kind, label, hint, path, onUploaded }: { kind: "document"
     <div>
       <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed p-4 text-sm ${path ? "border-green-600 bg-green-50/60 dark:bg-green-950/30" : "hover:border-blue-500"}`}>
         {state === "busy" ? (
-          <Loader2 className="size-5 animate-spin text-blue-700" aria-hidden />
+          <Loader2 className="size-5 animate-spin text-blue-700 dark:text-highlight" aria-hidden />
         ) : path ? (
           <CheckCircle2 className="size-5 text-green-700" aria-hidden />
         ) : kind === "selfie" ? (
-          <Camera className="size-5 text-blue-700" aria-hidden />
+          <Camera className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
         ) : (
-          <FileUp className="size-5 text-blue-700" aria-hidden />
+          <FileUp className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
         )}
         <span>
           <span className="block font-semibold">{path ? `${label}: uploaded` : label}</span>
@@ -68,7 +70,7 @@ export function IdentityForm({ next }: { next?: string }) {
   const [selfiePath, setSelfiePath] = React.useState("");
   const [pending, start] = React.useTransition();
   const [error, setError] = React.useState("");
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
     <form
       className="space-y-4"
@@ -90,17 +92,17 @@ export function IdentityForm({ next }: { next?: string }) {
         </label>
         <label className="text-sm font-medium">
           Date of birth
-          <input required type="date" autoComplete="bday" value={form.dateOfBirth} onChange={set("dateOfBirth")} className={control} />
+          <DateField required value={form.dateOfBirth} onChange={set("dateOfBirth")} max={todayIso()} className="mt-1" />
         </label>
         <label className="text-sm font-medium">
           ID type
-          <select value={form.idType} onChange={set("idType")} className={control}>
+          <SelectField value={form.idType} onChange={set("idType")} className={control}>
             {ID_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="text-sm font-medium sm:col-span-2">
           ID number

@@ -104,7 +104,7 @@ export default async function Page() {
                 />
                 {op.isAdmin ? (
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-semibold text-blue-700">
+                    <summary className="cursor-pointer text-sm font-semibold text-blue-700 dark:text-highlight">
                       Upload a document for this driver
                     </summary>
                     <div className="mt-3">

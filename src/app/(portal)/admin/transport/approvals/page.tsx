@@ -155,7 +155,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             </div>
             {canReview && d.status === "pending" ? (
               <details className="mt-2">
-                <summary className="cursor-pointer text-xs font-semibold text-blue-700">Review document</summary>
+                <summary className="cursor-pointer text-xs font-semibold text-blue-700 dark:text-highlight">Review document</summary>
                 <div className="mt-2">
                   <ActionForm
                     action={reviewTransportDocument}

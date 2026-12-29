@@ -84,14 +84,14 @@ export function TripOpsView({ data, isDriver, scanHref }: { data: Data; isDriver
                     {t.passenger_phone ? (
                       <a
                         href={`tel:${t.passenger_phone}`}
-                        className="inline-flex items-center gap-1 text-blue-700 underline"
+                        className="inline-flex items-center gap-1 text-blue-700 dark:text-highlight underline"
                       >
                         <Phone className="size-3" aria-hidden /> Passenger
                       </a>
                     ) : null}
                     <a
                       href={`tel:${t.emergency_contact_phone}`}
-                      className="inline-flex items-center gap-1 text-blue-700 underline"
+                      className="inline-flex items-center gap-1 text-blue-700 dark:text-highlight underline"
                     >
                       <Phone className="size-3" aria-hidden /> Emergency: {t.emergency_contact_name}
                     </a>

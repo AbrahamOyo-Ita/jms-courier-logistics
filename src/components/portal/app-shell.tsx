@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   Bell,
   Check,
@@ -23,10 +23,12 @@ import { activeHref, mobileTabBar, navFor } from "@/lib/auth/navigation";
 import { Logo } from "@/components/brand/logo";
 import { NAV_ICONS } from "@/components/portal/nav-icons";
 import { MobileTabBar } from "@/components/portal/mobile-tab-bar";
+import { PortalSearch } from "@/components/portal/portal-search";
 import { usePortalTheme, type ThemePreference } from "@/components/portal/portal-theme";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { usePwa } from "@/components/pwa/pwa-provider";
 import { DevPersonaSwitcher } from "@/components/security/dev-persona-switcher";
+import { ConfirmHost } from "@/components/ui/confirm-dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -71,139 +73,143 @@ export function AppShell({ portal, roles, portals, userName, unread = 0, devPrev
     });
 
   return (
-    <div
-      className="min-h-svh bg-background text-foreground [--install-offset:104px] md:[--install-offset:0px]"
-      data-portal={portal}
-      data-standalone={standalone || undefined}
-    >
-      {/* Desktop sidebar */}
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-300 ease-out-soft md:flex",
-          collapsed ? "w-[76px]" : "w-64",
-        )}
-        aria-label={`${PORTALS[portal].label} navigation`}
-      >
-        <div className={cn("flex h-16 items-center gap-2 px-4", collapsed && "justify-center px-0")}>
-          <Link href={PORTALS[portal].basePath} className="rounded-lg">
-            {collapsed ? (
-              <span className="grid size-10 place-items-center rounded-xl bg-blue-700 font-display text-sm font-extrabold text-white">
-                {"JMS"}
-              </span>
-            ) : (
-              <>
-                <Logo className="h-8 dark:hidden" />
-                <Logo tone="white" className="hidden h-8 dark:block" />
-              </>
-            )}
-          </Link>
-        </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-2">
-          <ul className="flex flex-col gap-1">
-            {items.map((item) => {
-              const Icon = NAV_ICONS[item.icon];
-              const isActive = item.href === active;
-              const link = (
-                <Link
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
-                    collapsed && "justify-center px-0",
-                  )}
-                >
-                  <Icon className="size-5 shrink-0" aria-hidden />
-                  <span className={cn(collapsed && "sr-only")}>{item.label}</span>
-                </Link>
-              );
-              return (
-                <li key={item.href}>
-                  {collapsed ? (
-                    <Tooltip>
-                      <TooltipTrigger asChild>{link}</TooltipTrigger>
-                      <TooltipContent side="right">{item.label}</TooltipContent>
-                    </Tooltip>
-                  ) : (
-                    link
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <div className={cn("flex flex-col gap-2 border-t p-3", collapsed && "items-center")}>
-          {!collapsed ? <PortalSwitcher current={portal} portals={portals} userName={userName} /> : null}
-          <IconButton
-            label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            variant="ghost"
-            size="sm"
-            onClick={toggleCollapsed}
-            className={cn(!collapsed && "self-end")}
-          >
-            {collapsed ? <ChevronsRight /> : <ChevronsLeft />}
-          </IconButton>
-        </div>
-      </aside>
-
+    // Every motion animation in the portals honours prefers-reduced-motion.
+    <MotionConfig reducedMotion="user">
       <div
-        className={cn(
-          "flex min-h-svh flex-col transition-[padding] duration-300 ease-out-soft",
-          collapsed ? "md:pl-[76px]" : "md:pl-64",
-        )}
+        className="min-h-svh bg-canvas text-foreground [--install-offset:104px] md:[--install-offset:0px]"
+        data-portal={portal}
+        data-standalone={standalone || undefined}
       >
-        {/* Top bar */}
-        <header className="sticky top-0 z-20 border-b bg-background/85 pt-safe backdrop-blur-lg">
-          {devPreview ? (
-            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-gold-100 px-4 py-1 text-center text-xs font-medium text-[#6b3f00]">
-              <span>Dev preview (local only). Viewing as:</span>
-              <DevPersonaSwitcher />
-            </div>
-          ) : null}
-          <div className="flex h-14 items-center gap-2 px-4 md:h-16 md:px-6">
-            <h1 className="min-w-0 flex-1 truncate font-display text-lg font-bold md:text-xl">{title}</h1>
-            <div className="md:hidden">
-              <PortalSwitcher current={portal} portals={portals} userName={userName} compact />
-            </div>
-            <ThemeMenu />
+        {/* Desktop sidebar */}
+        <aside
+          className={cn(
+            "fixed inset-y-0 left-0 z-30 hidden flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-300 ease-out-soft md:flex",
+            collapsed ? "w-[76px]" : "w-64",
+          )}
+          aria-label={`${PORTALS[portal].label} navigation`}
+        >
+          <div className={cn("flex h-20 items-center gap-2 px-6", collapsed && "justify-center px-0")}>
+            <Link href={PORTALS[portal].basePath} className="rounded-lg">
+              {collapsed ? (
+                <span className="grid size-10 place-items-center rounded-xl bg-blue-700 font-display text-sm font-extrabold text-white">
+                  {"JMS"}
+                </span>
+              ) : (
+                <>
+                  <Logo className="h-8 dark:hidden" />
+                  <Logo tone="white" className="hidden h-8 dark:block" />
+                </>
+              )}
+            </Link>
+          </div>
+          <nav className="no-scrollbar flex-1 overflow-y-auto py-5 pl-3">
+            <ul className="flex flex-col gap-1">
+              {items.map((item) => {
+                const Icon = NAV_ICONS[item.icon];
+                const isActive = item.href === active;
+                const link = (
+                  <Link
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "relative flex h-11 items-center gap-3 px-3.5 text-sm transition-colors focus-visible:-outline-offset-2",
+                      isActive
+                        ? "rail-tab rounded-l-[22px] font-bold text-blue-700 dark:text-white"
+                        : "mr-3 rounded-[22px] font-medium text-slate-600 hover:bg-canvas/70 hover:text-foreground dark:text-muted-foreground",
+                      collapsed && (isActive ? "justify-center pr-3 pl-0" : "justify-center px-0"),
+                    )}
+                  >
+                    <Icon className="size-5 shrink-0" aria-hidden />
+                    <span className={cn(collapsed && "sr-only")}>{item.label}</span>
+                  </Link>
+                );
+                return (
+                  <li key={item.href}>
+                    {collapsed ? (
+                      <Tooltip>
+                        <TooltipTrigger asChild>{link}</TooltipTrigger>
+                        <TooltipContent side="right">{item.label}</TooltipContent>
+                      </Tooltip>
+                    ) : (
+                      link
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className={cn("flex flex-col gap-1 p-3", collapsed && "items-center")}>
+            {!collapsed ? <PortalSwitcher current={portal} portals={portals} userName={userName} /> : null}
             <IconButton
-              label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+              label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               variant="ghost"
               size="sm"
-              asChild
+              onClick={toggleCollapsed}
+              className={cn(!collapsed && "self-end")}
             >
-              <Link href={`${PORTALS[portal].basePath}/notifications`} className="relative">
-                <Bell />
-                {unread > 0 ? (
-                  <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4 font-bold text-white">
-                    {unread > 99 ? "99+" : unread}
-                  </span>
-                ) : null}
-              </Link>
+              {collapsed ? <ChevronsRight /> : <ChevronsLeft />}
             </IconButton>
           </div>
-          <OfflineBanner />
-        </header>
+        </aside>
 
-        <main id="main" className="flex-1 px-4 pt-4 pb-[calc(112px+var(--safe-bottom))] md:px-6 md:pt-6 md:pb-10">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </main>
+        <div
+          className={cn(
+            "flex min-h-svh flex-col transition-[padding] duration-300 ease-out-soft",
+            collapsed ? "md:pl-[76px]" : "md:pl-64",
+          )}
+        >
+          {/* Top bar */}
+          <header className="sticky top-0 z-20 border-b bg-canvas/90 pt-safe backdrop-blur-lg">
+            {devPreview ? (
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-gold-100 px-4 py-1 text-center text-xs font-medium text-[#6b3f00]">
+                <span>Dev preview (local only). Viewing as:</span>
+                <DevPersonaSwitcher />
+              </div>
+            ) : null}
+            <div className="flex h-16 items-center gap-2 px-4 md:h-20 md:gap-2.5 md:px-6">
+              <h1 className="min-w-0 flex-1 truncate font-display text-lg font-bold md:text-xl">{title}</h1>
+              <div className="md:hidden">
+                <PortalSwitcher current={portal} portals={portals} userName={userName} compact />
+              </div>
+              <PortalSearch items={items} />
+              <ThemeMenu />
+              <IconButton
+                label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+                className="size-10 border-border bg-canvas lg:size-11"
+                asChild
+              >
+                <Link href={`${PORTALS[portal].basePath}/notifications`} className="relative">
+                  <Bell />
+                  {unread > 0 ? (
+                    <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4 font-bold text-white">
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                  ) : null}
+                </Link>
+              </IconButton>
+            </div>
+            <OfflineBanner />
+          </header>
+
+          <main id="main" className="flex-1 px-4 pt-4 pb-[calc(112px+var(--safe-bottom))] md:px-6 md:pt-6 md:pb-10">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={pathname}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {children}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
+
+        <MobileTabBar {...tabBar} active={active} />
       </div>
-
-      <MobileTabBar {...tabBar} active={active} />
-    </div>
+      <ConfirmHost />
+    </MotionConfig>
   );
 }
 
@@ -235,11 +241,16 @@ function PortalSwitcher({
         )}
       >
         {compact && !multi ? (
-          <span aria-hidden className="grid size-7 place-items-center rounded-full bg-blue-700 text-[11px] font-bold text-white">
+          <span
+            aria-hidden
+            className="grid size-7 place-items-center rounded-full bg-blue-700 text-[11px] font-bold text-white"
+          >
             {initials}
           </span>
         ) : null}
-        {compact && !multi ? <span className="sr-only">Account menu</span> : compact ? (
+        {compact && !multi ? (
+          <span className="sr-only">Account menu</span>
+        ) : compact ? (
           <>
             {PORTALS[current].label}
             <span className="sr-only">: switch portal or open account</span>
@@ -247,7 +258,10 @@ function PortalSwitcher({
           </>
         ) : (
           <>
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-700 text-xs font-bold text-white">
+            <span
+              aria-hidden
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-700 text-xs font-bold text-white"
+            >
               {initials}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
@@ -308,7 +322,7 @@ function ThemeMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IconButton label="Appearance" variant="ghost" size="sm">
+        <IconButton label="Appearance" className="size-10 border-border bg-canvas lg:size-11">
           {resolved === "dark" ? <Moon /> : <Sun />}
         </IconButton>
       </DropdownMenuTrigger>

@@ -3,7 +3,9 @@ import "server-only";
 import * as webpush from "web-push";
 
 import { DEFAULT_NOTIFICATION_PREFS } from "@/lib/auth/schemas";
+import { noticeEmail } from "@/lib/email/templates";
 import { adminDb } from "@/server/db";
+import { emailConfigured, emailSite, sendEmail } from "@/server/email/send";
 import { sendSms } from "@/server/sms/providers";
 import { sendWhatsApp, whatsappConfigured } from "./whatsapp";
 
@@ -27,7 +29,6 @@ type Notice = {
 };
 
 const MAX_ATTEMPTS = 6;
-const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || "https://www.jmslogistics.com";
 
 function tripPrefs(value: unknown) {
   const base = { ...DEFAULT_NOTIFICATION_PREFS.trip_updates };
@@ -38,21 +39,6 @@ function tripPrefs(value: unknown) {
       if (typeof v === "boolean") base[k] = v;
     }
   return base;
-}
-
-async function email(to: string, subject: string, text: string): Promise<boolean> {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return false;
-  try {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, text }),
-      signal: AbortSignal.timeout(8000),
-    });
-    return r.ok;
-  } catch {
-    return false;
-  }
 }
 
 function pushReady(): boolean {
@@ -87,7 +73,7 @@ export async function deliverTransportNotice(n: Notice): Promise<boolean> {
   const phone =
     (profile?.phone as string | null) ?? (auth?.user?.phone ? `+${auth.user.phone.replace(/^\+/, "")}` : null);
   const mail = auth?.user?.email ?? null;
-  const link = new URL(n.href, SITE()).toString();
+  const link = new URL(n.href, emailSite()).toString();
   const text = `${n.title}: ${n.body} ${link}`;
 
   if (prefs.push && !sent.has("push")) {
@@ -127,8 +113,9 @@ export async function deliverTransportNotice(n: Notice): Promise<boolean> {
   }
 
   if (prefs.email && mail && !sent.has("email")) {
-    if (await email(mail, `JMS: ${n.title}`, `${n.body}\n\n${link}`)) mark("email");
-    else if (process.env.RESEND_API_KEY) failed = true;
+    const message = noticeEmail({ title: n.title, body: n.body, href: n.href, url: link, urgent: n.urgent });
+    if (await sendEmail(mail, message, `trip-notice/${n.id}`)) mark("email");
+    else if (emailConfigured()) failed = true;
   }
 
   const attempts = n.attempts + 1;

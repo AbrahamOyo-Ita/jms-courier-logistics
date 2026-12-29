@@ -5,6 +5,7 @@ import {
   accessiblePortals,
   decideAccess,
   homePath,
+  needsSession,
   postLoginPath,
   safeNext,
   type AccessContext,
@@ -198,5 +199,59 @@ describe("driver and operator gates (A5 rule 9, PART D)", () => {
     expect(homePath(operatorOk)).toBe("/operator");
     expect(decideAccess("/operator/fleet", operatorOk)).toEqual({ action: "allow" });
     expect(decideAccess("/operator", driverOk)).toEqual({ action: "redirect", to: "/driver" });
+  });
+});
+
+describe("session lookup is skipped only where it can't change the decision", () => {
+  const skipped = [
+    "/",
+    "/about",
+    "/services",
+    "/services/passenger-transport",
+    "/ship",
+    "/track",
+    "/track/JMS-NG-GH-000125",
+    "/blog/how-to-pack-a-parcel",
+    "/support/shipping/how-to-book-a-shipment",
+    "/partners",
+    "/partners/riders",
+    "/legal/terms",
+  ];
+  const needed = [
+    "/login",
+    "/login/two-factor",
+    "/signup",
+    "/account/security",
+    "/onboarding",
+    "/pending-approval",
+    "/verify-phone",
+    "/partners/apply/rider",
+    "/partners/apply/operator",
+    "/app",
+    "/admin/transport",
+    "/driver",
+    "/api/notifications",
+    "/servicesx",
+  ];
+  const everyone = [
+    ANONYMOUS,
+    customer,
+    riderPending,
+    merchantNew,
+    staffNoMfa,
+    staffAal1,
+    staff,
+    user(["customer"], { emailConfirmed: false }),
+  ];
+
+  it("skips static public pages, and they are allowed for everyone", () => {
+    for (const path of skipped) {
+      expect(needsSession(path), path).toBe(false);
+      for (const ctx of everyone) expect(go(path, ctx), `${path} ${ctx.roles.join()}`).toBe("allow");
+    }
+  });
+
+  it("still looks up the session for auth, account, application and portal pages", () => {
+    for (const path of needed) expect(needsSession(path), path).toBe(true);
   });
 });

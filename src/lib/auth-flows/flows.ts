@@ -223,3 +223,19 @@ export function onboardingFinishPath(destination: string, merchantApproval: stri
   if (destination === "/biz" && merchantApproval !== "approved") return "/biz/verification";
   return destination;
 }
+
+/** Sign-in methods that prove nothing about having just opened an emailed link. */
+const NOT_A_LINK = /^(password|totp|mfa\/.*|oauth.*|sso.*|anonymous|web3|token_refresh)$/;
+
+/**
+ * True when the session was opened by an emailed link (password reset or invite) within the
+ * last hour. Reads Supabase's `amr` list, which may be objects with times or plain names.
+ */
+export function cameFromEmailLink(
+  methods: readonly (string | { method: string; timestamp: number })[],
+  now = Date.now(),
+): boolean {
+  return methods.some((m) =>
+    typeof m === "string" ? !NOT_A_LINK.test(m) : !NOT_A_LINK.test(m.method) && now / 1000 - m.timestamp < 60 * 60,
+  );
+}

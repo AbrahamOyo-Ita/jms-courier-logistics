@@ -43,7 +43,9 @@ async function count(table: string, ...filters: Eq[]) {
   for (const [column, value] of filters) q = q.eq(column, value);
   const { count: n, error } = await q;
   if (error) throw error;
-  return n ?? 0;
+  // A count on a missing table comes back with no error and no count, so null is a failure.
+  if (n === null) throw new Error(`No count for ${table}. The table may be missing.`);
+  return n;
 }
 
 async function check(
@@ -66,7 +68,11 @@ export async function dataReadiness(): Promise<DataCheck[]> {
     check({ id: "migrations", label: "Latest migrations applied" }, async () => {
       await count("buy_ship_fee_rules");
       await count("hs_codes");
-      return { ok: true, detail: "Phase 8 tables are present." };
+      await count("transport_notices");
+      return {
+        ok: true,
+        detail: "Logistics and transport tables are present. Security rules can't be checked from here: run supabase migration list and confirm nothing is pending.",
+      };
     }),
     check({ id: "super-admin", label: "At least one super admin", href: "/admin/staff" }, async () => {
       const n = await count("user_roles", ["role", "super_admin"]);

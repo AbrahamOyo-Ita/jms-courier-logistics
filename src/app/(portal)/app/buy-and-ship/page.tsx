@@ -66,7 +66,7 @@ export default async function Page() {
             </ul>
           ) : (
             <div className="py-6 text-center">
-              <ShoppingBag className="mx-auto size-8 text-blue-700" aria-hidden />
+              <ShoppingBag className="mx-auto size-8 text-blue-700 dark:text-highlight" aria-hidden />
               <p className="mt-3 font-semibold">No requests yet</p>
               <p className="mt-1 text-sm text-muted-foreground">Found something abroad? Send us the link and we’ll quote it.</p>
               <Link href="/app/buy-and-ship/new" className="mt-4 inline-flex h-10 items-center rounded-xl bg-blue-700 px-4 text-sm font-bold text-white">
@@ -87,7 +87,7 @@ export default async function Page() {
               </li>
             ))}
           </ol>
-          <Link href="/services/buy-and-ship" className="mt-4 inline-block text-sm font-semibold text-blue-700 underline">
+          <Link href="/services/buy-and-ship" className="mt-4 inline-block text-sm font-semibold text-blue-700 dark:text-highlight underline">
             Buy & Ship details and limits
           </Link>
         </Panel>

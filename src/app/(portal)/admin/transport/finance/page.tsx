@@ -13,6 +13,7 @@ const formatMoney = (minor: number, currency: string) => fmt(minor, currency as 
 import { advanceSettlement, createSettlement, decideRefund } from "@/server/actions/transport-admin";
 import { adminDb } from "@/server/db";
 import { FINANCE_PAGE_ROLES, transportStaffPage } from "@/server/transport/admin-page";
+import { DateField } from "@/components/ui/form-fields";
 
 export const metadata: Metadata = { title: "Transport finance" };
 
@@ -97,16 +98,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       <form className="flex flex-wrap items-end gap-2">
         <label className="text-sm">
           From
-          <input
-            type="date"
+          <DateField
             name="from"
             defaultValue={from}
-            className="mt-1 block h-11 rounded-xl border bg-card px-3"
+            className="mt-1 min-w-44"
           />
         </label>
         <label className="text-sm">
           To
-          <input type="date" name="to" defaultValue={to} className="mt-1 block h-11 rounded-xl border bg-card px-3" />
+          <DateField name="to" defaultValue={to} className="mt-1 min-w-44" />
         </label>
         <button className="h-11 rounded-xl bg-navy-900 px-5 text-sm font-bold text-white">Show</button>
       </form>
@@ -223,7 +223,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     href={`/admin/transport/finance/${s.id}`}
-                    className="font-mono font-semibold text-blue-700 underline-offset-2 hover:underline"
+                    className="font-mono font-semibold text-blue-700 dark:text-highlight underline-offset-2 hover:underline"
                   >
                     {s.reference}
                   </Link>

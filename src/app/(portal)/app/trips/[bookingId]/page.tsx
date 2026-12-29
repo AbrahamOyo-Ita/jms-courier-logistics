@@ -218,12 +218,12 @@ export default async function Page({
                     {ship ? (
                       <Link
                         href={`/track/${ship.tracking_id}`}
-                        className="font-mono font-semibold text-blue-700 underline"
+                        className="font-mono font-semibold text-blue-700 dark:text-highlight underline"
                       >
                         {ship.tracking_id}
                       </Link>
                     ) : (
-                      <Link href="/app/ship/new" className="font-semibold text-blue-700 underline">
+                      <Link href="/app/ship/new" className="font-semibold text-blue-700 dark:text-highlight underline">
                         Finish booking
                       </Link>
                     )}

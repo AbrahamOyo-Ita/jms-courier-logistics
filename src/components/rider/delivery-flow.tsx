@@ -6,6 +6,7 @@ import { MapPinCheck, ScanLine } from "lucide-react";
 import { Scanner } from "@/components/ui/scanner";
 import { ScanForm } from "@/components/portal/scan-form";
 import { enqueueArrival, enqueueScan, syncPendingScans } from "@/lib/rider/outbox";
+import { SelectField } from "@/components/ui/form-fields";
 
 export function DeliveryFlow({
   jobId,
@@ -66,7 +67,7 @@ export function DeliveryFlow({
     <section className="space-y-5">
       <div className="rounded-[24px] border bg-card p-5">
         <div className="flex items-center gap-3">
-          <MapPinCheck className="size-5 text-blue-700" />
+          <MapPinCheck className="size-5 text-blue-700 dark:text-highlight" />
           <h3 className="font-display text-lg font-bold">1. Arrive at delivery</h3>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">Record your arrival before asking for the receiver code.</p>
@@ -82,7 +83,7 @@ export function DeliveryFlow({
       {arrived && (
         <div className="rounded-[24px] border bg-card p-5">
           <div className="flex items-center gap-3">
-            <ScanLine className="size-5 text-blue-700" />
+            <ScanLine className="size-5 text-blue-700 dark:text-highlight" />
             <h3 className="font-display text-lg font-bold">2. Scan the parcel</h3>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">The label must match this assigned shipment.</p>
@@ -113,10 +114,10 @@ export function DeliveryFlow({
             <h3 className="font-display text-lg font-bold">Could not deliver?</h3>
             <p className="mt-1 text-sm text-muted-foreground">Record the reason so dispatch can plan the next step.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-[190px_1fr]">
-              <select name="status" className="h-11 rounded-xl border bg-background px-3 text-sm">
+              <SelectField name="status" className="h-11 rounded-xl border bg-background px-3 text-sm">
                 <option value="delivery_attempted">Receiver unavailable</option>
                 <option value="address_issue">Address issue</option>
-              </select>
+              </SelectField>
               <input
                 name="reason"
                 required

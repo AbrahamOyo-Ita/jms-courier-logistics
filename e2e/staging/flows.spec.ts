@@ -98,10 +98,9 @@ test("the public API books a sandbox shipment with a test key", async ({ request
 test("a customer files a claim on one of their shipments", async ({ page }) => {
   await signIn(page, "customer");
   await page.goto("/app/claims/new");
-  const select = page.getByLabel("Shipment");
-  const options = await select.locator("option").all();
-  // The seed opens one claim; pick a shipment without one if the form offers several.
-  await select.selectOption({ index: options.length > 2 ? options.length - 1 : 1 });
+  // The seed opens one claim; the last shipment in the list is one without a claim.
+  await page.getByRole("combobox", { name: /Shipment/ }).click();
+  await page.getByRole("option").last().click();
   await page.getByText("Damaged", { exact: false }).first().click();
   await page.getByLabel("Describe the problem").fill("E2E: the outer box arrived crushed and one item inside is broken.");
   await page.getByLabel(/Amount you/).fill("5000");

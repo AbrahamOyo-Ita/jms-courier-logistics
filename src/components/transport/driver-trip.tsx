@@ -7,6 +7,7 @@ import { AlertTriangle, Loader2, MapPin, Navigation, XCircle } from "lucide-reac
 import { saveManifest, type ManifestEntry } from "@/lib/transport/driver-outbox";
 import { TRIP_STATUS_META, nextStatuses, primaryNext, type TripPhase } from "@/lib/transport/trip-status";
 import { recordTripLocation, updateTripStatus } from "@/server/actions/transport-ops";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 /**
  * Trip controls for drivers and operator staff (Phase 12): the next status as one big
@@ -88,12 +89,19 @@ export function TripControls({
       {panel ? (
         <form
           className="space-y-2 rounded-2xl border p-4"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const d = new FormData(e.currentTarget);
             if (panel === "delay")
               send("delayed", { delayMinutes: Number(d.get("minutes")), note: String(d.get("note")) });
-            else if (window.confirm("Cancel this trip? Every passenger is refunded in full and notified."))
+            else if (
+              await confirmDialog({
+                title: "Cancel this trip?",
+                description: "Every passenger is refunded in full and notified.",
+                confirmLabel: "Cancel trip",
+                danger: true,
+              })
+            )
               send("cancelled", { note: String(d.get("note")) });
           }}
         >

@@ -14,6 +14,7 @@ import {
   sendTestEvent,
   setEndpointActive,
 } from "@/server/actions/biz-developers";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 type Result = { ok: true; message: string; secret?: string } | { ok: false; message: string };
 
@@ -71,7 +72,7 @@ function ModeSelect({ value, onChange, liveAllowed }: { value: "test" | "live"; 
           aria-checked={value === m}
           disabled={m === "live" && !liveAllowed}
           onClick={() => onChange(m)}
-          className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-40 ${value === m ? "bg-blue-700 text-white" : "text-slate-700"}`}
+          className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-40 ${value === m ? "bg-blue-700 text-white" : "text-slate-700 dark:text-foreground"}`}
         >
           {m === "test" ? "Test" : "Live"}
         </button>
@@ -122,8 +123,9 @@ export function RevokeKey({ id, name }: { id: string; name: string }) {
       <button
         type="button"
         disabled={pending}
-        onClick={() => {
-          if (window.confirm(`Revoke "${name}"? Requests using it fail immediately.`)) run(() => revokeApiKey(id));
+        onClick={async () => {
+          if (await confirmDialog({ title: `Revoke "${name}"?`, description: "Requests using it fail immediately.", confirmLabel: "Revoke", danger: true }))
+            run(() => revokeApiKey(id));
         }}
         className="h-8 rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-700 disabled:opacity-50"
       >
@@ -204,8 +206,9 @@ export function EndpointActions({ id, active }: { id: string; active: boolean })
         <button
           type="button"
           disabled={pending}
-          onClick={() => {
-            if (window.confirm("Rotate the signing secret? The old secret stops working at once.")) run(() => rotateEndpointSecret(id));
+          onClick={async () => {
+            if (await confirmDialog({ title: "Rotate the signing secret?", description: "The old secret stops working at once.", confirmLabel: "Rotate secret" }))
+              run(() => rotateEndpointSecret(id));
           }}
           className={btn}
         >
@@ -214,8 +217,9 @@ export function EndpointActions({ id, active }: { id: string; active: boolean })
         <button
           type="button"
           disabled={pending}
-          onClick={() => {
-            if (window.confirm("Delete this endpoint? Pending deliveries to it stop.")) run(() => deleteEndpoint(id));
+          onClick={async () => {
+            if (await confirmDialog({ title: "Delete this endpoint?", description: "Pending deliveries to it stop.", confirmLabel: "Delete", danger: true }))
+              run(() => deleteEndpoint(id));
           }}
           className={`${btn} border-red-200 text-red-700`}
         >

@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ collection: s
   }
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-10">
-      <Link href="/admin/settings" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700"><ArrowLeft className="size-4" />Settings</Link>
+      <Link href="/admin/settings" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight"><ArrowLeft className="size-4" />Settings</Link>
       <header className="rounded-[28px] bg-navy-900 p-7 text-white">
         <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-white/10 text-gold-400"><FileText className="size-6" /></span>
         <h2 className="font-display text-3xl font-bold">{c.label}</h2>

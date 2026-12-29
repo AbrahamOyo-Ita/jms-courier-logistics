@@ -180,11 +180,17 @@ export default async function ServicePage({ params }: Props) {
               <TransitTable rows={rows} tiers={tiers} caption={`${s.name} transit times by route`} />
               <p className="text-sm text-slate-600">
                 Only active routes are listed. Need a route that is not here?{" "}
-                <Link href="/network" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/network"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   See the full network
                 </Link>{" "}
                 or{" "}
-                <Link href="/contact" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/contact"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   ask us
                 </Link>
                 .
@@ -195,7 +201,10 @@ export default async function ServicePage({ params }: Props) {
               <RouteInterestForm service={s.name} />
               <p className="text-sm text-slate-600">
                 Prefer to talk?{" "}
-                <Link href="/contact" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/contact"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   Contact our team
                 </Link>
                 .
@@ -219,7 +228,10 @@ export default async function ServicePage({ params }: Props) {
                 <p key={p}>{p}</p>
               ))}
               <p className="text-base">
-                <Link href="/pricing" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/pricing"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   See how pricing works
                 </Link>
               </p>
@@ -307,7 +319,10 @@ export default async function ServicePage({ params }: Props) {
           </ul>
           <Callout title="Read the full list">
             The{" "}
-            <Link href="/legal/prohibited-items" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+            <Link
+              href="/legal/prohibited-items"
+              className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+            >
               prohibited items page
             </Link>{" "}
             lists everything we cannot carry. If you are unsure about an item, ask us before you book.

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { cronAuthorised } from "@/server/security/cron";
 import { adminDb } from "@/server/db";
 
 /**
@@ -8,8 +9,7 @@ import { adminDb } from "@/server/db";
  * most one invoice.
  */
 async function run(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
+  if (!cronAuthorised(request))
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const now = new Date();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 10);
@@ -18,5 +18,7 @@ async function run(request: Request) {
   return NextResponse.json({ period: start, issued: data });
 }
 
+/** Longest a run may take; the next one picks up what is left. */
+export const maxDuration = 60;
 export const GET = run;
 export const POST = run;

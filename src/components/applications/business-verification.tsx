@@ -95,7 +95,7 @@ export function BusinessVerification({ view, live }: { view: BusinessVerificatio
     <div className="flex flex-col gap-6">
       {!live ? (
         <div className="flex items-start gap-3 rounded-[20px] border bg-card p-4 text-sm">
-          <CloudOff className="mt-0.5 size-5 shrink-0 text-blue-700" aria-hidden />
+          <CloudOff className="mt-0.5 size-5 shrink-0 text-blue-700 dark:text-highlight" aria-hidden />
           <p className="text-slate-700 dark:text-muted-foreground">
             <span className="font-semibold text-foreground">Preview mode.</span> Verification opens when JMS accounts go
             live. Nothing on this page is sent to JMS.

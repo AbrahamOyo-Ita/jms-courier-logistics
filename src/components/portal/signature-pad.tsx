@@ -48,7 +48,7 @@ export function SignaturePad({ onChange }: { onChange: (image: Blob | null) => v
     <div>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium">Receiver signature (optional)</p>
-        <button type="button" onClick={clear} className="text-sm font-semibold text-blue-700 hover:underline">
+        <button type="button" onClick={clear} className="text-sm font-semibold text-blue-700 dark:text-highlight hover:underline">
           Clear
         </button>
       </div>

@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { BUY_SHIP_STATUS_META, buyShipFee, type BuyShipStatus, type FeeRule } from "@/lib/buyship/schema";
 import { formatMoney } from "@/lib/pricing/engine";
 import { advanceBuyShip, cancelBuyShipByStaff, quoteBuyShip } from "@/server/actions/admin-buy-ship";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 const control = "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm";
 const toMinor = (v: string) => {
@@ -131,9 +132,16 @@ export function StaffCancel({ id, paid }: { id: string; paid: boolean }) {
   return (
     <form
       className="space-y-3"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (window.confirm(paid ? "Cancel and refund the full amount to the customer's JMS wallet?" : "Cancel this request?"))
+        if (
+          await confirmDialog({
+            title: "Cancel this request?",
+            description: paid ? "The full amount is refunded to the customer's JMS wallet." : undefined,
+            confirmLabel: paid ? "Cancel and refund" : "Cancel request",
+            danger: true,
+          })
+        )
           run(() => cancelBuyShipByStaff({ id, reason }));
       }}
     >

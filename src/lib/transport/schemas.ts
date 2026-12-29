@@ -1,3 +1,4 @@
+import { fromLagosInput } from "@/lib/dates/calendar";
 import { z } from "zod";
 
 import { MODES } from "./modes";
@@ -115,7 +116,11 @@ export const caseSchema = z
     kind: z.enum(["complaint", "safety_incident"]),
     category: z.enum([...COMPLAINT_CATEGORIES, ...INCIDENT_CATEGORIES] as [string, ...string[]]),
     description: z.string().trim().min(10, "Tell us what happened (at least 10 characters)").max(4000),
-    occurredAt: z.string().optional(),
+    /** Typed as Lagos time. */
+    occurredAt: z
+      .string()
+      .refine((v) => fromLagosInput(v) !== null, "Choose the date and time it happened")
+      .optional(),
   })
   .refine(
     (v) =>

@@ -154,6 +154,35 @@ export function safeNext(next: string | null | undefined): string | null {
   }
 }
 
+/**
+ * Public marketing pages that never depend on who is asking: decideAccess always allows
+ * them and they render statically. The middleware skips the Supabase session lookup for
+ * these (a network round trip on every page view and prefetch for signed-in users).
+ * Partner applications read the session, so /partners/apply stays out.
+ */
+const PUBLIC_STATIC = [
+  "/about",
+  "/services",
+  "/business",
+  "/blog",
+  "/careers",
+  "/contact",
+  "/faq",
+  "/legal",
+  "/network",
+  "/pricing",
+  "/support",
+  "/ship",
+  "/track",
+  "/partners",
+];
+
+export function needsSession(pathname: string): boolean {
+  if (pathname === "/") return false;
+  if (under(pathname, "/partners/apply")) return true;
+  return !underAny(pathname, PUBLIC_STATIC);
+}
+
 export function decideAccess(pathWithQuery: string, ctx: AccessContext): AccessDecision {
   const pathname = pathWithQuery.split(/[?#]/)[0] || "/";
   const portal = portalForPath(pathname);

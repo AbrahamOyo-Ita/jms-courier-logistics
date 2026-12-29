@@ -1,3 +1,4 @@
+import { todayIso } from "@/lib/dates/calendar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bus } from "lucide-react";
@@ -27,7 +28,7 @@ export default async function Page() {
       </BizPage>
     );
   const db = adminDb();
-  const dayStart = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00+01:00").toISOString();
+  const dayStart = new Date(`${todayIso()}T00:00:00+01:00`).toISOString();
   const dayEnd = new Date(Date.parse(dayStart) + 86_400_000).toISOString();
   const [services, ops, drivers, vehicles, docs, trips, cases, urgent, fares, refunds, approved, agreements] =
     await Promise.all([
@@ -107,7 +108,7 @@ export default async function Page() {
         </ul>
         <Link
           href="/admin/transport/services"
-          className="mt-3 inline-block text-sm font-semibold text-blue-700 hover:underline"
+          className="mt-3 inline-block text-sm font-semibold text-blue-700 dark:text-highlight hover:underline"
         >
           Open the compliance checklists
         </Link>

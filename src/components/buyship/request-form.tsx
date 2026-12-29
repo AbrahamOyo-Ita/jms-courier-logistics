@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { STORE_CURRENCIES } from "@/lib/buyship/schema";
 import { createBuyShipRequest } from "@/server/actions/buy-ship";
+import { SelectField } from "@/components/ui/form-fields";
 
 const control =
   "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/15";
@@ -78,17 +79,17 @@ export function BuyShipRequestForm({ cities }: { cities: { id: string; name: str
               </label>
               <label className="text-xs font-medium sm:col-span-2">
                 Store currency
-                <select value={it.priceCurrency} onChange={(e) => setItem(i, "priceCurrency", e.target.value)} className={control}>
+                <SelectField value={it.priceCurrency} onChange={(e) => setItem(i, "priceCurrency", e.target.value)} className={control}>
                   {STORE_CURRENCIES.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
-                </select>
+                </SelectField>
               </label>
             </div>
           </div>
         ))}
         {items.length < 20 ? (
-          <button type="button" onClick={() => setItems((xs) => [...xs, { ...emptyItem, priceCurrency: xs[xs.length - 1]!.priceCurrency }])} className="inline-flex min-h-10 items-center gap-2 rounded-xl border px-4 text-sm font-semibold text-blue-700 hover:bg-muted">
+          <button type="button" onClick={() => setItems((xs) => [...xs, { ...emptyItem, priceCurrency: xs[xs.length - 1]!.priceCurrency }])} className="inline-flex min-h-10 items-center gap-2 rounded-xl border px-4 text-sm font-semibold text-blue-700 dark:text-highlight hover:bg-muted">
             <Plus className="size-4" aria-hidden /> Add another item
           </button>
         ) : null}
@@ -99,14 +100,14 @@ export function BuyShipRequestForm({ cities }: { cities: { id: string; name: str
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-medium sm:col-span-2">
             City
-            <select required value={cityId} onChange={(e) => setCityId(e.target.value)} className={control}>
+            <SelectField required value={cityId} onChange={(e) => setCityId(e.target.value)} className={control}>
               <option value="">Choose a city</option>
               {cities.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}, {c.countryCode}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="text-sm font-medium">
             Receiver name

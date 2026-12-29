@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
@@ -86,6 +86,16 @@ export function Calendar({ value, onSelect, min, max, isDisabled, autoFocus, cla
   return (
     <div className={cn("w-[296px] select-none", className)}>
       <div className="mb-3 flex items-center justify-between">
+        {/* A birthday or licence expiry is years away: month arrows alone take too long. */}
+        <button
+          type="button"
+          className={navBtn}
+          onClick={() => setActive(clampIso(addMonths(active, -12), min, max))}
+          disabled={prevDisabled}
+          aria-label="Previous year"
+        >
+          <ChevronsLeft className="size-4.5" />
+        </button>
         <button
           type="button"
           className={navBtn}
@@ -95,7 +105,7 @@ export function Calendar({ value, onSelect, min, max, isDisabled, autoFocus, cla
         >
           <ChevronLeft className="size-4.5" />
         </button>
-        <p aria-live="polite" className="font-display text-[15px] font-bold">
+        <p aria-live="polite" className="min-w-0 flex-1 text-center font-display text-[15px] font-bold">
           {monthLabel}
         </p>
         <button
@@ -106,6 +116,15 @@ export function Calendar({ value, onSelect, min, max, isDisabled, autoFocus, cla
           aria-label="Next month"
         >
           <ChevronRight className="size-4.5" />
+        </button>
+        <button
+          type="button"
+          className={navBtn}
+          onClick={() => setActive(clampIso(addMonths(active, 12), min, max))}
+          disabled={nextDisabled}
+          aria-label="Next year"
+        >
+          <ChevronsRight className="size-4.5" />
         </button>
       </div>
       <div ref={gridRef} role="grid" aria-label={monthLabel} onKeyDown={onKeyDown}>

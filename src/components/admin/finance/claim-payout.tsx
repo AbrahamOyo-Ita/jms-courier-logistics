@@ -7,6 +7,7 @@ import { Banknote } from "lucide-react";
 import { formatMoney } from "@/lib/pricing/engine";
 import { payClaim } from "@/server/actions/admin-finance";
 import { StatusChip } from "./finance-shell";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 type Currency = "NGN" | "GHS";
 
@@ -22,9 +23,9 @@ export function ClaimPayout({ claimId, status, amountMinor, currency, canPay, re
   if (status !== "approved" && status !== "paid" && refunds.length === 0) return null;
   const amount = amountMinor && currency ? formatMoney(amountMinor, currency) : null;
 
-  const pay = (method: "refund" | "wallet") => {
+  const pay = async (method: "refund" | "wallet") => {
     const where = method === "refund" ? "back to the original card or bank account" : "to the customer's JMS wallet";
-    if (!window.confirm(`Pay ${amount} ${where}?`)) return;
+    if (!(await confirmDialog({ title: `Pay ${amount}?`, description: `The money goes ${where}.`, confirmLabel: "Pay claim" }))) return;
     start(async () => {
       const r = await payClaim({ claimId, method });
       setMessage({ ok: r.ok, text: r.message });
@@ -57,7 +58,7 @@ export function ClaimPayout({ claimId, status, amountMinor, currency, canPay, re
               <span className="flex items-center gap-3"><StatusChip status={r.status} /><strong className="font-mono">{formatMoney(r.amount_minor, r.currency)}</strong></span>
             </li>
           ))}
-          <li className="pt-2.5"><Link href="/admin/finance/refunds" className="text-sm font-semibold text-blue-700">Open refunds →</Link></li>
+          <li className="pt-2.5"><Link href="/admin/finance/refunds" className="text-sm font-semibold text-blue-700 dark:text-highlight">Open refunds →</Link></li>
         </ul>
       )}
     </section>

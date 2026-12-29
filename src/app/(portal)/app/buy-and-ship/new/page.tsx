@@ -24,7 +24,7 @@ export default async function Page() {
   const confirmed = (fees.data ?? []).filter((f) => !f.is_placeholder);
   return (
     <BizPage icon={ShoppingBag} eyebrow="Buy & Ship" title="New request" description="Tell us what to buy and where to deliver it. We reply with a full quote before you pay anything.">
-      <Link href="/app/buy-and-ship" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+      <Link href="/app/buy-and-ship" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" aria-hidden /> Buy & Ship
       </Link>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(260px,1fr)]">

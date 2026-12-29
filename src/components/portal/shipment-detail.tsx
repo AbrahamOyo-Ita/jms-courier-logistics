@@ -15,7 +15,7 @@ export function ShipmentDetail({ shipment: s, basePath }: { shipment: PrivateShi
     <div className="mx-auto max-w-6xl space-y-6">
       <Link
         href={`${basePath}/shipments`}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-highlight hover:underline"
       >
         <ArrowLeft className="size-4" /> Shipments
       </Link>
@@ -35,7 +35,7 @@ export function ShipmentDetail({ shipment: s, basePath }: { shipment: PrivateShi
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
         <div className="space-y-6">
           <section className="rounded-[24px] border bg-card p-6">
-            <div className="flex items-center gap-2 text-blue-700">
+            <div className="flex items-center gap-2 text-blue-700 dark:text-highlight">
               <MapPinned className="size-5" aria-hidden />
               <h3 className="font-display text-lg font-bold text-foreground">Journey</h3>
             </div>
@@ -77,7 +77,7 @@ export function ShipmentDetail({ shipment: s, basePath }: { shipment: PrivateShi
         <aside className="space-y-6">
           <section className="rounded-[24px] border bg-card p-6">
             <div className="flex items-center gap-2">
-              <CalendarClock className="size-5 text-blue-700" aria-hidden />
+              <CalendarClock className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
               <h3 className="font-display font-bold">Estimated delivery</h3>
             </div>
             <p className="mt-3 text-lg font-semibold">
@@ -89,7 +89,7 @@ export function ShipmentDetail({ shipment: s, basePath }: { shipment: PrivateShi
           </section>
           <section className="rounded-[24px] border bg-card p-6">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-blue-700" aria-hidden />
+              <ShieldCheck className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
               <h3 className="font-display font-bold">Proof of delivery</h3>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
@@ -104,7 +104,7 @@ export function ShipmentDetail({ shipment: s, basePath }: { shipment: PrivateShi
                     href={s.pod.photoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-semibold text-blue-700 underline"
+                    className="text-sm font-semibold text-blue-700 dark:text-highlight underline"
                   >
                     View delivery photo
                   </a>
@@ -114,7 +114,7 @@ export function ShipmentDetail({ shipment: s, basePath }: { shipment: PrivateShi
                     href={s.pod.signatureUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-semibold text-blue-700 underline"
+                    className="text-sm font-semibold text-blue-700 dark:text-highlight underline"
                   >
                     View receiver signature
                   </a>
@@ -124,11 +124,11 @@ export function ShipmentDetail({ shipment: s, basePath }: { shipment: PrivateShi
           </section>
           <section className="rounded-[24px] border bg-card p-6">
             <div className="flex items-center gap-2">
-              <FileText className="size-5 text-blue-700" aria-hidden />
+              <FileText className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
               <h3 className="font-display font-bold">Documents</h3>
             </div>
             {s.hasDocuments ? (
-              <div className="mt-4 flex flex-col gap-2 text-sm font-semibold text-blue-700">
+              <div className="mt-4 flex flex-col gap-2 text-sm font-semibold text-blue-700 dark:text-highlight">
                 <a
                   href={`/api/shipments/${s.id}/documents/label`}
                   target="_blank"

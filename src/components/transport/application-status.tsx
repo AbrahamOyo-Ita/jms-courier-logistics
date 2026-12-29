@@ -41,7 +41,7 @@ export function TransportApplicationStatus({
         {status === "approved" ? (
           <p className="mt-3 text-sm">
             You&apos;re approved.{" "}
-            <Link href={portalHref} className="font-semibold text-blue-700 underline-offset-4 hover:underline">
+            <Link href={portalHref} className="font-semibold text-blue-700 dark:text-highlight underline-offset-4 hover:underline">
               Open your portal
             </Link>
             .

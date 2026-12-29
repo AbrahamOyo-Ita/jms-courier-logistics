@@ -31,7 +31,7 @@ function TokenItem({ row }: { row: TokenRow }) {
         <div className="min-w-0 flex-1">
           <label htmlFor={id} className="block text-sm font-semibold first-letter:uppercase">{row.label}</label>
           <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {concretePages.map((p) => <Link key={p} href={p} target="_blank" className="inline-flex items-center gap-0.5 font-medium text-blue-700">{p}<ArrowUpRight className="size-3" /></Link>)}
+            {concretePages.map((p) => <Link key={p} href={p} target="_blank" className="inline-flex items-center gap-0.5 font-medium text-blue-700 dark:text-highlight">{p}<ArrowUpRight className="size-3" /></Link>)}
             {row.pages.filter((p) => !concretePages.includes(p)).map((p) => <span key={p}>{p === "CMS" ? "Content list" : p}</span>)}
           </p>
         </div>
@@ -101,7 +101,7 @@ export function PlaceholderGuide({ tokens, lists, canEdit }: { tokens: TokenRow[
                 <span className="text-xs text-muted-foreground">{l.note}</span>
               </span>
               <span className="text-xs font-semibold tabular-nums">{l.outstanding ? `${l.outstanding} to replace` : "Done"}</span>
-              <Link href={l.href} className="inline-flex h-9 items-center gap-1 rounded-lg border px-3 text-xs font-bold text-blue-700">Open<ArrowUpRight className="size-3.5" /></Link>
+              <Link href={l.href} className="inline-flex h-9 items-center gap-1 rounded-lg border px-3 text-xs font-bold text-blue-700 dark:text-highlight">Open<ArrowUpRight className="size-3.5" /></Link>
             </li>
           ))}
         </ul>
@@ -129,7 +129,7 @@ export function PlaceholderGuide({ tokens, lists, canEdit }: { tokens: TokenRow[
         {!canEdit && <p className="mt-4 rounded-xl bg-muted p-3 text-sm">Connect Supabase and sign in as a content editor to save values.</p>}
         {[...groups.entries()].map(([page, rows]) => (
           <div key={page} className="mt-6">
-            <h4 className="font-mono text-xs font-semibold tracking-wide text-slate-600 uppercase">{page}</h4>
+            <h4 className="font-mono text-xs font-semibold tracking-wide text-slate-600 dark:text-foreground uppercase">{page}</h4>
             <ul className="divide-y">{rows.map((r) => <TokenItem key={r.token} row={r} />)}</ul>
           </div>
         ))}

@@ -34,7 +34,7 @@ export default async function Page() {
               <strong className="block text-sm">{c.label}</strong>
               <span className="text-xs text-muted-foreground">{counts[i] === null ? "Not connected" : counts[i] === 0 ? "Showing launch content" : `${counts[i]} items`}</span>
             </span>
-            <ArrowUpRight className="size-4 text-blue-700 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+            <ArrowUpRight className="size-4 text-blue-700 dark:text-highlight transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
           </Link>
         ))}
       </div>
@@ -47,7 +47,7 @@ export default async function Page() {
           <Link key={x.href} href={x.href} className="group flex items-center gap-4 rounded-[22px] border bg-card p-5 shadow-sm transition hover:border-blue-500/40">
             <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-blue-700"><x.icon className="size-5" /></span>
             <span className="min-w-0 flex-1"><strong className="block text-sm">{x.label}</strong><span className="text-xs text-muted-foreground">{x.body}</span></span>
-            <ArrowUpRight className="size-4 text-blue-700" />
+            <ArrowUpRight className="size-4 text-blue-700 dark:text-highlight" />
           </Link>
         ))}
       </div>

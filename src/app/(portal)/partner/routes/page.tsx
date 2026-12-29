@@ -48,7 +48,7 @@ export default async function Page() {
         <div className="mt-3 divide-y">
           {routes.map((route) => (
             <div key={route.id} className="flex flex-wrap items-center gap-3 py-4">
-              <MapPinned className="size-5 text-blue-700" />
+              <MapPinned className="size-5 text-blue-700 dark:text-highlight" />
               <span className="min-w-0 flex-1">
                 <strong className="block text-sm">
                   {route.origin_city_id} → {route.destination_city_id}

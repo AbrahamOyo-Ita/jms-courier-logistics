@@ -42,7 +42,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const address = r.delivery_address as { name: string; phone: string; line1: string; line2?: string; city: string; countryCode: string };
   return (
     <BizPage icon={ShoppingBag} eyebrow={`Buy & Ship · ${r.reference}`} title={BUY_SHIP_STATUS_META[status]?.label ?? status} description={BUY_SHIP_STATUS_META[status]?.customer ?? ""}>
-      <Link href="/app/buy-and-ship" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+      <Link href="/app/buy-and-ship" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" aria-hidden /> Buy & Ship
       </Link>
       {notice ? <p role="status" className="rounded-2xl border bg-card p-4 text-sm">{notice}</p> : null}
@@ -64,7 +64,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{it.description}</span>
                     <span className="text-xs text-muted-foreground">{[it.options, `Qty ${it.quantity}`].filter(Boolean).join(" · ")}</span>
-                    <a href={it.product_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 flex items-center gap-1 truncate text-xs font-semibold text-blue-700">
+                    <a href={it.product_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 flex items-center gap-1 truncate text-xs font-semibold text-blue-700 dark:text-highlight">
                       <ExternalLink className="size-3" aria-hidden /> View product
                     </a>
                   </span>
@@ -141,14 +141,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               {address.city}, {address.countryCode}
             </p>
             {shipment?.tracking_id ? (
-              <Link href={`/track/${shipment.tracking_id}`} className="mt-3 inline-block font-mono text-sm font-semibold text-blue-700 underline">
+              <Link href={`/track/${shipment.tracking_id}`} className="mt-3 inline-block font-mono text-sm font-semibold text-blue-700 dark:text-highlight underline">
                 Track {shipment.tracking_id}
               </Link>
             ) : null}
           </Panel>
           <Panel>
             <div className="flex flex-wrap items-center gap-4">
-              <Link href={`/app/support?buyShip=${r.id}#new-request`} className="text-sm font-semibold text-blue-700 underline">
+              <Link href={`/app/support?buyShip=${r.id}#new-request`} className="text-sm font-semibold text-blue-700 dark:text-highlight underline">
                 Ask about this request
               </Link>
               {(status === "requested" || status === "quoted") && !r.payment_reference ? <BuyShipCancel id={r.id} /> : null}

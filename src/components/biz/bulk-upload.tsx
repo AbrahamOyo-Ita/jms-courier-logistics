@@ -18,6 +18,7 @@ import {
 import { formatMoney } from "@/lib/pricing/engine";
 import { payBulkRows, priceBulkRows, type RowPrice } from "@/server/actions/biz-bulk";
 import { DutiesNotice } from "@/components/booking/duties-notice";
+import { SelectField } from "@/components/ui/form-fields";
 
 export type SenderOption = DefaultSender & { id: string; label: string };
 type Balances = { balanceMinor: number; creditLimitMinor: number; creditAvailableMinor: number };
@@ -222,7 +223,7 @@ export function BulkUpload({
               <label className="block">
                 <span className="font-display font-bold">2. Default pickup address</span>
                 <span className="mt-1 block text-sm text-muted-foreground">Used for rows with no sender. Manage these in the address book.</span>
-                <select
+                <SelectField
                   value={senderId}
                   onChange={(e) => setSenderId(e.target.value)}
                   className="mt-3 h-11 w-full rounded-xl border bg-background px-3 text-sm"
@@ -233,7 +234,7 @@ export function BulkUpload({
                       {s.label} · {s.line1}, {s.city}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
             </div>
           </div>
@@ -253,7 +254,7 @@ export function BulkUpload({
                   {h || `Column ${i + 1}`}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">e.g. {cells[0]?.[i] || "—"}</span>
-                <select
+                <SelectField
                   value={mapping[i] ?? ""}
                   onChange={(e) =>
                     setMapping((m) => m.map((v, j) => (j === i ? ((e.target.value || null) as BulkColumnKey | null) : v === e.target.value ? null : v)))
@@ -267,7 +268,7 @@ export function BulkUpload({
                       {c.required ? " *" : ""}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
             ))}
           </div>

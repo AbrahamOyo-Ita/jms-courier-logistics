@@ -89,7 +89,7 @@ export async function ClaimsIndex({ basePath }: { basePath: Base }) {
               </li>
             ))}
           </ol>
-          <Link href="/legal/claims-policy" className="mt-4 inline-block text-sm font-semibold text-blue-700 underline">
+          <Link href="/legal/claims-policy" className="mt-4 inline-block text-sm font-semibold text-blue-700 dark:text-highlight underline">
             Read the claims policy
           </Link>
         </Panel>
@@ -103,7 +103,7 @@ export async function NewClaim({ basePath, shipmentId }: { basePath: Base; shipm
   const shipments = owner ? await claimableShipments(owner) : [];
   return (
     <BizPage icon={ShieldCheck} eyebrow="Claims" title="File a claim" description="Takes about three minutes. Photos of the item and the packaging help us decide faster.">
-      <Link href={`${basePath}/claims`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+      <Link href={`${basePath}/claims`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" aria-hidden /> Claims
       </Link>
       <Panel className="mx-auto max-w-3xl">
@@ -135,7 +135,7 @@ export async function ClaimDetail({ basePath, id, uploadFailed }: { basePath: Ba
   const open = ["open", "investigating"].includes(c.status);
   return (
     <BizPage icon={ShieldCheck} eyebrow={`Claim · ${tracking}`} title={`${kindLabel(c.kind)} shipment claim`} description={`Filed ${new Date(c.created_at).toLocaleDateString("en-GB", { dateStyle: "long" })}.`}>
-      <Link href={`${basePath}/claims`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+      <Link href={`${basePath}/claims`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" aria-hidden /> Claims
       </Link>
       {uploadFailed ? (
@@ -161,7 +161,7 @@ export async function ClaimDetail({ basePath, id, uploadFailed }: { basePath: Ba
                       </a>
                     ) : (
                       <a href={f.url ?? "#"} target="_blank" rel="noreferrer" className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border text-xs">
-                        <FileText className="size-6 text-blue-700" aria-hidden /> PDF document
+                        <FileText className="size-6 text-blue-700 dark:text-highlight" aria-hidden /> PDF document
                       </a>
                     )}
                   </li>
@@ -198,7 +198,7 @@ export async function ClaimDetail({ basePath, id, uploadFailed }: { basePath: Ba
                 </div>
               ) : null}
             </dl>
-            <Link href={`${basePath}/support?claim=${c.id}`} className="inline-flex text-sm font-semibold text-blue-700 underline">
+            <Link href={`${basePath}/support?claim=${c.id}`} className="inline-flex text-sm font-semibold text-blue-700 dark:text-highlight underline">
               Ask about this claim
             </Link>
           </div>

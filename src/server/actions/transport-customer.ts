@@ -1,5 +1,6 @@
 "use server";
 
+import { fromLagosInput } from "@/lib/dates/calendar";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -248,7 +249,7 @@ export async function openTransportCase(form: FormData): Promise<Result<{ caseId
       operator_id: trip.operator_id,
       mode: trip.mode,
       description: parsed.data.description,
-      occurred_at: parsed.data.occurredAt ? new Date(parsed.data.occurredAt).toISOString() : null,
+      occurred_at: parsed.data.occurredAt ? fromLagosInput(parsed.data.occurredAt) : null,
     })
     .select("id,reference")
     .single();

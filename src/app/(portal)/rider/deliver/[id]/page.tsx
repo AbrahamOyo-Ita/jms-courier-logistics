@@ -18,7 +18,7 @@ function AddressCard({ title, value }: { title: string; value: Address }) {
   const appleUrl = `https://maps.apple.com/?q=${encodeURIComponent(full)}`;
   return (
     <section className="rounded-[24px] border bg-card p-5">
-      <p className="text-xs font-bold tracking-wider text-blue-700 uppercase">{title}</p>
+      <p className="text-xs font-bold tracking-wider text-blue-700 dark:text-highlight uppercase">{title}</p>
       <h3 className="mt-2 font-display text-lg font-bold">{value.name ?? "Contact"}</h3>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">
         {full || "Address is being confirmed by dispatch."}
@@ -89,7 +89,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     delivery = asAddress(shipment.delivery_address);
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-10">
-      <Link href="/rider" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700">
+      <Link href="/rider" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-highlight">
         <ArrowLeft className="size-4" />
         All jobs
       </Link>
@@ -108,7 +108,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </div>
       <section className="rounded-[24px] border bg-card p-5">
         <div className="flex items-center gap-3">
-          <Package className="size-5 text-blue-700" />
+          <Package className="size-5 text-blue-700 dark:text-highlight" />
           <h3 className="font-display text-lg font-bold">Parcel details</h3>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">

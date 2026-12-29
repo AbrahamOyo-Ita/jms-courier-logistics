@@ -11,6 +11,7 @@ import { rideSearchSchema } from "@/lib/transport/schemas";
 import { displayStatus } from "@/lib/transport/trip-status";
 import { formatDuration } from "@/lib/transport/geo";
 import { bookableTerminals, listServices, searchTrips } from "@/server/transport/queries";
+import { DateField, SelectField } from "@/components/ui/form-fields";
 
 export const metadata: Metadata = { title: "Book a ride" };
 
@@ -81,29 +82,29 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <input type="hidden" name="mode" value={mode} />
               <label className="block text-sm font-medium">
                 From
-                <select name="from" required defaultValue={sp.from ?? ""} className={field}>
+                <SelectField name="from" required defaultValue={sp.from ?? ""} className={field}>
                   <option value="">Choose a city</option>
                   {cityOptions(terminals.origins).map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <label className="block text-sm font-medium">
                 To
-                <select name="to" required defaultValue={sp.to ?? ""} className={field}>
+                <SelectField name="to" required defaultValue={sp.to ?? ""} className={field}>
                   <option value="">Choose a city</option>
                   {cityOptions(terminals.destinations).map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <label className="block text-sm font-medium">
                 Date
-                <input type="date" name="date" min={today} defaultValue={sp.date ?? today} required className={field} />
+                <DateField name="date" min={today} defaultValue={sp.date ?? today} required className="mt-1" />
               </label>
               <label className="block text-sm font-medium">
                 Passengers

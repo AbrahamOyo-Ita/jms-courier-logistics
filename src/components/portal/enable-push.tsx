@@ -60,7 +60,7 @@ export function EnablePush() {
   return (
     <section className="rounded-[24px] border bg-card p-5 shadow-sm" aria-label="Push notifications">
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-700/10 text-blue-700">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-700/10 text-blue-700 dark:text-highlight">
           <BellRing className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">

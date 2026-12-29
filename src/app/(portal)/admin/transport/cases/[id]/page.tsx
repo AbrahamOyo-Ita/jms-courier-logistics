@@ -118,7 +118,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   {trip ? (
                     <Link
                       href={`/admin/transport/trips/${trip.id}`}
-                      className="font-mono text-blue-700 hover:underline"
+                      className="font-mono text-blue-700 dark:text-highlight hover:underline"
                     >
                       {trip.reference}
                     </Link>

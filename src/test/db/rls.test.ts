@@ -473,4 +473,28 @@ describe("Phase 4 tracking integrity", () => {
     expect(result[0]?.get_public_tracking).toMatchObject({ tracking_id: "JMS-NG-GH-000001", status: "booked" });
     expect(JSON.stringify(result[0]?.get_public_tracking)).not.toMatch(/alice|rita|phone|sender_user_id/i);
   });
+
+  it("public tracking hides notes typed at the door but keeps staff notes", async () => {
+    let shown = "";
+    const undo = new Error("undo");
+    await db
+      .transaction(async (tx) => {
+        await tx.exec("select set_config('jms.tracking_write','on',true)");
+        await tx.query(
+          `insert into public.tracking_events(shipment_id,status,city,country_code,note) values
+             ($1,'delivery_attempted','Accra','GH','Left word with Mrs Ade at number 4'),
+             ($1,'customs_hold','Accra','GH','Waiting for the import form')`,
+          [ship.alice],
+        );
+        const res = await tx.query<{ t: unknown }>("select public.get_public_tracking('JMS-NG-GH-000001') t");
+        shown = JSON.stringify(res.rows[0]!.t);
+        throw undo;
+      })
+      .catch((e) => {
+        if (e !== undo) throw e;
+      });
+    expect(shown).toContain("delivery_attempted");
+    expect(shown).not.toContain("Mrs Ade");
+    expect(shown).toContain("Waiting for the import form");
+  });
 });

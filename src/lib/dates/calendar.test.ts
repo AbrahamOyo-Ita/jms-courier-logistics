@@ -6,11 +6,13 @@ import {
   clampIso,
   dayPart,
   formatTime,
+  fromLagosInput,
   isHhMm,
   isIsoDate,
   monthGrid,
   timeSlots,
   todayIso,
+  toLagosInput,
   weekdayMon0,
 } from "./calendar";
 
@@ -68,5 +70,16 @@ describe("times", () => {
     expect(dayPart("11:59")).toBe("Morning");
     expect(dayPart("12:00")).toBe("Afternoon");
     expect(dayPart("17:00")).toBe("Evening");
+  });
+});
+
+describe("Lagos date-and-time fields", () => {
+  it("shows and reads the same instant, whatever zone the computer is in", () => {
+    expect(toLagosInput("2026-12-29T13:30:00Z")).toBe("2026-12-29T14:30");
+    expect(fromLagosInput("2026-12-29T14:30")).toBe("2026-12-29T13:30:00.000Z");
+  });
+  it("refuses anything that is not a real date and time", () => {
+    for (const bad of ["", "2026-12-29", "2026-02-31T10:00", "2026-12-29T25:00", "soon"]) expect(fromLagosInput(bad)).toBeNull();
+    expect(toLagosInput("nonsense")).toBe("");
   });
 });

@@ -1,9 +1,8 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
-import { lookup } from "node:dns/promises";
-import { isPrivateAddress, webhookUrlProblem } from "@/lib/developers/webhook-url";
 import { STATUS_META, type ShipmentStatus } from "@/lib/tracking/statuses";
+import { BlockedAddressError, pinnedPost } from "@/server/api/pinned-post";
 import { adminDb } from "@/server/db";
 
 /**
@@ -49,31 +48,19 @@ export function webhookBody(d: Pick<Delivery, "event_id" | "event_type" | "mode"
   };
 }
 
-async function resolvesPublic(url: string): Promise<boolean> {
-  if (webhookUrlProblem(url)) return false;
-  try {
-    const addresses = await lookup(new URL(url).hostname, { all: true });
-    return addresses.length > 0 && addresses.every((a) => !isPrivateAddress(a.address));
-  } catch {
-    return false;
-  }
-}
-
 async function deliver(d: Delivery, endpoint: { url: string; secret: string; is_active: boolean; deleted_at: string | null }) {
   const db = adminDb();
   const attempts = d.attempts + 1;
   let status: number | null = null;
   let error: string | null = null;
   if (!endpoint.is_active || endpoint.deleted_at) error = "Endpoint is disabled.";
-  else if (!(await resolvesPublic(endpoint.url))) error = "URL does not resolve to a public address.";
   else {
     const body = JSON.stringify(webhookBody(d));
     const t = Math.floor(Date.now() / 1000);
     try {
-      const res = await fetch(endpoint.url, {
-        method: "POST",
-        redirect: "manual",
-        headers: {
+      status = await pinnedPost(
+        endpoint.url,
+        {
           "Content-Type": "application/json",
           "User-Agent": "JMS-Webhooks/1.0",
           "X-JMS-Event": d.event_type,
@@ -81,12 +68,11 @@ async function deliver(d: Delivery, endpoint: { url: string; secret: string; is_
           "X-JMS-Signature": signWebhook(endpoint.secret, t, body),
         },
         body,
-        signal: AbortSignal.timeout(10_000),
-      });
-      status = res.status;
-      if (res.status < 200 || res.status >= 300) error = `Endpoint answered ${res.status}.`;
+      );
+      if (status < 200 || status >= 300) error = `Endpoint answered ${status}.`;
     } catch (e) {
-      error = (e as Error).name === "TimeoutError" ? "No answer within 10 seconds." : "Connection failed.";
+      if (e instanceof BlockedAddressError) error = "URL does not resolve to a public address.";
+      else error = (e as Error).name === "TimeoutError" ? "No answer within 10 seconds." : "Connection failed.";
     }
   }
   const now = new Date();
@@ -131,11 +117,12 @@ export async function drainWebhookDeliveries(limit = 50) {
   const byId = new Map((endpoints ?? []).map((e) => [e.id as string, e]));
   let sent = 0;
   let failed = 0;
-  for (const d of due as Delivery[]) {
-    const endpoint = byId.get(d.endpoint_id);
-    if (!endpoint) continue;
-    if (await deliver(d, endpoint)) sent++;
-    else failed++;
+  // Ten at a time, so one slow receiver cannot hold up everyone else's events.
+  const queue = (due as Delivery[]).filter((d) => byId.has(d.endpoint_id));
+  for (let i = 0; i < queue.length; i += 10) {
+    const results = await Promise.all(queue.slice(i, i + 10).map((d) => deliver(d, byId.get(d.endpoint_id)!)));
+    sent += results.filter(Boolean).length;
+    failed += results.filter((ok) => !ok).length;
   }
   return { sent, failed };
 }

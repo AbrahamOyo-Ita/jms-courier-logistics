@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowDownLeft, Banknote, Clock3, Wallet } from "lucide-react";
 import { requestCompanyPayout, requestRiderPayout } from "@/server/actions/phase6";
+import { SelectField } from "@/components/ui/form-fields";
 
 export type Earning = { id: string; amount_minor: number; currency: string; created_at: string; job_id: string };
 export type Payout = { id: string; amount_minor: number; currency: string; status: string; created_at: string };
@@ -94,7 +95,7 @@ export function EarningsView({
       <div className="grid gap-3 sm:grid-cols-2">
         {balances.map((balance) => (
           <div key={balance.currency} className="rounded-[24px] border bg-card p-6">
-            <p className="text-xs font-bold tracking-wider text-blue-700 uppercase">Available · {balance.currency}</p>
+            <p className="text-xs font-bold tracking-wider text-blue-700 dark:text-highlight uppercase">Available · {balance.currency}</p>
             <p className="mt-2 font-display text-3xl font-bold">{format(balance.available, balance.currency)}</p>
             <p className="mt-2 text-xs text-muted-foreground">
               {format(balance.earned, balance.currency)} on your earnings ledger
@@ -110,7 +111,7 @@ export function EarningsView({
       </div>
       <section className="rounded-[24px] border bg-card p-6">
         <div className="flex items-center gap-2">
-          <Banknote className="size-5 text-blue-700" />
+          <Banknote className="size-5 text-blue-700 dark:text-highlight" />
           <h3 className="font-display text-lg font-bold">Request a payout</h3>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -122,13 +123,13 @@ export function EarningsView({
           <form action={request} className="mt-4 flex flex-wrap items-end gap-3">
             <label className="text-sm font-medium">
               Currency
-              <select name="currency" className="mt-1 h-11 rounded-xl border bg-background px-3">
+              <SelectField name="currency" className="mt-1 h-11 rounded-xl border bg-background px-3">
                 {balances
                   .filter((balance) => balance.available > 0)
                   .map((balance) => (
                     <option key={balance.currency}>{balance.currency}</option>
                   ))}
-              </select>
+              </SelectField>
             </label>
             <label className="text-sm font-medium">
               Amount
@@ -181,7 +182,7 @@ export function EarningsView({
           <div className="mt-3 divide-y">
             {payouts.map((p) => (
               <div key={p.id} className="flex items-center gap-3 py-3">
-                <Clock3 className="size-4 text-blue-700" />
+                <Clock3 className="size-4 text-blue-700 dark:text-highlight" />
                 <span className="flex-1 text-sm capitalize">
                   {p.status}
                   <br />

@@ -15,8 +15,9 @@ export async function GET() {
   let database: "up" | "down" | "not_configured" = "not_configured";
   if (adminConfigured()) {
     try {
-      const { error } = await adminDb().from("countries").select("code", { head: true, count: "exact" });
-      database = error ? "down" : "up";
+      const { count, error } = await adminDb().from("countries").select("code", { head: true, count: "exact" });
+      // A missing table gives no error and no count (migrations not applied).
+      database = error || count === null ? "down" : "up";
     } catch {
       database = "down";
     }

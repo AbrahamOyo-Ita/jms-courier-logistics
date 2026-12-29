@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Send } from "lucide-react";
 import { TICKET_CATEGORIES } from "@/lib/support/cases";
 import { createCustomerTicket, replyToTicket } from "@/server/actions/customer-cases";
+import { SelectField } from "@/components/ui/form-fields";
 
 const control =
   "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/15";
@@ -25,7 +26,7 @@ export function TicketForm({
     trackingId: defaults?.trackingId ?? "",
     description: "",
   });
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
     <form
@@ -43,13 +44,13 @@ export function TicketForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Topic
-          <select value={form.category} onChange={set("category")} className={control}>
+          <SelectField value={form.category} onChange={set("category")} className={control}>
             {TICKET_CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="block text-sm font-medium">
           Tracking ID (optional)

@@ -68,6 +68,12 @@ export async function createEndpoint(input: unknown): Promise<Result> {
   if (problem) return { ok: false, message: problem };
   const access = await requireMerchant("manage_api", { approved: false });
   if (!access.ok) return access;
+  const { count } = await adminDb()
+    .from("webhook_endpoints")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", access.ctx.org.id)
+    .is("deleted_at", null);
+  if ((count ?? 0) >= 20) return { ok: false, message: "Up to 20 endpoints per business. Delete one you no longer use." };
   const secret = generateWebhookSecret();
   const { error } = await adminDb()
     .from("webhook_endpoints")

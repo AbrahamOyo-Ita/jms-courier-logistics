@@ -11,7 +11,7 @@ export default async function Page() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <p className="text-xs font-bold tracking-widest text-blue-700 uppercase">Communication</p>
+        <p className="text-xs font-bold tracking-widest text-blue-700 dark:text-highlight uppercase">Communication</p>
         <h2 className="mt-1 font-display text-3xl font-bold">Notification templates</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           These messages are used for in-app, push, SMS and email shipment updates. Tracking links are added

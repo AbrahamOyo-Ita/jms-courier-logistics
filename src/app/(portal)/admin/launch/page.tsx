@@ -93,7 +93,7 @@ export default async function Page() {
                 <p className="text-xs text-muted-foreground">{i.where}</p>
               </div>
               {i.href ? (
-                <Link href={i.href} className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">
+                <Link href={i.href} className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 dark:text-highlight hover:underline">
                   Open <ArrowUpRight className="size-4" aria-hidden />
                 </Link>
               ) : null}
@@ -131,7 +131,7 @@ export default async function Page() {
                 <p className="text-xs text-muted-foreground">{d.detail}</p>
               </div>
               {d.href ? (
-                <Link href={d.href} className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">
+                <Link href={d.href} className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 dark:text-highlight hover:underline">
                   Open <ArrowUpRight className="size-4" aria-hidden />
                 </Link>
               ) : null}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Upload } from "lucide-react";
 
 import { uploadTransportDocument } from "@/server/actions/transport-ops";
+import { DateField, SelectField } from "@/components/ui/form-fields";
 
 /** Upload one licence, permit or insurance document with its number and expiry. */
 export function DocumentUpload({
@@ -42,7 +43,7 @@ export function DocumentUpload({
     >
       <label className="block text-sm font-medium">
         Document
-        <select
+        <SelectField
           name="kind"
           value={kind}
           onChange={(e) => setKind(e.target.value)}
@@ -53,7 +54,7 @@ export function DocumentUpload({
               {k.label}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <label className="block text-sm font-medium">
         Document number
@@ -62,11 +63,10 @@ export function DocumentUpload({
       {expires ? (
         <label className="block text-sm font-medium">
           Expiry date
-          <input
+          <DateField
             name="expiresOn"
-            type="date"
             required
-            className="mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm"
+            className="mt-1"
           />
         </label>
       ) : null}

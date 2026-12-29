@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { bookingSchema } from "@/lib/booking/schema";
+import { hasPermission } from "@/lib/merchant/permissions";
+import { limitKey, overLimit, PUBLIC_FORM_LIMITS } from "@/server/security/rate-limit";
 import { calculatePrice, kgToGrams, type RateCard } from "@/lib/pricing/engine";
 import { screenDescription, screeningOutcome } from "@/lib/screening/screen";
 import { getProhibitedItems } from "@/server/screening/repository";
@@ -86,11 +88,13 @@ export async function createBookingCheckout(input: unknown): Promise<
     return { ok: false, message: "Address countries must match the route." };
   if (booking.organizationId) {
     const { data: membership } = await db.from("organization_members")
-      .select("organization_id,organizations!inner(status,kind)")
+      .select("role,permissions,organizations!inner(status,kind)")
       .eq("organization_id", booking.organizationId).eq("user_id", session.user.id).maybeSingle();
     const org = membership?.organizations as unknown as { status: string; kind: string } | undefined;
     if (!membership || org?.status !== "approved" || org.kind !== "merchant")
       return { ok: false, message: "This business account is not approved for booking." };
+    if (!hasPermission({ role: membership.role, permissions: membership.permissions ?? [] }, "create_shipments"))
+      return { ok: false, message: "Ask your account owner for access to create shipments." };
   }
   const compliance = await bookingCompliance({
     userId: session.user.id, forBusiness: Boolean(booking.organizationId),
@@ -166,6 +170,7 @@ export async function saveBookingDraft(input: { id?: string; data: unknown }): P
   if (session.kind !== "user" || !adminConfigured()) return null;
   const data = input.data;
   if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 50_000) return null;
+  if (await overLimit([limitKey("booking-draft", session.user.id), PUBLIC_FORM_LIMITS.draftsPerUser])) return null;
   const db = adminDb();
   if (input.id && z.uuid().safeParse(input.id).success) {
     const { data: row } = await db.from("booking_drafts").update({ data }).eq("id", input.id)
