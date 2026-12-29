@@ -1,0 +1,922 @@
+[
+ {
+  "code": "0305.51",
+  "description": "Dried cod, not smoked",
+  "keywords": "stockfish dried cod"
+ },
+ {
+  "code": "0305.59",
+  "description": "Other dried fish, not smoked",
+  "keywords": "dried fish"
+ },
+ {
+  "code": "0409.00",
+  "description": "Natural honey",
+  "keywords": "honey"
+ },
+ {
+  "code": "0714.10",
+  "description": "Manioc (cassava)",
+  "keywords": "cassava"
+ },
+ {
+  "code": "0801.32",
+  "description": "Cashew nuts, shelled",
+  "keywords": "cashew nuts"
+ },
+ {
+  "code": "0901.21",
+  "description": "Coffee, roasted, not decaffeinated",
+  "keywords": "coffee beans ground coffee"
+ },
+ {
+  "code": "0902.30",
+  "description": "Black tea in packages not over 3 kg",
+  "keywords": "tea tea bags"
+ },
+ {
+  "code": "0904.21",
+  "description": "Dried fruits of the genus Capsicum, neither crushed nor ground",
+  "keywords": "dried pepper chilli"
+ },
+ {
+  "code": "0910.11",
+  "description": "Ginger, neither crushed nor ground",
+  "keywords": "ginger"
+ },
+ {
+  "code": "1006.30",
+  "description": "Semi-milled or wholly milled rice",
+  "keywords": "rice"
+ },
+ {
+  "code": "1106.20",
+  "description": "Flour, meal and powder of roots and tubers",
+  "keywords": "garri gari elubo yam flour cassava flour"
+ },
+ {
+  "code": "1202.42",
+  "description": "Groundnuts, shelled",
+  "keywords": "groundnuts peanuts"
+ },
+ {
+  "code": "1207.40",
+  "description": "Sesame seeds",
+  "keywords": "sesame benniseed"
+ },
+ {
+  "code": "1211.90",
+  "description": "Plants and parts of plants used in pharmacy or perfumery",
+  "keywords": "herbs dried leaves bitter leaf"
+ },
+ {
+  "code": "1511.10",
+  "description": "Palm oil, crude",
+  "keywords": "palm oil red oil"
+ },
+ {
+  "code": "1704.90",
+  "description": "Sugar confectionery not containing cocoa",
+  "keywords": "sweets candy"
+ },
+ {
+  "code": "1801.00",
+  "description": "Cocoa beans, whole or broken, raw or roasted",
+  "keywords": "cocoa beans"
+ },
+ {
+  "code": "1806.32",
+  "description": "Chocolate in blocks, slabs or bars, not filled",
+  "keywords": "chocolate bar"
+ },
+ {
+  "code": "1905.31",
+  "description": "Sweet biscuits",
+  "keywords": "biscuits cookies"
+ },
+ {
+  "code": "2106.90",
+  "description": "Other food preparations",
+  "keywords": "seasoning cubes supplements protein powder"
+ },
+ {
+  "code": "3004.90",
+  "description": "Medicaments packaged for retail sale",
+  "keywords": "medicine drugs tablets"
+ },
+ {
+  "code": "3303.00",
+  "description": "Perfumes and toilet waters",
+  "keywords": "perfume cologne fragrance body spray"
+ },
+ {
+  "code": "3304.10",
+  "description": "Lip make-up preparations",
+  "keywords": "lipstick lip gloss"
+ },
+ {
+  "code": "3304.20",
+  "description": "Eye make-up preparations",
+  "keywords": "mascara eyeliner eyeshadow"
+ },
+ {
+  "code": "3304.30",
+  "description": "Manicure or pedicure preparations",
+  "keywords": "nail polish"
+ },
+ {
+  "code": "3304.91",
+  "description": "Powders, whether or not compressed",
+  "keywords": "face powder"
+ },
+ {
+  "code": "3304.99",
+  "description": "Other beauty, make-up and skin-care preparations",
+  "keywords": "cream lotion skincare foundation sunscreen serum moisturiser"
+ },
+ {
+  "code": "3305.10",
+  "description": "Shampoos",
+  "keywords": "shampoo"
+ },
+ {
+  "code": "3305.90",
+  "description": "Other preparations for use on the hair",
+  "keywords": "conditioner hair cream relaxer hair oil gel"
+ },
+ {
+  "code": "3306.10",
+  "description": "Dentifrices",
+  "keywords": "toothpaste"
+ },
+ {
+  "code": "3307.20",
+  "description": "Personal deodorants and antiperspirants",
+  "keywords": "deodorant antiperspirant"
+ },
+ {
+  "code": "3401.11",
+  "description": "Soap for toilet use, in bars or cakes",
+  "keywords": "soap bar soap"
+ },
+ {
+  "code": "3401.30",
+  "description": "Organic surface-active products for washing the skin",
+  "keywords": "body wash liquid soap shower gel"
+ },
+ {
+  "code": "3402.50",
+  "description": "Washing and cleaning preparations put up for retail sale",
+  "keywords": "detergent washing powder"
+ },
+ {
+  "code": "3924.10",
+  "description": "Tableware and kitchenware of plastics",
+  "keywords": "plastic containers food storage"
+ },
+ {
+  "code": "3926.90",
+  "description": "Other articles of plastics",
+  "keywords": "phone case plastic articles"
+ },
+ {
+  "code": "4011.10",
+  "description": "New pneumatic tyres of rubber, for motor cars",
+  "keywords": "car tyres tires"
+ },
+ {
+  "code": "4015.12",
+  "description": "Gloves of vulcanised rubber for medical, surgical or dental use",
+  "keywords": "medical gloves examination gloves"
+ },
+ {
+  "code": "4202.11",
+  "description": "Trunks, suitcases and briefcases with outer surface of leather",
+  "keywords": "leather suitcase briefcase"
+ },
+ {
+  "code": "4202.12",
+  "description": "Trunks, suitcases, briefcases and school bags with outer surface of plastics or textile",
+  "keywords": "suitcase luggage trolley school bag"
+ },
+ {
+  "code": "4202.21",
+  "description": "Handbags with outer surface of leather",
+  "keywords": "leather handbag purse"
+ },
+ {
+  "code": "4202.22",
+  "description": "Handbags with outer surface of plastic sheeting or textile",
+  "keywords": "handbag tote bag"
+ },
+ {
+  "code": "4202.31",
+  "description": "Wallets and articles carried in the pocket, outer surface of leather",
+  "keywords": "wallet card holder"
+ },
+ {
+  "code": "4202.92",
+  "description": "Travel bags, sports bags and backpacks with outer surface of plastic sheeting or textile",
+  "keywords": "backpack duffel bag gym bag travel bag"
+ },
+ {
+  "code": "4203.30",
+  "description": "Belts and bandoliers of leather",
+  "keywords": "belt leather belt"
+ },
+ {
+  "code": "4819.10",
+  "description": "Cartons and boxes of corrugated paper",
+  "keywords": "carton box packaging"
+ },
+ {
+  "code": "4820.10",
+  "description": "Registers, notebooks and diaries",
+  "keywords": "notebook diary planner"
+ },
+ {
+  "code": "4901.99",
+  "description": "Printed books, brochures and leaflets",
+  "keywords": "books textbook novel"
+ },
+ {
+  "code": "4911.10",
+  "description": "Trade advertising material and catalogues",
+  "keywords": "flyers catalogue brochure"
+ },
+ {
+  "code": "4911.99",
+  "description": "Other printed matter",
+  "keywords": "printed documents certificates"
+ },
+ {
+  "code": "5208.52",
+  "description": "Woven fabrics of cotton, plain weave, printed, not over 200 g/m2",
+  "keywords": "ankara wax print fabric cotton material"
+ },
+ {
+  "code": "5705.00",
+  "description": "Other carpets and textile floor coverings",
+  "keywords": "rug carpet mat"
+ },
+ {
+  "code": "5804.21",
+  "description": "Lace in the piece, machine-made, of man-made fibres",
+  "keywords": "lace fabric"
+ },
+ {
+  "code": "6104.43",
+  "description": "Women's dresses, knitted, of synthetic fibres",
+  "keywords": "bodycon dress knitted women"
+ },
+ {
+  "code": "6105.10",
+  "description": "Men's shirts, knitted, of cotton",
+  "keywords": "polo shirt men"
+ },
+ {
+  "code": "6107.11",
+  "description": "Men's underpants and briefs, knitted, of cotton",
+  "keywords": "boxers briefs underwear men"
+ },
+ {
+  "code": "6108.22",
+  "description": "Women's briefs and panties, knitted, of man-made fibres",
+  "keywords": "underwear panties briefs women"
+ },
+ {
+  "code": "6109.10",
+  "description": "T-shirts, singlets and vests, knitted, of cotton",
+  "keywords": "t-shirt tshirt tee singlet vest top"
+ },
+ {
+  "code": "6109.90",
+  "description": "T-shirts, singlets and vests, knitted, of other textiles",
+  "keywords": "polyester t-shirt jersey top"
+ },
+ {
+  "code": "6110.20",
+  "description": "Jerseys, pullovers, cardigans and sweatshirts, knitted, of cotton",
+  "keywords": "sweater hoodie sweatshirt cardigan pullover"
+ },
+ {
+  "code": "6110.30",
+  "description": "Jerseys, pullovers, cardigans and sweatshirts, knitted, of man-made fibres",
+  "keywords": "fleece hoodie sweater polyester"
+ },
+ {
+  "code": "6112.41",
+  "description": "Women's swimwear, knitted, of synthetic fibres",
+  "keywords": "swimsuit bikini swimwear"
+ },
+ {
+  "code": "6115.95",
+  "description": "Socks and other hosiery, knitted, of cotton",
+  "keywords": "socks"
+ },
+ {
+  "code": "6117.10",
+  "description": "Shawls, scarves, mufflers and veils, knitted",
+  "keywords": "scarf shawl muffler veil hijab"
+ },
+ {
+  "code": "6201.40",
+  "description": "Men's coats, jackets and windbreakers, not knitted, of man-made fibres",
+  "keywords": "jacket coat anorak windbreaker men"
+ },
+ {
+  "code": "6202.40",
+  "description": "Women's coats, jackets and windbreakers, not knitted, of man-made fibres",
+  "keywords": "jacket coat women"
+ },
+ {
+  "code": "6203.42",
+  "description": "Men's trousers, breeches and shorts, not knitted, of cotton",
+  "keywords": "jeans trousers chinos shorts denim men"
+ },
+ {
+  "code": "6204.42",
+  "description": "Women's dresses, not knitted, of cotton",
+  "keywords": "dress gown women cotton"
+ },
+ {
+  "code": "6204.43",
+  "description": "Women's dresses, not knitted, of synthetic fibres",
+  "keywords": "dress gown women polyester"
+ },
+ {
+  "code": "6204.62",
+  "description": "Women's trousers, breeches and shorts, not knitted, of cotton",
+  "keywords": "jeans trousers shorts denim women"
+ },
+ {
+  "code": "6205.20",
+  "description": "Men's shirts, not knitted, of cotton",
+  "keywords": "shirt dress shirt men cotton"
+ },
+ {
+  "code": "6206.40",
+  "description": "Women's blouses and shirts, not knitted, of man-made fibres",
+  "keywords": "blouse top shirt women"
+ },
+ {
+  "code": "6212.10",
+  "description": "Brassieres",
+  "keywords": "bra brassiere lingerie"
+ },
+ {
+  "code": "6214.10",
+  "description": "Shawls, scarves and veils, not knitted, of silk",
+  "keywords": "silk scarf"
+ },
+ {
+  "code": "6301.40",
+  "description": "Blankets and travelling rugs of synthetic fibres",
+  "keywords": "blanket throw"
+ },
+ {
+  "code": "6302.21",
+  "description": "Bed linen, printed, of cotton",
+  "keywords": "bedsheet bed sheet duvet cover pillowcase"
+ },
+ {
+  "code": "6302.60",
+  "description": "Toilet and kitchen linen of terry towelling, of cotton",
+  "keywords": "towel bath towel"
+ },
+ {
+  "code": "6303.92",
+  "description": "Curtains and blinds, not knitted, of synthetic fibres",
+  "keywords": "curtains drapes blinds"
+ },
+ {
+  "code": "6305.33",
+  "description": "Sacks and bags of polyethylene or polypropylene strip",
+  "keywords": "sack bag woven polypropylene"
+ },
+ {
+  "code": "6307.90",
+  "description": "Other made-up textile articles, including face masks",
+  "keywords": "face mask textile article"
+ },
+ {
+  "code": "6402.20",
+  "description": "Footwear with upper straps attached to the sole by plugs",
+  "keywords": "flip flops"
+ },
+ {
+  "code": "6402.99",
+  "description": "Other footwear with outer soles and uppers of rubber or plastics",
+  "keywords": "sandals slippers slides crocs"
+ },
+ {
+  "code": "6403.91",
+  "description": "Footwear with leather uppers, covering the ankle",
+  "keywords": "leather boots ankle boots"
+ },
+ {
+  "code": "6403.99",
+  "description": "Other footwear with leather uppers",
+  "keywords": "leather shoes loafers heels"
+ },
+ {
+  "code": "6404.11",
+  "description": "Sports footwear with textile uppers",
+  "keywords": "sneakers trainers running shoes"
+ },
+ {
+  "code": "6404.19",
+  "description": "Other footwear with textile uppers",
+  "keywords": "canvas shoes"
+ },
+ {
+  "code": "6505.00",
+  "description": "Hats and other headgear, knitted or made up from textile",
+  "keywords": "cap hat beanie headwear"
+ },
+ {
+  "code": "6506.10",
+  "description": "Safety headgear",
+  "keywords": "helmet safety helmet"
+ },
+ {
+  "code": "6704.11",
+  "description": "Complete wigs of synthetic textile materials",
+  "keywords": "wig synthetic wig"
+ },
+ {
+  "code": "6704.19",
+  "description": "False beards, eyebrows, hair pieces and extensions of synthetic textile materials",
+  "keywords": "braiding hair attachment synthetic extensions lashes"
+ },
+ {
+  "code": "6704.20",
+  "description": "Wigs, false beards, hair extensions and the like, of human hair",
+  "keywords": "human hair wig bundles extensions weave"
+ },
+ {
+  "code": "6911.10",
+  "description": "Tableware and kitchenware of porcelain or china",
+  "keywords": "plates dishes porcelain"
+ },
+ {
+  "code": "6912.00",
+  "description": "Ceramic tableware and kitchenware, other than porcelain",
+  "keywords": "ceramic mug plate"
+ },
+ {
+  "code": "7013.37",
+  "description": "Other drinking glasses",
+  "keywords": "drinking glass cups"
+ },
+ {
+  "code": "7113.11",
+  "description": "Jewellery of silver",
+  "keywords": "silver jewellery ring necklace"
+ },
+ {
+  "code": "7113.19",
+  "description": "Jewellery of other precious metal",
+  "keywords": "gold jewellery ring necklace earrings"
+ },
+ {
+  "code": "7117.19",
+  "description": "Imitation jewellery of base metal",
+  "keywords": "fashion jewellery costume jewellery"
+ },
+ {
+  "code": "7117.90",
+  "description": "Other imitation jewellery",
+  "keywords": "beads beaded jewellery"
+ },
+ {
+  "code": "7318.15",
+  "description": "Other screws and bolts",
+  "keywords": "screws bolts"
+ },
+ {
+  "code": "7323.93",
+  "description": "Table, kitchen or household articles of stainless steel",
+  "keywords": "pot pan cookware stainless steel"
+ },
+ {
+  "code": "7615.10",
+  "description": "Table, kitchen or household articles of aluminium",
+  "keywords": "aluminium pot"
+ },
+ {
+  "code": "8205.59",
+  "description": "Other hand tools",
+  "keywords": "hand tools"
+ },
+ {
+  "code": "8215.99",
+  "description": "Spoons, forks and other cutlery articles",
+  "keywords": "spoons forks cutlery"
+ },
+ {
+  "code": "8301.40",
+  "description": "Other locks",
+  "keywords": "padlock door lock"
+ },
+ {
+  "code": "8302.41",
+  "description": "Other mountings and fittings suitable for buildings",
+  "keywords": "door handle hinge fittings"
+ },
+ {
+  "code": "8413.70",
+  "description": "Other centrifugal pumps",
+  "keywords": "water pump"
+ },
+ {
+  "code": "8414.51",
+  "description": "Table, floor, wall or ceiling fans, not over 125 W",
+  "keywords": "fan standing fan"
+ },
+ {
+  "code": "8415.10",
+  "description": "Window or wall air conditioning machines",
+  "keywords": "air conditioner split ac"
+ },
+ {
+  "code": "8418.21",
+  "description": "Household refrigerators, compression-type",
+  "keywords": "fridge refrigerator"
+ },
+ {
+  "code": "8421.23",
+  "description": "Oil or petrol filters for internal combustion engines",
+  "keywords": "oil filter fuel filter"
+ },
+ {
+  "code": "8443.32",
+  "description": "Printers capable of connecting to a computer",
+  "keywords": "printer"
+ },
+ {
+  "code": "8450.11",
+  "description": "Fully-automatic washing machines, not over 10 kg",
+  "keywords": "washing machine"
+ },
+ {
+  "code": "8467.21",
+  "description": "Drills with self-contained electric motor",
+  "keywords": "drill power tool"
+ },
+ {
+  "code": "8471.30",
+  "description": "Portable digital computers not over 10 kg",
+  "keywords": "laptop notebook macbook tablet ipad"
+ },
+ {
+  "code": "8471.50",
+  "description": "Digital processing units",
+  "keywords": "desktop computer cpu tower"
+ },
+ {
+  "code": "8471.60",
+  "description": "Input or output units for computers",
+  "keywords": "keyboard mouse"
+ },
+ {
+  "code": "8471.70",
+  "description": "Storage units for computers",
+  "keywords": "hard drive ssd external drive"
+ },
+ {
+  "code": "8473.30",
+  "description": "Parts and accessories of computers",
+  "keywords": "laptop parts ram memory module"
+ },
+ {
+  "code": "8481.80",
+  "description": "Other taps, cocks and valves",
+  "keywords": "tap valve faucet"
+ },
+ {
+  "code": "8502.11",
+  "description": "Generating sets with diesel engines, not over 75 kVA",
+  "keywords": "diesel generator"
+ },
+ {
+  "code": "8502.20",
+  "description": "Generating sets with spark-ignition engines",
+  "keywords": "petrol generator"
+ },
+ {
+  "code": "8504.40",
+  "description": "Static converters",
+  "keywords": "charger adapter power supply inverter"
+ },
+ {
+  "code": "8506.50",
+  "description": "Lithium primary cells and batteries",
+  "keywords": "lithium coin cell battery"
+ },
+ {
+  "code": "8507.10",
+  "description": "Lead-acid accumulators for starting piston engines",
+  "keywords": "car battery"
+ },
+ {
+  "code": "8507.60",
+  "description": "Lithium-ion accumulators",
+  "keywords": "power bank lithium battery rechargeable battery"
+ },
+ {
+  "code": "8508.11",
+  "description": "Vacuum cleaners not over 1500 W",
+  "keywords": "vacuum cleaner"
+ },
+ {
+  "code": "8509.40",
+  "description": "Food grinders and mixers; fruit or vegetable juice extractors",
+  "keywords": "blender mixer juicer grinder"
+ },
+ {
+  "code": "8510.10",
+  "description": "Shavers",
+  "keywords": "electric shaver"
+ },
+ {
+  "code": "8510.30",
+  "description": "Hair-removing appliances",
+  "keywords": "epilator trimmer"
+ },
+ {
+  "code": "8511.10",
+  "description": "Sparking plugs",
+  "keywords": "spark plug"
+ },
+ {
+  "code": "8513.10",
+  "description": "Portable electric lamps",
+  "keywords": "torch flashlight rechargeable lamp"
+ },
+ {
+  "code": "8516.31",
+  "description": "Hair dryers",
+  "keywords": "hair dryer"
+ },
+ {
+  "code": "8516.32",
+  "description": "Other hair-dressing apparatus",
+  "keywords": "hair straightener flat iron curler"
+ },
+ {
+  "code": "8516.40",
+  "description": "Electric smoothing irons",
+  "keywords": "iron pressing iron"
+ },
+ {
+  "code": "8516.50",
+  "description": "Microwave ovens",
+  "keywords": "microwave"
+ },
+ {
+  "code": "8516.60",
+  "description": "Other ovens, cookers, cooking plates, grillers and roasters",
+  "keywords": "air fryer electric cooker hot plate oven"
+ },
+ {
+  "code": "8516.71",
+  "description": "Coffee or tea makers",
+  "keywords": "coffee maker espresso machine"
+ },
+ {
+  "code": "8516.72",
+  "description": "Toasters",
+  "keywords": "toaster"
+ },
+ {
+  "code": "8516.79",
+  "description": "Other electro-thermic appliances",
+  "keywords": "electric kettle kettle"
+ },
+ {
+  "code": "8517.13",
+  "description": "Smartphones",
+  "keywords": "smartphone phone mobile iphone android samsung"
+ },
+ {
+  "code": "8517.14",
+  "description": "Other telephones for cellular networks",
+  "keywords": "feature phone mobile phone"
+ },
+ {
+  "code": "8517.62",
+  "description": "Machines for the reception, conversion and transmission of data",
+  "keywords": "router modem smartwatch bluetooth adapter"
+ },
+ {
+  "code": "8517.79",
+  "description": "Parts of telephones and other transmission apparatus",
+  "keywords": "phone parts screen replacement"
+ },
+ {
+  "code": "8518.22",
+  "description": "Multiple loudspeakers mounted in the same enclosure",
+  "keywords": "speaker sound system"
+ },
+ {
+  "code": "8518.30",
+  "description": "Headphones and earphones",
+  "keywords": "headphones earbuds earphones airpods headset"
+ },
+ {
+  "code": "8523.51",
+  "description": "Solid-state non-volatile storage devices",
+  "keywords": "flash drive usb stick memory card sd card"
+ },
+ {
+  "code": "8525.89",
+  "description": "Television cameras, digital cameras and video camera recorders",
+  "keywords": "camera digital camera webcam dashcam"
+ },
+ {
+  "code": "8528.52",
+  "description": "Monitors capable of connecting to a computer",
+  "keywords": "monitor computer screen"
+ },
+ {
+  "code": "8528.72",
+  "description": "Television receivers, colour",
+  "keywords": "tv television smart tv"
+ },
+ {
+  "code": "8536.50",
+  "description": "Other switches, not over 1000 V",
+  "keywords": "switch light switch"
+ },
+ {
+  "code": "8536.69",
+  "description": "Plugs and sockets, not over 1000 V",
+  "keywords": "socket plug extension box"
+ },
+ {
+  "code": "8539.52",
+  "description": "Light-emitting diode (LED) lamps",
+  "keywords": "led bulb"
+ },
+ {
+  "code": "8541.43",
+  "description": "Photovoltaic cells assembled in modules",
+  "keywords": "solar panel"
+ },
+ {
+  "code": "8544.42",
+  "description": "Electric conductors fitted with connectors, not over 1000 V",
+  "keywords": "cable usb cable charging cable hdmi"
+ },
+ {
+  "code": "8708.30",
+  "description": "Brakes and servo-brakes and parts",
+  "keywords": "brake pads brake discs"
+ },
+ {
+  "code": "8708.70",
+  "description": "Road wheels and parts and accessories",
+  "keywords": "rims wheels alloy wheels"
+ },
+ {
+  "code": "8708.99",
+  "description": "Other parts and accessories of motor vehicles",
+  "keywords": "car parts auto parts spare parts"
+ },
+ {
+  "code": "8712.00",
+  "description": "Bicycles, not motorised",
+  "keywords": "bicycle bike"
+ },
+ {
+  "code": "8714.10",
+  "description": "Parts and accessories of motorcycles",
+  "keywords": "motorcycle parts okada parts"
+ },
+ {
+  "code": "8715.00",
+  "description": "Baby carriages and parts",
+  "keywords": "stroller pram"
+ },
+ {
+  "code": "9001.30",
+  "description": "Contact lenses",
+  "keywords": "contact lenses"
+ },
+ {
+  "code": "9004.10",
+  "description": "Sunglasses",
+  "keywords": "sunglasses shades"
+ },
+ {
+  "code": "9004.90",
+  "description": "Spectacles, goggles and the like",
+  "keywords": "glasses spectacles goggles frames"
+ },
+ {
+  "code": "9018.90",
+  "description": "Other medical, surgical and dental instruments",
+  "keywords": "medical instrument"
+ },
+ {
+  "code": "9025.19",
+  "description": "Thermometers, not combined with other instruments, other than liquid-filled",
+  "keywords": "digital thermometer"
+ },
+ {
+  "code": "9102.11",
+  "description": "Wrist-watches, battery powered, with mechanical display only",
+  "keywords": "watch analog wristwatch"
+ },
+ {
+  "code": "9102.12",
+  "description": "Wrist-watches, battery powered, with optoelectronic display only",
+  "keywords": "digital watch"
+ },
+ {
+  "code": "9202.90",
+  "description": "Other string musical instruments",
+  "keywords": "acoustic guitar"
+ },
+ {
+  "code": "9207.10",
+  "description": "Keyboard instruments, electric",
+  "keywords": "electric keyboard piano"
+ },
+ {
+  "code": "9207.90",
+  "description": "Other electric musical instruments",
+  "keywords": "electric guitar"
+ },
+ {
+  "code": "9401.20",
+  "description": "Seats of a kind used for motor vehicles",
+  "keywords": "car seat"
+ },
+ {
+  "code": "9401.71",
+  "description": "Upholstered seats with metal frames",
+  "keywords": "office chair sofa chair"
+ },
+ {
+  "code": "9403.60",
+  "description": "Other wooden furniture",
+  "keywords": "wooden furniture table cabinet"
+ },
+ {
+  "code": "9404.21",
+  "description": "Mattresses of cellular rubber or plastics",
+  "keywords": "foam mattress"
+ },
+ {
+  "code": "9503.00",
+  "description": "Toys, dolls, puzzles and scale models",
+  "keywords": "toys doll puzzle lego scooter"
+ },
+ {
+  "code": "9504.50",
+  "description": "Video game consoles and machines",
+  "keywords": "playstation xbox nintendo game console"
+ },
+ {
+  "code": "9505.10",
+  "description": "Articles for Christmas festivities",
+  "keywords": "christmas decorations"
+ },
+ {
+  "code": "9506.62",
+  "description": "Inflatable balls",
+  "keywords": "football basketball ball"
+ },
+ {
+  "code": "9506.91",
+  "description": "Gymnastics, athletics and fitness equipment",
+  "keywords": "dumbbells treadmill fitness gym equipment"
+ },
+ {
+  "code": "9603.21",
+  "description": "Toothbrushes",
+  "keywords": "toothbrush"
+ },
+ {
+  "code": "9608.10",
+  "description": "Ball-point pens",
+  "keywords": "pen ballpoint"
+ },
+ {
+  "code": "9615.11",
+  "description": "Combs and hair-slides of hard rubber or plastics",
+  "keywords": "comb hair clip"
+ },
+ {
+  "code": "9619.00",
+  "description": "Sanitary towels, tampons, napkins and diapers",
+  "keywords": "diapers nappies sanitary pads"
+ },
+ {
+  "code": "9701.91",
+  "description": "Paintings, drawings and pastels",
+  "keywords": "painting artwork canvas art"
+ }
+]

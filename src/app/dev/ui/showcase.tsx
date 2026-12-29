@@ -9,6 +9,7 @@ import {
   Download,
   Moon,
   Package,
+  PackageSearch,
   Plus,
   Search,
   Sun,
@@ -30,6 +31,7 @@ import { CameraCapture } from "@/components/ui/camera-capture";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox } from "@/components/ui/combobox";
+import { ConfirmHost, confirmDialog, reasonDialog } from "@/components/ui/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import {
   Dialog,
@@ -44,13 +46,17 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Field } from "@/components/ui/field";
+import { DateField, DateTimeField, SelectField } from "@/components/ui/form-fields";
 import { FileDrop, type DroppedFile } from "@/components/ui/file-drop";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { MapView } from "@/components/ui/map-view";
 import { OtpField } from "@/components/ui/otp-field";
 import { PhoneInput, emptyPhone, type PhoneValue } from "@/components/ui/phone-input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioCard, RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { DatePicker } from "@/components/ui/date-picker";
+import { TimePicker } from "@/components/ui/time-picker";
+import { addDays, todayIso, weekdayMon0 } from "@/lib/dates/calendar";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
 import { Scanner } from "@/components/ui/scanner";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -634,6 +640,7 @@ function FormsSection() {
         <Field label="Item description">
           {(p) => <Textarea {...p} placeholder="e.g. 2 cotton shirts, 1 pair of shoes" />}
         </Field>
+        <PickerDemo />
         <div className="flex flex-col gap-4">
           <label className="flex items-center gap-3 text-sm">
             <Checkbox defaultChecked /> I accept the terms
@@ -650,8 +657,130 @@ function FormsSection() {
             </label>
           </RadioGroup>
         </div>
+        <RadioGroup
+          defaultValue="pickup"
+          aria-label="How JMS gets your parcel"
+          className="md:col-span-2 md:grid-cols-2"
+        >
+          <RadioCard value="pickup" title="We collect it" description="A rider picks up from your address." />
+          <RadioCard value="dropoff" title="You drop it off" description="At your nearest JMS office." />
+        </RadioGroup>
       </div>
+      <NativeContractDemo />
     </Section>
+  );
+}
+
+/** The controls that replace native selects, date inputs and browser dialogs, in a real form. */
+function NativeContractDemo() {
+  const [sent, setSent] = React.useState("");
+  const [answer, setAnswer] = React.useState("");
+  return (
+    <div className="grid gap-4 rounded-2xl border bg-card p-5">
+      <ConfirmHost />
+      <form
+        aria-label="Form fields demo"
+        className="grid gap-6 md:grid-cols-2"
+        onReset={() => setSent("")}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSent([...new FormData(e.currentTarget)].map(([k, v]) => `${k}=${String(v)}`).join("&"));
+        }}
+      >
+        <Field label="Vehicle type" required>
+          {(p) => (
+            <SelectField id={p.id} name="vehicle" required defaultValue="">
+              <option value="">Choose a vehicle</option>
+              <option value="bike">Motorcycle</option>
+              <option value="van">Van</option>
+              <option value="truck" disabled>
+                Truck
+              </option>
+            </SelectField>
+          )}
+        </Field>
+        <Field label="Status filter">
+          {(p) => (
+            <SelectField id={p.id} name="status">
+              <option value="">All statuses</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+            </SelectField>
+          )}
+        </Field>
+        <Field label="Collection date">{(p) => <DateField id={p.id} name="date" required />}</Field>
+        <Field label="Happened at">{(p) => <DateTimeField id={p.id} name="at" defaultValue="2026-12-29T09:30" />}</Field>
+        <div className="flex flex-wrap gap-3 md:col-span-2">
+          <Button type="submit">Send demo form</Button>
+          <Button type="reset" variant="outline">
+            Reset demo form
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () =>
+              setAnswer(
+                String(await confirmDialog({ title: "Delete this address?", description: "You can't undo this.", confirmLabel: "Delete", danger: true })),
+              )
+            }
+          >
+            Ask to confirm
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => setAnswer((await reasonDialog({ title: "Cancel this job?", confirmLabel: "Cancel job" })) ?? "dismissed")}
+          >
+            Ask for a reason
+          </Button>
+        </div>
+      </form>
+      <p className="text-sm text-muted-foreground">
+        Sent: <output data-testid="demo-sent">{sent}</output>
+        <br />
+        Answer: <output data-testid="demo-answer">{answer}</output>
+      </p>
+    </div>
+  );
+}
+
+function PickerDemo() {
+  const [date, setDate] = React.useState<string | undefined>();
+  const [time, setTime] = React.useState<string | undefined>();
+  const today = todayIso();
+  return (
+    <>
+      <Field label="Pickup date" hint="Next 30 days. Sundays are disabled to demo a business rule.">
+        {(p) => (
+          <DatePicker
+            id={p.id}
+            aria-describedby={p["aria-describedby"]}
+            value={date}
+            onChange={setDate}
+            min={today}
+            max={addDays(today, 30)}
+            isDisabled={(iso) => weekdayMon0(iso) === 6}
+            presets={[
+              { label: "Today", days: 0 },
+              { label: "Tomorrow", days: 1 },
+            ]}
+            clearable
+          />
+        )}
+      </Field>
+      <Field label="Pickup time" hint="08:00 to 18:00 every 30 minutes; 12:30 disabled to demo a full slot.">
+        {(p) => (
+          <TimePicker
+            id={p.id}
+            aria-describedby={p["aria-describedby"]}
+            value={time}
+            onChange={setTime}
+            isDisabled={(t) => t === "12:30"}
+            clearable
+          />
+        )}
+      </Field>
+    </>
   );
 }
 
@@ -865,15 +994,13 @@ function FeedbackSection() {
     <Section id="feedback" title="Empty, error, loading">
       <div className="grid gap-4 md:grid-cols-2">
         <EmptyState
-          variant="no-shipments"
-          size={160}
+          icon={<PackageSearch />}
           title="No shipments yet"
           description="When you book a delivery it will appear here."
           action={<Button size="sm">Send a package</Button>}
         />
         <EmptyState
-          variant="500"
-          size={160}
+          tone="error"
           title="We couldn't load your shipments"
           description="Check your connection and try again."
           action={
@@ -921,13 +1048,7 @@ function TimelineSection() {
             <SkeletonTimeline />
           </LoadingRegion>
           <p className="text-sm font-medium">Empty state</p>
-          <EmptyState
-            variant="no-active-shipments"
-            size={160}
-            title="No tracking events yet"
-            description="Events appear once your parcel is collected."
-            compact
-          />
+          <EmptyState title="No tracking events yet" description="Events appear once your parcel is collected." />
         </div>
       </div>
     </Section>

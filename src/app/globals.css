@@ -51,7 +51,12 @@
   --input: #cfd7e6;
   --ring: var(--blue-500);
 
-  --sidebar: var(--white);
+  /* Portal surfaces: a tinted rail, a white canvas, and a soft tile for filled cards. */
+  --ink-from: var(--navy-950);
+  --ink-mid: var(--blue-800);
+  --canvas: var(--white);
+  --tile: var(--slate-50);
+  --sidebar: #e9eef7;
   --sidebar-foreground: var(--slate-900);
   --sidebar-primary: var(--blue-700);
   --sidebar-primary-foreground: var(--white);
@@ -66,6 +71,10 @@
   --chart-3: var(--blue-500);
   --chart-4: var(--green-800);
   --chart-5: var(--slate-400);
+  /* Dashboard marks, checked for colour-blind separation and 3:1 contrast on each surface. */
+  --mark: var(--blue-600);
+  --mark-quiet: #7189c2;
+  --mark-alert: #c27a00;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -95,7 +104,15 @@
   --input: #263a6e;
   --ring: #6d8ff5;
 
-  --sidebar: var(--navy-950);
+  --ink-from: #15296a;
+  --ink-mid: var(--blue-700);
+  --canvas: #0c1836;
+  --tile: #0e1d42;
+  --mark: #4f7cf0;
+  --mark-quiet: #5f78b8;
+  --mark-alert: #c98500;
+
+  --sidebar: #040b1e;
   --sidebar-foreground: #eef2fa;
   --sidebar-primary: #4f7cf0;
   --sidebar-primary-foreground: var(--navy-950);
@@ -148,6 +165,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-canvas: var(--canvas);
+  --color-tile: var(--tile);
+  --color-mark: var(--mark);
+  --color-mark-quiet: var(--mark-quiet);
+  --color-mark-alert: var(--mark-alert);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -163,9 +185,10 @@
   --color-chart-5: var(--chart-5);
 
   /* Typography (variables are set by next/font in the root layout). */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter-ext), var(--font-inter-accents), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta-ext), var(--font-jakarta-accents), var(--font-jakarta), var(--font-inter-ext), var(--font-inter-accents), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* JetBrains Mono has no ₦: Inter supplies it before the system font would. */
+  --font-mono: var(--font-jetbrains-ext), var(--font-jetbrains-accents), var(--font-inter-ext), var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 
   /* Fluid type scale */
   --text-hero: clamp(2.5rem, 6vw, 5.25rem);
@@ -294,6 +317,43 @@
   font-feature-settings: normal;
 }
 
+/* The one saturated surface on a dashboard: navy deepening into brand blue. White text passes
+   AA across the whole gradient. */
+@utility ink-panel {
+  color: var(--white);
+  background-color: var(--navy-900);
+  background-image: linear-gradient(160deg, var(--ink-from) 0%, var(--ink-mid) 65%, var(--blue-600) 100%);
+}
+
+/* Active sidebar tab: joins the page canvas, with an inverse curve above and below. */
+@utility rail-tab {
+  background-color: var(--canvas);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+  &::before {
+    bottom: 100%;
+    background: radial-gradient(circle at 0 0, transparent 17.5px, var(--canvas) 18px);
+  }
+  &::after {
+    top: 100%;
+    background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--canvas) 18px);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility text-balance {
   text-wrap: balance;
 }
@@ -327,152 +387,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* Shared palette for inline empty-state SVGs. Dark-safe fills are resolved at render time. */
-.empty-state-illustration {
-  --es-blue: #1b3fa0;
-  --es-light: #dce6ff;
-  --es-ink: #0a1a3f;
-  --es-gold: #f2a900;
-  --es-gold-light: #fff4d1;
-  --es-white: #ffffff;
-  --es-slate: #94a0b8;
-  --es-danger: #dc2626;
-  --es-shadow: rgb(10 26 63 / 0.12);
-  display: block;
-  max-width: 100%;
-  overflow: visible;
-}
-
-.dark .empty-state-illustration {
-  --es-blue: #7a9cff;
-  --es-light: #253a70;
-  --es-ink: #e5ecff;
-  --es-gold: #ffc21a;
-  --es-gold-light: #493911;
-  --es-white: #132247;
-  --es-slate: #8997b5;
-  --es-danger: #ff7777;
-  --es-shadow: rgb(0 0 0 / 0.36);
-}
-
-.es-float,
-.es-bob,
-.es-sway,
-.es-bounce,
-.es-pulse,
-.es-glow,
-.es-sweep,
-.es-route,
-.es-dash,
-.es-drop,
-.es-slide,
-.es-scan,
-.es-turn,
-.es-jump,
-.es-confetti,
-.es-drive,
-.es-radar,
-.es-shake,
-.es-steam,
-.es-signal,
-.es-dot,
-.es-shimmer,
-.es-grow-bars,
-.es-refresh-drop {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.es-float { animation: es-float 4.4s ease-in-out infinite; }
-.es-bob { animation: es-bob 4.1s ease-in-out infinite; }
-.es-sway { animation: es-sway 5.2s ease-in-out infinite; }
-.es-bounce { animation: es-bounce 4s ease-in-out infinite; }
-.es-pulse { animation: es-pulse 4.8s ease-in-out infinite; }
-.es-glow { animation: es-glow 5s ease-in-out infinite; }
-.es-sweep { animation: es-sweep 5.5s ease-in-out infinite; }
-.es-route { animation: es-route 4.5s ease-in-out infinite; }
-.es-dash { animation: es-dash 5s linear infinite; }
-.es-drop { animation: es-drop 4.8s ease-in-out infinite; }
-.es-slide { animation: es-slide 5s ease-in-out infinite; }
-.es-scan { animation: es-scan 4.8s ease-in-out infinite; }
-.es-turn { animation: es-turn 5.2s ease-in-out infinite; }
-.es-jump { animation: es-jump 5.5s ease-in-out infinite; }
-.es-confetti { animation: es-confetti 5.5s ease-out infinite; transform-origin: center; }
-.es-drive { animation: es-drive 5.6s ease-in-out infinite; }
-.es-radar { animation: es-radar 4.8s ease-out infinite; transform-origin: center; }
-.es-delay { animation-delay: 1.6s; }
-.es-shake { animation: es-shake 5s ease-in-out infinite; }
-.es-steam { animation: es-steam 4.6s ease-in-out infinite; }
-.es-signal { animation: es-signal 4.6s ease-in-out infinite; }
-.es-dot { animation: es-dot 1.8s ease-in-out infinite; transform-origin: center; }
-.es-dot-2 { animation-delay: 180ms; }
-.es-dot-3 { animation-delay: 360ms; }
-.es-shimmer { animation: es-shimmer 3.6s ease-in-out infinite; transform-origin: left center; }
-.es-delay-2 { animation-delay: 800ms; }
-.es-grow-bars { animation: es-grow-bars 4.8s ease-in-out infinite; transform-origin: center bottom; }
-.es-refresh-drop { animation: es-refresh-drop 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; transform-origin: center; }
-
-@keyframes es-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@keyframes es-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes es-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg); } }
-@keyframes es-bounce { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-7px); } 70% { transform: translateY(1px); } }
-@keyframes es-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.045); opacity: .86; } }
-@keyframes es-glow { 0%, 100% { opacity: .38; transform: scale(.97); } 50% { opacity: .72; transform: scale(1.03); } }
-@keyframes es-sweep { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-7px, 3px) rotate(-4deg); } }
-@keyframes es-route { 0%, 100% { stroke-dashoffset: 0; opacity: .85; } 50% { stroke-dashoffset: -18; opacity: .35; } }
-@keyframes es-dash { to { stroke-dashoffset: -28; } }
-@keyframes es-drop { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(8px); } }
-@keyframes es-slide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-@keyframes es-scan { 0%, 100% { transform: translateY(0); opacity: .7; } 50% { transform: translateY(45px); opacity: 1; } }
-@keyframes es-turn { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
-@keyframes es-jump { 0%, 84%, 100% { transform: translateY(0); } 89% { transform: translateY(-13px); } 94% { transform: translateY(2px); } }
-@keyframes es-confetti { 0%, 74%, 100% { opacity: 0; transform: translateY(4px) scale(.75); } 78%, 90% { opacity: 1; transform: translateY(-6px) scale(1); } }
-@keyframes es-drive { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
-@keyframes es-radar { 0% { transform: scale(.65); opacity: .45; } 100% { transform: scale(1.18); opacity: 0; } }
-@keyframes es-shake { 0%, 90%, 100% { transform: translateX(0); } 92% { transform: translateX(-3px); } 94% { transform: translateX(3px); } 96% { transform: translateX(-2px); } }
-@keyframes es-steam { 0%, 100% { opacity: .3; transform: translateY(3px); } 50% { opacity: .9; transform: translateY(-3px); } }
-@keyframes es-signal { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-@keyframes es-dot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-@keyframes es-shimmer { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
-@keyframes es-grow-bars { 0%, 100% { transform: scaleY(.94); } 50% { transform: scaleY(1); } }
-@keyframes es-refresh-drop { 0%, 68%, 100% { transform: translateY(0); } 75% { transform: translateY(8px); } 82% { transform: translateY(-2px); } 90% { transform: translateY(1px); } }
-
-.skeleton-shimmer {
-  background-image: linear-gradient(90deg, var(--muted) 0%, var(--secondary) 45%, var(--muted) 100%);
-  background-size: 800px 100%;
-  animation: shimmer 1.8s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .es-float,
-  .es-bob,
-  .es-sway,
-  .es-bounce,
-  .es-pulse,
-  .es-glow,
-  .es-sweep,
-  .es-route,
-  .es-dash,
-  .es-drop,
-  .es-slide,
-  .es-scan,
-  .es-turn,
-  .es-jump,
-  .es-confetti,
-  .es-drive,
-  .es-radar,
-  .es-shake,
-  .es-steam,
-  .es-signal,
-  .es-dot,
-  .es-shimmer,
-  .es-grow-bars,
-  .es-refresh-drop,
-  .skeleton-shimmer {
-    animation: none !important;
-    transform: none !important;
   }
 }

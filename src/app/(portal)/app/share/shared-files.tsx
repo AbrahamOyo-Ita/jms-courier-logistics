@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ImageIcon } from "lucide-react";
 
 import { extractTrackingId } from "@/lib/tracking/tracking-id";
 import { Button } from "@/components/ui/button";
@@ -65,11 +66,9 @@ export function SharedFiles({
       ) : null}
       {files === null ? null : files.length === 0 ? (
         <EmptyState
-          variant="no-receive"
-          size={160}
+          icon={<ImageIcon />}
           title="Nothing to show"
           description="No images were received. Share photos to JMS from your gallery to see them here."
-          compact
         />
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

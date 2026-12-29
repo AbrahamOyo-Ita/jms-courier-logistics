@@ -20,10 +20,15 @@ test.describe("portal app shell", () => {
   });
 
   test("every portal renders its shell with notifications bell", async ({ page }) => {
-    for (const path of ["/app", "/biz", "/rider", "/partner", "/admin"]) {
+    for (const path of ["/app", "/biz", "/rider", "/partner", "/driver", "/operator", "/admin"]) {
       await page.goto(path);
-      await expect(page.getByRole("link", { name: "Notifications" })).toBeVisible();
+      const bell = page.locator('a[data-slot="icon-button"][aria-label="Notifications"]');
+      await expect(bell).toBeVisible();
       await expect(page.locator("main#main")).toBeVisible();
+      // The bell must open a real page in every portal, not a 404.
+      const opened = await page.goto((await bell.getAttribute("href"))!);
+      expect(opened?.status(), `${path} notifications`).toBe(200);
+      await expect(page.getByRole("heading", { name: "Notifications" }).first()).toBeVisible();
     }
   });
 });

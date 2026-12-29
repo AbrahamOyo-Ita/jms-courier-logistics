@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "operations-coordinator",
+    "title": "Operations Coordinator",
+    "team": "Operations",
+    "location": "[PLACEHOLDER: location]",
+    "employmentType": "Full-time",
+    "summary": "Sample role to show the layout. JMS supplies real openings through the CMS.",
+    "responsibilities": [
+      "Plan daily pickups and deliveries with riders and partner fleets.",
+      "Resolve exceptions such as failed delivery attempts and address issues.",
+      "Keep every shipment's tracking timeline accurate and up to date."
+    ],
+    "requirements": [
+      "Experience in dispatch, logistics or operations.",
+      "Calm, clear communication by phone and in writing.",
+      "Comfortable working with spreadsheets and web tools."
+    ],
+    "postedAt": "2026-12-13",
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "slug": "customer-support-agent",
+    "title": "Customer Support Agent",
+    "team": "Customer Experience",
+    "location": "[PLACEHOLDER: location]",
+    "employmentType": "Full-time",
+    "summary": "Sample role to show the layout. JMS supplies real openings through the CMS.",
+    "responsibilities": [
+      "Answer tracking, booking and billing questions by phone, WhatsApp and email.",
+      "Open and follow up claims and delivery issues until they are resolved.",
+      "Share patterns in customer feedback with the operations team."
+    ],
+    "requirements": [
+      "Customer service experience.",
+      "Excellent written and spoken English; other Nigerian languages are a plus.",
+      "Patience and attention to detail."
+    ],
+    "postedAt": "2026-12-13",
+    "isActive": true,
+    "placeholder": true
+  }
+]

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.describe("home page", () => {
   test("has 20 sections and no horizontal overflow", async ({ page }) => {
@@ -45,12 +45,14 @@ test.describe("home page", () => {
   test("quick quote: only serviceable destinations, priced through the engine", async ({ page }) => {
     await page.goto("/#quote");
     const form = page.getByRole("form", { name: "Get a quote" });
-    await expect(form.getByLabel("Pickup city")).toHaveValue("calabar");
-    await form.getByLabel("Destination country").selectOption("NG");
-    const options = await form.getByLabel("Destination city").locator("option").allTextContents();
-    expect(options.join(" ")).toContain("Lagos");
-    expect(options.join(" ")).not.toContain("Accra");
-    await form.getByLabel("Destination city").selectOption("lagos");
+    await choose(page, form, "Pickup country", "Nigeria");
+    await choose(page, form, "Pickup city", "Calabar");
+    await choose(page, form, "Destination country", "Nigeria");
+    await form.getByRole("combobox", { name: "Destination city" }).click();
+    const options = (await page.getByRole("option").allTextContents()).join(" ");
+    expect(options).toContain("Lagos");
+    expect(options).not.toContain("Accra");
+    await page.getByRole("option", { name: /^Lagos/ }).click();
     await form.getByLabel("Weight (kg)").fill("2");
     await form.getByLabel("Length (cm)").fill("30");
     await form.getByLabel("Width (cm)").fill("20");
@@ -66,9 +68,10 @@ test.describe("home page", () => {
   test("quick quote: Lagos reaches Accra with customs-inclusive international tiers", async ({ page }) => {
     await page.goto("/#quote");
     const form = page.getByRole("form", { name: "Get a quote" });
-    await form.getByLabel("Pickup city").selectOption("lagos");
-    await form.getByLabel("Destination country").selectOption("GH");
-    await form.getByLabel("Destination city").selectOption("accra");
+    await choose(page, form, "Pickup country", "Nigeria");
+    await choose(page, form, "Pickup city", "Lagos");
+    await choose(page, form, "Destination country", "Ghana");
+    await choose(page, form, "Destination city", "Accra");
     for (const [label, v] of [
       ["Weight (kg)", "5"],
       ["Length (cm)", "40"],
@@ -91,6 +94,7 @@ test.describe("home page", () => {
     await page.goto("/#quote");
     await page.getByRole("button", { name: "Don't see your city?" }).click();
     const form = page.getByRole("form", { name: "Notify me when a route opens" });
+    await form.getByLabel("From (city)").fill("Lagos");
     await form.getByLabel("To (city)").fill("London");
     await form.getByLabel("Email").fill("someone@example.com");
     await form.getByRole("button", { name: "Notify me" }).click();
@@ -163,3 +167,12 @@ test.describe("marketing header", () => {
     await expect(sheet.getByRole("link", { name: "Track Package" })).toBeVisible();
   });
 });
+
+/** Picks an option in one of the custom (Radix) selects by its visible label. */
+async function choose(page: Page, scope: Locator, label: string, option: string) {
+  const trigger = scope.getByRole("combobox", { name: label });
+  if (((await trigger.textContent()) ?? "").trim().startsWith(option)) return;
+  await trigger.click();
+  await page.getByRole("option", { name: new RegExp(`^${option}`) }).click();
+  await expect(trigger).toContainText(option);
+}

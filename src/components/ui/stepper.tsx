@@ -22,7 +22,7 @@ type StepperProps = {
  * "Step 3 of 8 · Label" plus a progress bar, so it never overflows at 360px.
  */
 function Stepper({ steps, current, onStepClick, orientation = "horizontal", className }: StepperProps) {
-  const pct = steps.length > 1 ? (current / (steps.length - 1)) * 100 : 100;
+  const pct = steps.length ? ((current + 1) / steps.length) * 100 : 100;
   const currentStep = steps[current];
 
   return (

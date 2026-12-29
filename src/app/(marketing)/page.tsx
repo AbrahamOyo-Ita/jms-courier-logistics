@@ -42,7 +42,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: { absolute: `${brand.name} | ${brand.tagline}` },
   description:
-    "Courier and logistics from Calabar: local delivery, nationwide parcel delivery across Nigeria, and international shipping. Get an instant quote and track every step.",
+    "Global logistics by road, air and sea: local delivery, nationwide parcel delivery across Nigeria, and international shipping. Get an instant quote and track every step.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -140,8 +140,8 @@ export default async function HomePage() {
               headingId="services-heading"
               tone="dark"
               eyebrow="Our services"
-              title="Everything you need to move goods."
-              highlight={["move goods"]}
+              title="Everything you need to move goods and people."
+              highlight={["goods and people"]}
             />
             <Suspense>
               <ServicesCarousel />

@@ -6,11 +6,13 @@ import { z } from "zod";
 import { newsletterSchema, routeInterestSchema, type FormActionResult } from "@/lib/marketing/schemas";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { limitKey, PUBLIC_FORM_LIMITS, overLimit } from "@/server/security/rate-limit";
+import { requestMeta } from "@/server/security/request-meta";
 
 /**
  * Public marketing forms. Writes go through the service role because the tables have
  * no public policies. Without a database we say so plainly instead of pretending the
- * signup worked. Rate limiting is added with the shared limiter in Phase 2.
+ * signup worked. Rate-limited per connection.
  */
 
 const UNAVAILABLE: FormActionResult = {
@@ -25,10 +27,15 @@ function canWrite(): boolean {
 /** Untyped until `pnpm db:types` is run against a database with the Phase 1A migration. */
 const db = () => getSupabaseAdminClient() as unknown as SupabaseClient;
 
+const listLimit = async () =>
+  overLimit([limitKey("signup-list-ip", (await requestMeta()).ip), PUBLIC_FORM_LIMITS.signupListPerIp]);
+
 export async function subscribeToNewsletter(input: unknown): Promise<FormActionResult> {
   const parsed = newsletterSchema.safeParse(input);
   if (!parsed.success) return { status: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
   if (!canWrite()) return UNAVAILABLE;
+  const over = await listLimit();
+  if (over) return { status: "error", message: over };
   const { error } = await db()
     .from("newsletter_subscribers")
     .upsert({ email: parsed.data.email, source: "footer" }, { onConflict: "email", ignoreDuplicates: true });
@@ -43,6 +50,8 @@ export async function registerRouteInterest(input: unknown): Promise<FormActionR
   const parsed = routeInterestSchema.safeParse(input);
   if (!parsed.success) return { status: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
   if (!canWrite()) return UNAVAILABLE;
+  const over = await listLimit();
+  if (over) return { status: "error", message: over };
   const { email, originCity, destinationCity } = parsed.data;
   const { error } = await db().from("route_interest").upsert(
     { email, origin_city: originCity, destination_city: destinationCity },

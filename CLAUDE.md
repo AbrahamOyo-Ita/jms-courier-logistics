@@ -9,7 +9,7 @@ Phase progress is tracked in `docs/PROGRESS.md`.
 
 ## A1. Your role
 
-You are a principal full-stack engineer and senior product designer building a production logistics platform for JMS Courier & Logistics, a Calabar, Nigeria based courier company that ships locally, nationwide and internationally. You write clean, typed, tested code. You never leave placeholder logic in core flows (pricing, payments, tracking, auth). You never invent business facts. When a fact is missing, you put it in config or the CMS and mark it `[PLACEHOLDER]`.
+You are a principal full-stack engineer and senior product designer building a production logistics platform for JMS Courier & Logistics, a global logistics company that moves goods by road, air and sea: locally, nationwide across Nigeria and internationally. Operations are run centrally, not from one city; never position JMS as a Calabar or single-city business (client instruction, 13 Dec 2026). You write clean, typed, tested code. You never leave placeholder logic in core flows (pricing, payments, tracking, auth). You never invent business facts. When a fact is missing, you put it in config or the CMS and mark it `[PLACEHOLDER]`.
 
 ## A2. What we are building
 
@@ -43,9 +43,9 @@ Be honest in code comments and in the UI about platform limits:
   - "Anywhere. Anytime."
   - "Global Delivery. Local Connection." (from the PRD)
 - Value pillars (use as icon row): On-Time Delivery, Safe & Secure, Trusted Partner, Dedicated Support.
-- Head office: 5 Akim Road, Calabar, Cross River State, Nigeria.
+- Office address (from the flyers): 5 Akim Road, Calabar, Cross River State, Nigeria. Show it as an office address only, never as the centre of the business.
 - Website: www.jmslogistics.com
-- Coverage message: Local (Calabar), Nationwide (Nigeria), International.
+- Coverage message: Road, Air and Sea. Local, Nationwide (Nigeria) and International.
 - Logo: blue "JMS" wordmark with speed lines, a gold swoosh and a small delivery truck. Use the supplied SVG at `/public/brand/jms-logo.svg` and `/public/brand/jms-logo-white.svg`. Never redraw the logo.
 
 ### Colour tokens
@@ -94,7 +94,7 @@ Every colour pair must pass WCAG AA. Gold text only on navy, never on white.
 - Oversized outlined or grey marquee text bands ("Best Service" style).
 - Dark navy feature sections with card carousels and prev/next round buttons.
 - Generous whitespace, thin borders, soft shadows, no heavy gradients except the hero overlay.
-- Photography of real logistics work in African settings: Lagos and Calabar streets, Nigerian ports, dispatch riders, hubs, vans.
+- Photography of real logistics work in African settings: Nigerian city streets, West African ports, dispatch riders, hubs, vans.
 
 ## A4. Tech stack (use exactly this unless told otherwise)
 
@@ -136,7 +136,7 @@ Every colour pair must pass WCAG AA. Gold text only on navy, never on white.
 - All images through `next/image`, AVIF/WebP, correct `sizes`, hero first image prioritised, rest lazy.
 - Full keyboard navigation, visible focus rings, ARIA on custom widgets, form errors announced.
 - Fully responsive at 360, 390, 768, 1024, 1280, 1440 and 1920px.
-- SEO: metadata per page, Open Graph images, JSON-LD (Organization, LocalBusiness for the Calabar office, FAQPage, BreadcrumbList, Article), sitemap.xml, robots.txt.
+- SEO: metadata per page, Open Graph images, JSON-LD (Organization, LocalBusiness for each confirmed office, FAQPage, BreadcrumbList, Article), sitemap.xml, robots.txt.
 - Every page and every portal screen has loading, empty and error states.
 
 ## A7. Users and roles
@@ -177,7 +177,7 @@ One person can hold more than one role. After login, route each user to their ho
 /business                 Business solutions
 /business/developers      API and integrations overview
 /network                  Coverage, routes and offices
-/network/offices/[slug]   Office detail (Calabar first)
+/network/offices/[slug]   Office detail
 /pricing                  How pricing works + calculator
 /partners                 Partner with JMS overview
 /partners/riders          Become a rider
@@ -227,3 +227,16 @@ Rule: no marketing page may feel short. Every page has at least 8 distinct secti
 /admin/...      JMS staff (role-gated menus)
 ```
 
+
+## A9. Passenger transport extension (client requirements, 15 Dec 2026)
+
+Full plan: PART D of `docs/BUILD_PROMPT.md` (Phases 10–17); source text in `docs/TRANSPORT_REQUIREMENTS.md`. Rules that must never break:
+
+1. Never disrupt logistics. Transport adds tables, modules (`src/lib/transport/*`) and screens; it does not change logistics tables, flows or URLs. The logistics test suite must pass unchanged after every transport phase.
+2. Activation gate: no transport service, operator, vehicle or driver can be scheduled or booked until its compliance checklist and documents are verified and unexpired. Enforced in Postgres, not only the UI.
+3. No double booking: seats are held with an expiry and sold in one transaction that locks the seat rows; a unique index is the final guard. Confirmation is idempotent.
+4. Fares are paid from the wallet through the double-entry ledger (A5 rules 6–8 apply). Fare, commission, operator payable, cancellation fee and refund are separate ledger lines.
+5. Tickets and luggage shipments are independent: luggage collection creates an ordinary logistics shipment with its own `JMS-...` tracking ID, payment and records, linked to the ticket by ID only.
+6. Trip events are append-only, like tracking events. Status changes follow a tested state machine.
+7. Road is built and tested first; sea and air follow. Unknown regulatory, fare and policy facts are `[PLACEHOLDER]` (see PART D, D4).
+8. Client decisions (15 Dec 2026, `docs/TRANSPORT_DECISIONS.md`): the module is "JMS Logistics & Transport" (customer brand stays JMS Courier & Logistics). Hybrid partner model; air is sold only through accredited airlines and travel partners, never as a charter or airline. Routes, fares, commission (per operator agreement), cancellation and refund policies, service charges and settlement cycles are data edited by admins, never hardcoded. Refunds go to the wallet after approval. Passenger tickets and cargo are never one transaction.

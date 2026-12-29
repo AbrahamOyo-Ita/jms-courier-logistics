@@ -164,8 +164,7 @@ function DataTable<T>({
         </LoadingRegion>
       ) : error ? (
         <EmptyState
-          variant="500"
-          size={160}
+          tone="error"
           title="We couldn't load this list"
           description={error}
           action={
@@ -175,17 +174,12 @@ function DataTable<T>({
               </Button>
             ) : undefined
           }
-          compact
         />
       ) : data.length === 0 ? (
         <EmptyState
-          variant={globalFilter ? "filters-no-match" : "no-shipments"}
-          size={160}
-          title={globalFilter ? undefined : (empty?.title ?? "Nothing here yet")}
-          description={globalFilter ? undefined : empty?.description}
-          action={globalFilter ? undefined : empty?.action}
-          onAction={globalFilter ? () => setGlobalFilter("") : undefined}
-          compact
+          title={empty?.title ?? "Nothing here yet"}
+          description={empty?.description}
+          action={empty?.action}
         />
       ) : (
         <div className="overflow-hidden rounded-2xl border bg-card">

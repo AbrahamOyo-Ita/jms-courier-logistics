@@ -88,7 +88,7 @@ export function CoverageSection({
     );
 
   const activeStates = NIGERIA_STATES.filter((s) => active.has(s.iso)).map((s) => s.name);
-  const summary = `Map of Nigeria and its neighbours. Active coverage in ${activeStates.join(", ")}${ghActive ? ", and Greater Accra in Ghana" : ""}. Head office in Calabar. Coming soon: ${comingSoon.map((c) => c.label).join(", ")}.`;
+  const summary = `Map of Nigeria and its neighbours. Active coverage in ${activeStates.join(", ")}${ghActive ? ", and Greater Accra in Ghana" : ""}. JMS office marked. Coming soon: ${comingSoon.map((c) => c.label).join(", ")}.`;
 
   return (
     <Section labelledBy="coverage-heading" tone="white">
@@ -240,7 +240,7 @@ export function CoverageSection({
                   <span aria-hidden className="size-3 rounded-sm bg-blue-700" /> Active coverage
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden className="size-3 rounded-full bg-gold-500" /> Head office, Calabar
+                  <span aria-hidden className="size-3 rounded-full bg-gold-500" /> JMS office
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span aria-hidden className="h-0.5 w-5 bg-gold-500" /> International corridor
@@ -253,7 +253,7 @@ export function CoverageSection({
             </figcaption>
             {showPlaceholderLabel && headOffice?.approximateLocation ? (
               <Badge variant="placeholder" className="mx-2 h-auto w-fit shrink whitespace-normal">
-                [PLACEHOLDER: head office pin at Calabar city centre until exact location is confirmed]
+                [PLACEHOLDER: office pin at city centre until the exact location is confirmed]
               </Badge>
             ) : null}
           </figure>

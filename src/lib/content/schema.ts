@@ -38,6 +38,8 @@ export const statSchema = z.object({
   sortOrder: z.number().int(),
   isActive: z.boolean(),
   placeholder: z.boolean(),
+  /** Counts itself: the value JMS enters is a baseline, plus live platform activity. */
+  autoSource: z.enum(["delivered_shipments"]).nullable().optional(),
 });
 export type Stat = z.infer<typeof statSchema>;
 
@@ -78,3 +80,41 @@ export const blogPostCardSchema = z.object({
   placeholder: z.boolean(),
 });
 export type BlogPostCard = z.infer<typeof blogPostCardSchema>;
+
+export const milestoneSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  title: z.string(),
+  body: z.string(),
+  sortOrder: z.number().int(),
+  isActive: z.boolean(),
+  placeholder: z.boolean(),
+});
+export type Milestone = z.infer<typeof milestoneSchema>;
+
+export const teamMemberSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  role: z.string(),
+  bio: z.string(),
+  photo: z.string().nullable(),
+  sortOrder: z.number().int(),
+  isActive: z.boolean(),
+  placeholder: z.boolean(),
+});
+export type TeamMember = z.infer<typeof teamMemberSchema>;
+
+export const jobOpeningSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  team: z.string(),
+  location: z.string(),
+  employmentType: z.string(),
+  summary: z.string(),
+  responsibilities: z.array(z.string()),
+  requirements: z.array(z.string()),
+  postedAt: z.string(),
+  isActive: z.boolean(),
+  placeholder: z.boolean(),
+});
+export type JobOpening = z.infer<typeof jobOpeningSchema>;

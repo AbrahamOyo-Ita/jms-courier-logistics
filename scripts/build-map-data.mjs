@@ -45,8 +45,34 @@ function toPath(geom) {
   return ringsOf(geom)
     .map((ring) => simplify(ring.map(project), TOLERANCE))
     .filter((r) => r.length >= 4)
-    .map((r) => "M" + r.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z")
+    .map(compactRing)
+    .filter(Boolean)
     .join("");
+}
+
+/**
+ * Whole-pixel points (invisible at this viewBox) written relative to the previous one:
+ * roughly a third of the absolute one-decimal form, which is shipped in every home page.
+ * Points are rounded before taking differences, so neighbouring states keep identical
+ * shared borders.
+ */
+function compactRing(ring) {
+  const pts = [];
+  for (const [x, y] of ring) {
+    const p = [Math.round(x), Math.round(y)];
+    const last = pts[pts.length - 1];
+    if (!last || last[0] !== p[0] || last[1] !== p[1]) pts.push(p);
+  }
+  if (pts.length > 1 && pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1]) pts.pop();
+  if (pts.length < 3) return "";
+  const num = (n, first) => (n < 0 || first ? String(n) : ` ${n}`);
+  let d = `M${pts[0][0]} ${pts[0][1]}l`;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = pts[i][0] - pts[i - 1][0];
+    const dy = pts[i][1] - pts[i - 1][1];
+    d += num(dx, i === 1) + num(dy, false);
+  }
+  return d + "z";
 }
 
 function centroid(geom) {

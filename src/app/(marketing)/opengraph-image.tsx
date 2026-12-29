@@ -31,7 +31,7 @@ export default function OpengraphImage() {
         <div style={{ fontSize: 32, color: "rgba(255,255,255,0.8)" }}>{brand.lines.reach}</div>
       </div>
       <div style={{ display: "flex", gap: 16, fontSize: 24, color: "#FFC21A" }}>
-        Local · Nationwide · International — Calabar, Nigeria
+        Road · Air · Sea — Local, Nationwide, International
       </div>
     </div>,
     size,

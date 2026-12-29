@@ -17,8 +17,10 @@ import { SocialIcons } from "./social-icons";
 const SearchPalette = dynamic(() => import("./search-palette").then((m) => m.SearchPalette), { ssr: false });
 const MobileMenu = dynamic(() => import("./mobile-menu").then((m) => m.MobileMenu), { ssr: false });
 
-/** Pages whose first section is a full hero the header floats over. */
-const OVERLAY_PATHS = new Set(["/"]);
+/**
+ * Every marketing page opens with a full-bleed photo hero (home: HeroSlideshow, others:
+ * PageHero), so the header always starts transparent over it.
+ */
 const SCROLL_THRESHOLD = 80;
 
 /**
@@ -27,7 +29,7 @@ const SCROLL_THRESHOLD = 80;
  */
 export function SiteHeader({ socials }: { socials: SocialLink[] }) {
   const pathname = usePathname() ?? "/";
-  const overlay = OVERLAY_PATHS.has(pathname);
+  const overlay = true;
   const [scrolled, setScrolled] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -75,12 +77,16 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
   };
 
   const tone: "dark" | "light" = overlay && !scrolled ? "dark" : "light";
+  // Home on phones: the hero is light, so the header is always the white floating pill
+  // with three icons (search, track, menu). Tablet, desktop and other pages: unchanged.
+  const homePill = pathname === "/";
   const dark = tone === "dark";
   const iconBtn = cn(
     "grid size-11 place-items-center rounded-full transition-colors outline-none focus-visible:ring-2",
     dark
       ? "text-white hover:bg-white/10 focus-visible:ring-white/70"
       : "text-slate-900 hover:bg-slate-100 focus-visible:ring-blue-500",
+    homePill && "max-md:text-blue-700 max-md:hover:bg-blue-50 max-md:focus-visible:ring-blue-500",
   );
 
   return (
@@ -101,6 +107,8 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
               ? "border border-transparent"
               : "border border-slate-100 bg-white/85 shadow-soft backdrop-blur-xl supports-[backdrop-filter]:bg-white/75",
             !overlay && !scrolled && "bg-white shadow-none backdrop-blur-none",
+            homePill &&
+              "max-md:h-[60px] max-md:rounded-[22px] max-md:border-blue-500/20 max-md:bg-white/80 max-md:pr-1.5 max-md:shadow-[0_12px_30px_-16px_rgba(6,18,46,0.35)] max-md:backdrop-blur-xl",
           )}
         >
           <Link
@@ -108,7 +116,14 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
             aria-label="JMS Courier & Logistics, home"
             className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
-            <Logo tone={dark ? "white" : "colour"} priority className="h-11 md:h-12" />
+            {homePill && dark ? (
+              <>
+                <Logo tone="colour" priority className="h-10 md:hidden" />
+                <Logo tone="white" priority className="h-11 max-md:hidden md:h-12" />
+              </>
+            ) : (
+              <Logo tone={dark ? "white" : "colour"} priority className="h-11 md:h-12" />
+            )}
           </Link>
 
           <DesktopNav tone={tone} pathname={pathname} />
@@ -126,7 +141,7 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
             <button
               type="button"
               onClick={openSearch}
-              className={cn(iconBtn, "hidden md:grid")}
+              className={cn(iconBtn, homePill ? "max-md:size-10" : "hidden md:grid")}
               aria-label="Search (Ctrl K)"
             >
               <Search aria-hidden className="size-5" />
@@ -142,16 +157,25 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
             >
               Log in
             </Link>
-            <Button asChild variant={dark ? "white" : "primary"} arrow className="hidden sm:inline-flex">
+            <Button
+              asChild
+              variant={dark ? "white" : "primary"}
+              arrow
+              className={cn("hidden sm:inline-flex", homePill && "max-md:hidden")}
+            >
               <Link href={PRIMARY_CTA.href}>{PRIMARY_CTA.label}</Link>
             </Button>
-            <Link href="/track" className={cn(iconBtn, "sm:hidden")} aria-label="Track a parcel">
+            <Link
+              href="/track"
+              className={cn(iconBtn, homePill ? "max-md:size-10 md:hidden" : "sm:hidden")}
+              aria-label="Track a parcel"
+            >
               <PackageSearch aria-hidden className="size-5" />
             </Link>
             <button
               type="button"
               onClick={openMenu}
-              className={cn(iconBtn, "xl:hidden")}
+              className={cn(iconBtn, "xl:hidden", homePill && "max-md:size-10")}
               aria-label="Open menu"
               aria-haspopup="dialog"
               aria-expanded={menuOpen}

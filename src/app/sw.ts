@@ -102,65 +102,44 @@ self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") void self.skipWaiting();
 });
 
-type JmsPushPayload = {
-  title?: string;
-  body?: string;
-  deepLink?: string;
-  actions?: Array<{ action: string; title: string }>;
-};
-
-function internalPath(value: unknown): string {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return "/app/notifications";
-  try {
-    const url = new URL(value, self.location.origin);
-    return url.origin === self.location.origin ? `${url.pathname}${url.search}${url.hash}` : "/app/notifications";
-  } catch {
-    return "/app/notifications";
-  }
-}
-
 self.addEventListener("push", (event) => {
-  let payload: JmsPushPayload = {};
+  let payload: { title?: string; body?: string; url?: string } = {};
   try {
-    payload = event.data?.json() as JmsPushPayload;
+    payload = event.data?.json() ?? {};
   } catch {
-    // A malformed payload still gets a useful, safe notification.
+    /* Ignore malformed payloads. */
   }
-  const actions = Array.isArray(payload.actions)
-    ? payload.actions
-        .slice(0, 2)
-        .filter((item) => item && typeof item.action === "string" && typeof item.title === "string")
-    : undefined;
-  const deepLink = internalPath(payload.deepLink);
-  const notificationOptions = {
-    body: payload.body?.slice(0, 110) || "There is a new update in your JMS account.",
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
-    data: { deepLink },
-    actions,
-  } as NotificationOptions & { actions?: Array<{ action: string; title: string }> };
-  event.waitUntil(self.registration.showNotification(payload.title?.slice(0, 40) || "JMS update", notificationOptions));
+  const url = payload.url?.startsWith("/") && !payload.url.startsWith("//") ? payload.url : "/app/notifications";
+  event.waitUntil(
+    (async () => {
+      await self.registration.showNotification(payload.title ?? "JMS shipment update", {
+        body: payload.body ?? "Your shipment has a new update.",
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        data: { url },
+        tag: `jms-${url}`,
+      });
+      const nav = self.navigator as Navigator & { setAppBadge?: (count?: number) => Promise<void> };
+      await nav.setAppBadge?.().catch(() => undefined);
+    })(),
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL(internalPath(event.notification.data?.deepLink), self.location.origin).href;
+  const path = event.notification.data?.url;
+  const url = new URL(
+    typeof path === "string" && path.startsWith("/") && !path.startsWith("//") ? path : "/app/notifications",
+    self.location.origin,
+  ).href;
   event.waitUntil(
     (async () => {
-      const openWindows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      const client = openWindows.find((candidate) => {
-        try {
-          return new URL(candidate.url).origin === self.location.origin;
-        } catch {
-          return false;
-        }
-      });
-      if (client && "navigate" in client) {
-        await client.navigate(target);
-        await client.focus();
-      } else {
-        await self.clients.openWindow(target);
-      }
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const existing = clients.find((client) => new URL(client.url).origin === self.location.origin);
+      if (existing && "focus" in existing) {
+        await existing.navigate(url);
+        await existing.focus();
+      } else await self.clients.openWindow(url);
     })(),
   );
 });

@@ -3,10 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowRight, Clock, PackageSearch, Scale, X } from "lucide-react";
+import { ArrowRight, Clock, Globe2, MapPin, MapPinned, Package, PackageSearch, Scale, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { formatKg, formatMoney } from "@/lib/pricing/engine";
@@ -20,6 +20,7 @@ import { registerRouteInterest } from "@/server/actions/marketing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { SelectBox } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const formSchema = quoteRequestSchema.safeExtend({
@@ -30,7 +31,7 @@ type FormIn = z.input<typeof formSchema>;
 type FormOut = z.output<typeof formSchema>;
 
 const control =
-  "h-12 w-full rounded-xl border border-input bg-white px-3 text-[15px] text-slate-900 outline-none transition-colors focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/30 aria-[invalid=true]:border-danger disabled:bg-slate-50 disabled:text-slate-400";
+  "h-12 w-full rounded-xl border border-input bg-white px-3.5 text-[15px] text-slate-900 outline-none transition-[border-color,box-shadow] placeholder:text-slate-400 hover:border-slate-400 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/15 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/15 disabled:bg-slate-50 disabled:text-slate-400";
 
 /** Home §5: quote (serviceable routes only) and track. */
 export function QuickQuote({ options }: { options: QuoteFormOptions }) {
@@ -59,8 +60,14 @@ function QuoteForm({ options }: { options: QuoteFormOptions }) {
   const [notifyOpen, setNotifyOpen] = React.useState(false);
   const resultRef = React.useRef<HTMLDivElement>(null);
 
-  const defaultOrigin = options.originIds.includes("calabar") ? "calabar" : (options.originIds[0] ?? "");
-  const defaultCountry = options.cities.find((c) => c.id === defaultOrigin)?.countryCode ?? "";
+  // No home city: JMS is not tied to one location. Preselect only when there is a single choice.
+  const defaultOrigin = options.originIds.length === 1 ? options.originIds[0]! : "";
+  const originCountries = [
+    ...new Set(options.cities.filter((c) => options.originIds.includes(c.id)).map((c) => c.countryCode)),
+  ];
+  const defaultCountry =
+    options.cities.find((c) => c.id === defaultOrigin)?.countryCode ??
+    (originCountries.length === 1 ? originCountries[0]! : "");
   const form = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -119,50 +126,85 @@ function QuoteForm({ options }: { options: QuoteFormOptions }) {
       >
         <Field label="Pickup country" error={err("originCountry")} required>
           {({ invalid: _invalid, ...p }) => (
-            <select {...p} {...register("originCountry")} className={control}>
-              <option value="">Choose…</option>
-              {origins.countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={form.control}
+              name="originCountry"
+              render={({ field }) => (
+                <SelectBox
+                  {...p}
+                  name={field.name}
+                  value={String(field.value ?? "")}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Choose…"
+                  icon={<Globe2 />}
+                  options={origins.countries.map((c) => ({ value: c.code, label: c.name }))}
+                />
+              )}
+            />
           )}
         </Field>
         <Field label="Pickup city" error={err("originCityId")} required>
           {({ invalid: _invalid, ...p }) => (
-            <select {...p} {...register("originCityId")} className={control} disabled={!originCountry}>
-              <option value="">Choose…</option>
-              {origins.cities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}, {c.region}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={form.control}
+              name="originCityId"
+              render={({ field }) => (
+                <SelectBox
+                  {...p}
+                  name={field.name}
+                  value={String(field.value ?? "")}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Choose…"
+                  disabled={!originCountry}
+                  icon={<MapPin />}
+                  options={origins.cities.map((c) => ({ value: c.id, label: c.name, description: c.region }))}
+                />
+              )}
+            />
           )}
         </Field>
         <Field label="Destination country" error={err("destinationCountry")} required>
           {({ invalid: _invalid, ...p }) => (
-            <select {...p} {...register("destinationCountry")} className={control} disabled={!originCityId}>
-              <option value="">Choose…</option>
-              {destCountries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={form.control}
+              name="destinationCountry"
+              render={({ field }) => (
+                <SelectBox
+                  {...p}
+                  name={field.name}
+                  value={String(field.value ?? "")}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Choose…"
+                  disabled={!originCityId}
+                  icon={<Globe2 />}
+                  options={destCountries.map((c) => ({ value: c.code, label: c.name }))}
+                />
+              )}
+            />
           )}
         </Field>
         <Field label="Destination city" error={err("destinationCityId")} required>
           {({ invalid: _invalid, ...p }) => (
-            <select {...p} {...register("destinationCityId")} className={control} disabled={!destinationCountry}>
-              <option value="">Choose…</option>
-              {dests.cities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}, {c.region}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={form.control}
+              name="destinationCityId"
+              render={({ field }) => (
+                <SelectBox
+                  {...p}
+                  name={field.name}
+                  value={String(field.value ?? "")}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Choose…"
+                  disabled={!destinationCountry}
+                  icon={<MapPinned />}
+                  options={dests.cities.map((c) => ({ value: c.id, label: c.name, description: c.region }))}
+                />
+              )}
+            />
           )}
         </Field>
         <Field label="Weight (kg)" error={err("weightKg")} required>
@@ -187,13 +229,22 @@ function QuoteForm({ options }: { options: QuoteFormOptions }) {
         </div>
         <Field label="Parcel type" error={err("parcelType")} required>
           {({ invalid: _invalid, ...p }) => (
-            <select {...p} {...register("parcelType")} className={control}>
-              {PARCEL_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {PARCEL_TYPE_LABELS[t]}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={form.control}
+              name="parcelType"
+              render={({ field }) => (
+                <SelectBox
+                  {...p}
+                  name={field.name}
+                  value={String(field.value ?? "")}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Choose…"
+                  icon={<Package />}
+                  options={PARCEL_TYPES.map((t) => ({ value: t, label: PARCEL_TYPE_LABELS[t] }))}
+                />
+              )}
+            />
           )}
         </Field>
         <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between xl:col-span-4">

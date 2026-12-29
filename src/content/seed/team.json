@@ -1,0 +1,32 @@
+[
+  {
+    "id": "md",
+    "name": "[PLACEHOLDER: name]",
+    "role": "Managing Director",
+    "bio": "Short biography supplied by JMS.",
+    "photo": null,
+    "sortOrder": 1,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "ops",
+    "name": "[PLACEHOLDER: name]",
+    "role": "Head of Operations",
+    "bio": "Short biography supplied by JMS.",
+    "photo": null,
+    "sortOrder": 2,
+    "isActive": true,
+    "placeholder": true
+  },
+  {
+    "id": "cx",
+    "name": "[PLACEHOLDER: name]",
+    "role": "Head of Customer Experience",
+    "bio": "Short biography supplied by JMS.",
+    "photo": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "placeholder": true
+  }
+]

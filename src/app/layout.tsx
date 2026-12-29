@@ -1,33 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { brand, siteUrl } from "@/lib/config/brand";
 import { splashStartupImages } from "@/lib/pwa/splash";
 import { AppProviders } from "@/components/providers/app-providers";
-
-// Self-host variable fonts via @fontsource packages so production builds never
-// depend on Google Fonts being reachable from the build environment.
-const jakarta = localFont({
-  src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
-  weight: "200 800",
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-const inter = localFont({
-  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
-  weight: "100 900",
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrains = localFont({
-  src: "../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
-  weight: "100 800",
-  variable: "--font-jetbrains",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -36,7 +13,7 @@ export const metadata: Metadata = {
     template: `%s | ${brand.shortName}`,
   },
   description:
-    "Door-to-door courier and logistics from Calabar to every state in Nigeria and on to the world. Book, pay and track every parcel online.",
+    "Global logistics by road, air and sea. Door-to-door delivery across Nigeria and around the world. Book, pay and track every shipment online.",
   applicationName: brand.name,
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false },
@@ -70,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en-NG"
-      className={`${jakarta.variable} ${inter.variable} ${jetbrains.variable}`}
+      className={fontVariables}
       suppressHydrationWarning
     >
       <body className="min-h-svh">

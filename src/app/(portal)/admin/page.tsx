@@ -1,40 +1,39 @@
 import type { Metadata } from "next";
-import { AlertTriangle, Package, Warehouse } from "lucide-react";
+import { navFor } from "@/lib/auth/navigation";
+import { STAFF_ROLES, type Role } from "@/lib/auth/roles";
+import { requireStaffPage } from "@/lib/security/server/staff-guard";
+import { OperationsDashboard } from "@/components/admin/operations-dashboard";
+import { getDashboardExtras } from "@/server/admin/dashboard-extras";
+import { getAdminDashboard, getAdminScope } from "@/server/admin/operations";
 
-import { PortalHome } from "@/components/portal/portal-home";
+export const metadata: Metadata = { title: "Operations dashboard" };
 
-export const metadata: Metadata = { title: "Admin dashboard" };
+/** Staff who dispatch or reach riders in the field; everyone else sees names without numbers. */
+const SEES_RIDER_PHONES: readonly Role[] = [
+  "super_admin",
+  "country_admin",
+  "office_manager",
+  "operations_manager",
+  "logistics_manager",
+  "dispatch_officer",
+];
 
-export default function AdminHome() {
+export default async function AdminHome() {
+  const session = await requireStaffPage(STAFF_ROLES);
+  const roles = session.ctx.roles;
+  const scope = await getAdminScope();
+  const [data, extras] = await Promise.all([
+    getAdminDashboard(scope),
+    getDashboardExtras(scope, { showPhones: roles.some((r) => SEES_RIDER_PHONES.includes(r)) }),
+  ]);
   return (
-    <PortalHome
-      greeting="Operations overview"
-      intro="Bookings, revenue, exceptions and approvals across your scope."
-      actions={[
-        {
-          href: "/admin/shipments",
-          label: "Shipments",
-          description: "Search and manage all shipments.",
-          icon: Package,
-        },
-        {
-          href: "/admin/hub",
-          label: "Hub operations",
-          description: "Check-in, weigh, sort and dispatch.",
-          icon: Warehouse,
-        },
-        {
-          href: "/admin/exceptions",
-          label: "Exceptions",
-          description: "Holds, failed attempts and SLA breaches.",
-          icon: AlertTriangle,
-        },
-      ]}
-      empty={{
-        variant: "admin-no-exceptions",
-        title: "No activity yet",
-        description: "Dashboard figures appear once bookings start flowing. Nothing here is estimated or sample data.",
-      }}
+    <OperationsDashboard
+      data={data}
+      extras={extras}
+      scope={scope.label}
+      name={session.user.name?.split(" ")[0] ?? null}
+      preview={!scope.available}
+      pages={navFor("admin", roles).map((i) => i.href)}
     />
   );
 }

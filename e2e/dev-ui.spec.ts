@@ -45,8 +45,12 @@ test("data table sorts, filters, paginates and switches states", async ({ page }
 
 test("phone input validates Nigerian numbers to E.164", async ({ page }) => {
   await page.goto("/dev/ui#forms");
-  await page.getByLabel("Phone (Nigeria default +234)").fill("08031234567");
-  await expect(page.getByText("Will submit +2348031234567")).toBeVisible();
+  // Typing before the page is interactive is lost, so try again until it registers.
+  await expect(async () => {
+    await page.getByLabel("Phone (Nigeria default +234)").fill("");
+    await page.getByLabel("Phone (Nigeria default +234)").fill("08031234567");
+    await expect(page.getByText("Will submit +2348031234567")).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
 });
 
 test("dark portal theme toggles", async ({ page }) => {

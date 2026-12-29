@@ -3,6 +3,7 @@ import {
   Bike,
   Boxes,
   Building2,
+  Bus,
   Code,
   DoorOpen,
   Globe,
@@ -29,6 +30,14 @@ import {
 
 export type NavLink = { href: string; label: string; description?: string; icon?: LucideIcon };
 
+/** JMS Logistics & Transport: passenger travel by road, sea and air (PART D). */
+export const TRANSPORT_PAGE: NavLink = {
+  href: "/services/passenger-transport",
+  label: "Passenger Transport",
+  description: "Bus, boat and flight tickets in the JMS app.",
+  icon: Bus,
+};
+
 export const SERVICE_PAGES: NavLink[] = [
   {
     href: "/services/air-express",
@@ -46,7 +55,7 @@ export const SERVICE_PAGES: NavLink[] = [
   {
     href: "/services/local-delivery",
     label: "Local Delivery",
-    description: "Dispatch riders across Calabar.",
+    description: "Same-day dispatch riders in the city.",
     icon: Bike,
   },
   {
@@ -67,6 +76,7 @@ export const SERVICE_PAGES: NavLink[] = [
     description: "Store, pack and ship your orders.",
     icon: Warehouse,
   },
+  TRANSPORT_PAGE,
 ];
 
 export const BUSINESS_PAGES: NavLink[] = [
@@ -221,7 +231,11 @@ export const SEARCH_PAGES: (NavLink & { group: string; keywords?: string[] })[] 
     icon: Receipt,
     keywords: ["cost", "volumetric", "weight"],
   },
-  ...SERVICE_PAGES.map((s) => ({ ...s, group: "Services" })),
+  ...SERVICE_PAGES.map((s) => ({
+    ...s,
+    group: "Services",
+    keywords: s === TRANSPORT_PAGE ? ["travel", "bus", "ticket", "ferry", "flight", "ride"] : undefined,
+  })),
   { group: "Services", href: "/services", label: "All services", icon: Boxes },
   ...BUSINESS_PAGES.map((s) => ({ ...s, group: "Business" })),
   { group: "Company", href: "/about", label: "About JMS", icon: Building2 },
@@ -235,9 +249,9 @@ export const SEARCH_PAGES: (NavLink & { group: string; keywords?: string[] })[] 
   {
     group: "Company",
     href: "/network/offices/calabar",
-    label: "Calabar head office",
+    label: "JMS office, 5 Akim Road",
     icon: DoorOpen,
-    keywords: ["akim road", "drop off"],
+    keywords: ["akim road", "calabar", "drop off", "office"],
   },
   { group: "Company", href: "/contact", label: "Contact us", icon: LifeBuoy, keywords: ["phone", "email", "whatsapp"] },
   { group: "Partners", href: "/partners/riders", label: "Become a rider", icon: Bike },

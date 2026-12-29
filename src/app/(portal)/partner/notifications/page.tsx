@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { NotificationCenterPage } from "@/components/notifications/notification-center-page";
+import { NotificationsScreen } from "@/components/portal/notifications-screen";
 
 export const metadata: Metadata = { title: "Notifications" };
 
-export default function PartnerNotifications() {
-  return <NotificationCenterPage portal="partner" />;
+export default function NotificationsPage() {
+  return <NotificationsScreen />;
 }

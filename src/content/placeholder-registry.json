@@ -1,0 +1,1627 @@
+[
+  {
+    "token": "[PLACEHOLDER: address change fees, if any]",
+    "label": "address change fees, if any",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: air weight limit per piece]",
+    "label": "air weight limit per piece",
+    "files": [
+      "src/content/services/air-express.ts"
+    ],
+    "pages": [
+      "/services/air-express"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: any price difference between pickup and drop-off, supplied by JMS]",
+    "label": "any price difference between pickup and drop-off, supplied by JMS",
+    "files": [
+      "src/content/help/shipping.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: business team hours]",
+    "label": "business team hours",
+    "files": [
+      "src/app/(marketing)/business/page.tsx"
+    ],
+    "pages": [
+      "/business"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: Buy & Ship rate card per country]",
+    "label": "Buy & Ship rate card per country",
+    "files": [
+      "src/content/services/buy-and-ship.ts"
+    ],
+    "pages": [
+      "/services/buy-and-ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: Buy & Ship returns and refund policy]",
+    "label": "Buy & Ship returns and refund policy",
+    "files": [
+      "src/content/blog/buy-and-ship-guide.ts"
+    ],
+    "pages": [
+      "/blog/buy-and-ship-guide"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: Buy & Ship service fee]",
+    "label": "Buy & Ship service fee",
+    "files": [
+      "src/content/services/buy-and-ship.ts"
+    ],
+    "pages": [
+      "/services/buy-and-ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: Buy & Ship service fee structure, to be decided by JMS]",
+    "label": "Buy & Ship service fee structure, to be decided by JMS",
+    "files": [
+      "src/content/blog/buy-and-ship-guide.ts"
+    ],
+    "pages": [
+      "/blog/buy-and-ship-guide"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: cancellation and refund policy, supplied by JMS]",
+    "label": "cancellation and refund policy, supplied by JMS",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: cancellation fees and refund timelines]",
+    "label": "cancellation fees and refund timelines",
+    "files": [
+      "src/content/legal/shipping-policy.ts"
+    ],
+    "pages": [
+      "/legal/shipping-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: claim notification and filing deadlines in days for damage, missing contents and loss]",
+    "label": "claim notification and filing deadlines in days for damage, missing contents and loss",
+    "files": [
+      "src/content/legal/claims-policy.ts"
+    ],
+    "pages": [
+      "/legal/claims-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: claim review and payout timelines, supplied by JMS]",
+    "label": "claim review and payout timelines, supplied by JMS",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: claim timelines and payout method]",
+    "label": "claim timelines and payout method",
+    "files": [
+      "src/app/(marketing)/support/page.tsx"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: commission rate or structure, supplied by JMS]",
+    "label": "commission rate or structure, supplied by JMS",
+    "files": [
+      "src/app/(marketing)/partners/riders/page.tsx"
+    ],
+    "pages": [
+      "/partners/riders"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: commission rates and withdrawal schedule]",
+    "label": "commission rates and withdrawal schedule",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: commission rates and withdrawal schedule, supplied by JMS]",
+    "label": "commission rates and withdrawal schedule, supplied by JMS",
+    "files": [
+      "src/content/help/partners.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm business account pricing, volume discounts and when bulk upload and the API are available]",
+    "label": "confirm business account pricing, volume discounts and when bulk upload and the API are available",
+    "files": [
+      "src/content/blog/ecommerce-shipping-tips.ts"
+    ],
+    "pages": [
+      "/blog/ecommerce-shipping-tips"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm duty and tax treatment, any thresholds and whether ECOWAS trade schemes apply to JMS courier shipments]",
+    "label": "confirm duty and tax treatment, any thresholds and whether ECOWAS trade schemes apply to JMS courier shipments",
+    "files": [
+      "src/content/blog/shipping-from-nigeria-to-ghana.ts"
+    ],
+    "pages": [
+      "/blog/shipping-from-nigeria-to-ghana"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm how long a quote stays locked]",
+    "label": "confirm how long a quote stays locked",
+    "files": [
+      "src/content/blog/volumetric-weight-explained.ts"
+    ],
+    "pages": [
+      "/blog/volumetric-weight-explained"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm production API host]",
+    "label": "confirm production API host",
+    "files": [
+      "src/app/(marketing)/business/developers/page.tsx",
+      "src/app/(marketing)/business/developers/reference/page.tsx"
+    ],
+    "pages": [
+      "/business/developers",
+      "/business/developers/reference"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm the currency of Buy & Ship quotes and how exchange rates are applied]",
+    "label": "confirm the currency of Buy & Ship quotes and how exchange rates are applied",
+    "files": [
+      "src/content/blog/buy-and-ship-guide.ts"
+    ],
+    "pages": [
+      "/blog/buy-and-ship-guide"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm the policy for re-quoting after hub weighing on Buy & Ship orders]",
+    "label": "confirm the policy for re-quoting after hub weighing on Buy & Ship orders",
+    "files": [
+      "src/content/blog/buy-and-ship-guide.ts"
+    ],
+    "pages": [
+      "/blog/buy-and-ship-guide"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm the services offered at this office]",
+    "label": "confirm the services offered at this office",
+    "files": [
+      "src/app/(marketing)/network/offices/[slug]/page.tsx"
+    ],
+    "pages": [
+      "/network/offices/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm what happens when the checked-in size or weight differs from the booking]",
+    "label": "confirm what happens when the checked-in size or weight differs from the booking",
+    "files": [
+      "src/content/blog/how-to-pack-a-parcel.ts"
+    ],
+    "pages": [
+      "/blog/how-to-pack-a-parcel"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm whether any JMS service carries a delivery-time guarantee and the remedy]",
+    "label": "confirm whether any JMS service carries a delivery-time guarantee and the remedy",
+    "files": [
+      "src/content/legal/claims-policy.ts"
+    ],
+    "pages": [
+      "/legal/claims-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm whether JMS offers cash on delivery collection for merchants]",
+    "label": "confirm whether JMS offers cash on delivery collection for merchants",
+    "files": [
+      "src/content/blog/ecommerce-shipping-tips.ts"
+    ],
+    "pages": [
+      "/blog/ecommerce-shipping-tips"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm whether JMS sells boxes and packing materials at its offices]",
+    "label": "confirm whether JMS sells boxes and packing materials at its offices",
+    "files": [
+      "src/content/blog/how-to-pack-a-parcel.ts"
+    ],
+    "pages": [
+      "/blog/how-to-pack-a-parcel"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm which countries and stores Buy & Ship supports at launch]",
+    "label": "confirm which countries and stores Buy & Ship supports at launch",
+    "files": [
+      "src/content/blog/buy-and-ship-guide.ts"
+    ],
+    "pages": [
+      "/blog/buy-and-ship-guide"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm which identification numbers (for example TIN or Ghana Card) senders or receivers must supply]",
+    "label": "confirm which identification numbers (for example TIN or Ghana Card) senders or receivers must supply",
+    "files": [
+      "src/content/blog/shipping-from-nigeria-to-ghana.ts"
+    ],
+    "pages": [
+      "/blog/shipping-from-nigeria-to-ghana"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm who pays duties and taxes on the Nigeria to Ghana route (sender or receiver) and how they are collected]",
+    "label": "confirm who pays duties and taxes on the Nigeria to Ghana route (sender or receiver) and how they are collected",
+    "files": [
+      "src/content/blog/shipping-from-nigeria-to-ghana.ts"
+    ],
+    "pages": [
+      "/blog/shipping-from-nigeria-to-ghana"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: confirm with JMS]",
+    "label": "confirm with JMS",
+    "files": [
+      "src/components/marketing/page/blocks.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: consolidation fee, if any]",
+    "label": "consolidation fee, if any",
+    "files": [
+      "src/content/services/buy-and-ship.ts"
+    ],
+    "pages": [
+      "/services/buy-and-ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: contract rate structure and settlement cycle]",
+    "label": "contract rate structure and settlement cycle",
+    "files": [
+      "src/app/(marketing)/partners/page.tsx"
+    ],
+    "pages": [
+      "/partners"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: contract terms and rate structure, agreed per partner]",
+    "label": "contract terms and rate structure, agreed per partner",
+    "files": [
+      "src/app/(marketing)/partners/couriers/page.tsx"
+    ],
+    "pages": [
+      "/partners/couriers"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: country-specific prohibited and restricted items for each international route]",
+    "label": "country-specific prohibited and restricted items for each international route",
+    "files": [
+      "src/content/legal/prohibited-items.ts"
+    ],
+    "pages": [
+      "/legal/prohibited-items"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: credit eligibility criteria]",
+    "label": "credit eligibility criteria",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: credit terms and approval criteria, supplied by JMS]",
+    "label": "credit terms and approval criteria, supplied by JMS",
+    "files": [
+      "src/app/(marketing)/business/page.tsx"
+    ],
+    "pages": [
+      "/business"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: customs storage charges and who pays them, per route]",
+    "label": "customs storage charges and who pays them, per route",
+    "files": [
+      "src/content/help/customs.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: Data Protection Officer name and contact, and NDPC registration details if applicable]",
+    "label": "Data Protection Officer name and contact, and NDPC registration details if applicable",
+    "files": [
+      "src/content/legal/privacy.ts"
+    ],
+    "pages": [
+      "/legal/privacy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: deadline for reporting damage or loss]",
+    "label": "deadline for reporting damage or loss",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: default party responsible for duties and taxes on each international route]",
+    "label": "default party responsible for duties and taxes on each international route",
+    "files": [
+      "src/content/legal/terms.ts"
+    ],
+    "pages": [
+      "/legal/terms"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: dispute resolution process, venue and any arbitration clause]",
+    "label": "dispute resolution process, venue and any arbitration clause",
+    "files": [
+      "src/content/legal/terms.ts"
+    ],
+    "pages": [
+      "/legal/terms"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: draft article]",
+    "label": "draft article",
+    "files": [
+      "src/components/marketing/home/trust-sections.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: draft article, JMS review]",
+    "label": "draft article, JMS review",
+    "files": [
+      "src/components/marketing/editorial/post-card.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: draft article, to be reviewed by JMS before publishing]",
+    "label": "draft article, to be reviewed by JMS before publishing",
+    "files": [
+      "src/app/(marketing)/blog/[slug]/page.tsx"
+    ],
+    "pages": [
+      "/blog/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: drop-off point list, addresses and hours]",
+    "label": "drop-off point list, addresses and hours",
+    "files": [
+      "src/app/(marketing)/network/page.tsx"
+    ],
+    "pages": [
+      "/network"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: employee benefits (leave, health cover, pension, training), supplied by JMS HR]",
+    "label": "employee benefits (leave, health cover, pension, training), supplied by JMS HR",
+    "files": [
+      "src/app/(marketing)/careers/page.tsx"
+    ],
+    "pages": [
+      "/careers"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: exact licence and insurance requirements per country, confirmed by JMS]",
+    "label": "exact licence and insurance requirements per country, confirmed by JMS",
+    "files": [
+      "src/app/(marketing)/partners/couriers/page.tsx"
+    ],
+    "pages": [
+      "/partners/couriers"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: exact map pin, currently city centre]",
+    "label": "exact map pin, currently city centre",
+    "files": [
+      "src/components/marketing/network/office-card.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: fee per order and per extra item]",
+    "label": "fee per order and per extra item",
+    "files": [
+      "src/content/services/ecommerce-fulfilment.ts"
+    ],
+    "pages": [
+      "/services/ecommerce-fulfilment"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: founding year, founder story and first route, supplied by JMS]",
+    "label": "founding year, founder story and first route, supplied by JMS",
+    "files": [
+      "src/app/(marketing)/about/page.tsx"
+    ],
+    "pages": [
+      "/about"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: fulfilment warehouse locations]",
+    "label": "fulfilment warehouse locations",
+    "files": [
+      "src/content/services/ecommerce-fulfilment.ts"
+    ],
+    "pages": [
+      "/services/ecommerce-fulfilment"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: full partner document list, insurance requirements and contract terms]",
+    "label": "full partner document list, insurance requirements and contract terms",
+    "files": [
+      "src/content/help/partners.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: hours]",
+    "label": "hours",
+    "files": [
+      "src/app/(marketing)/network/offices/[slug]/page.tsx"
+    ],
+    "pages": [
+      "/network/offices/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: how receivers are asked to pay duties, and accepted payment methods]",
+    "label": "how receivers are asked to pay duties, and accepted payment methods",
+    "files": [
+      "src/content/help/customs.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: hub addresses and hours per city]",
+    "label": "hub addresses and hours per city",
+    "files": [
+      "src/app/(marketing)/network/page.tsx"
+    ],
+    "pages": [
+      "/network"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: inbound receiving fee, if any]",
+    "label": "inbound receiving fee, if any",
+    "files": [
+      "src/content/services/ecommerce-fulfilment.ts"
+    ],
+    "pages": [
+      "/services/ecommerce-fulfilment"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: insurance cover levels and what each covers]",
+    "label": "insurance cover levels and what each covers",
+    "files": [
+      "src/content/services/pages.ts"
+    ],
+    "pages": [
+      "/services/"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: insurance options and limits]",
+    "label": "insurance options and limits",
+    "files": [
+      "src/app/(marketing)/support/page.tsx"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: insurance options, prices and cover limits, supplied by JMS]",
+    "label": "insurance options, prices and cover limits, supplied by JMS",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: insurance rate and minimum premium]",
+    "label": "insurance rate and minimum premium",
+    "files": [
+      "src/app/(marketing)/pricing/page.tsx",
+      "src/content/services/pages.ts"
+    ],
+    "pages": [
+      "/pricing",
+      "/services/"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: JMS duties payment process (sender or receiver pays)]",
+    "label": "JMS duties payment process (sender or receiver pays)",
+    "files": [
+      "src/app/(marketing)/pricing/page.tsx"
+    ],
+    "pages": [
+      "/pricing"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: JMS to confirm the prohibited and restricted items list]",
+    "label": "JMS to confirm the prohibited and restricted items list",
+    "files": [
+      "src/app/(marketing)/services/page.tsx"
+    ],
+    "pages": [
+      "/services"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: last updated date, set after legal review]",
+    "label": "last updated date, set after legal review",
+    "files": [
+      "src/content/legal/index.ts"
+    ],
+    "pages": [
+      "/legal/"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: launch dates for upcoming corridors]",
+    "label": "launch dates for upcoming corridors",
+    "files": [
+      "src/app/(marketing)/network/page.tsx"
+    ],
+    "pages": [
+      "/network"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: legal review required]",
+    "label": "legal review required",
+    "files": [
+      "src/components/marketing/editorial/legal-page.tsx",
+      "src/content/legal/types.ts"
+    ],
+    "pages": [
+      "/legal/"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: liability limits per shipment and per kilogram, and optional cover levels]",
+    "label": "liability limits per shipment and per kilogram, and optional cover levels",
+    "files": [
+      "src/content/legal/terms.ts"
+    ],
+    "pages": [
+      "/legal/terms"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: list of KYB documents required per country, and typical review time]",
+    "label": "list of KYB documents required per country, and typical review time",
+    "files": [
+      "src/content/help/business.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: list third-party providers and links to their cookie policies once confirmed]",
+    "label": "list third-party providers and links to their cookie policies once confirmed",
+    "files": [
+      "src/content/legal/cookies.ts"
+    ],
+    "pages": [
+      "/legal/cookies"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: live chat, coming soon]",
+    "label": "live chat, coming soon",
+    "files": [
+      "src/components/marketing/help/contact-options.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: location]",
+    "label": "location",
+    "files": [
+      "src/content/seed/job-openings.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: maximum insured value per shipment]",
+    "label": "maximum insured value per shipment",
+    "files": [
+      "src/app/(marketing)/pricing/page.tsx",
+      "src/content/services/pages.ts"
+    ],
+    "pages": [
+      "/pricing",
+      "/services/"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: maximum weight and dimensions per service, supplied by JMS]",
+    "label": "maximum weight and dimensions per service, supplied by JMS",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: maximum weight and size per shipment]",
+    "label": "maximum weight and size per shipment",
+    "files": [
+      "src/content/services/road-freight.ts"
+    ],
+    "pages": [
+      "/services/road-freight"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: minimum age and accepted vehicle types]",
+    "label": "minimum age and accepted vehicle types",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: minimum age, accepted ID types and any guarantor requirement, confirmed by JMS]",
+    "label": "minimum age, accepted ID types and any guarantor requirement, confirmed by JMS",
+    "files": [
+      "src/app/(marketing)/partners/riders/page.tsx"
+    ],
+    "pages": [
+      "/partners/riders"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: minimum age, accepted vehicle types and any guarantor requirement]",
+    "label": "minimum age, accepted vehicle types and any guarantor requirement",
+    "files": [
+      "src/content/help/partners.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: minimum order volume, if any]",
+    "label": "minimum order volume, if any",
+    "files": [
+      "src/content/services/ecommerce-fulfilment.ts"
+    ],
+    "pages": [
+      "/services/ecommerce-fulfilment"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: name]",
+    "label": "name",
+    "files": [
+      "src/content/seed/team.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: named list of processors (for example hosting, payments, SMS and email providers) once contracts are confirmed]",
+    "label": "named list of processors (for example hosting, payments, SMS and email providers) once contracts are confirmed",
+    "files": [
+      "src/content/legal/privacy.ts"
+    ],
+    "pages": [
+      "/legal/privacy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: nearby landmark and parking notes]",
+    "label": "nearby landmark and parking notes",
+    "files": [
+      "src/app/(marketing)/network/offices/[slug]/page.tsx"
+    ],
+    "pages": [
+      "/network/offices/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: number of delivery attempts before return, and any re-delivery or storage fees]",
+    "label": "number of delivery attempts before return, and any re-delivery or storage fees",
+    "files": [
+      "src/content/help/tracking.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: number of delivery attempts, holding period for unclaimed parcels and any storage or redelivery fees]",
+    "label": "number of delivery attempts, holding period for unclaimed parcels and any storage or redelivery fees",
+    "files": [
+      "src/content/legal/shipping-policy.ts"
+    ],
+    "pages": [
+      "/legal/shipping-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: office opening hours]",
+    "label": "office opening hours",
+    "files": [
+      "src/app/(marketing)/contact/page.tsx"
+    ],
+    "pages": [
+      "/contact"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: office opening hours and the full list of drop-off points]",
+    "label": "office opening hours and the full list of drop-off points",
+    "files": [
+      "src/content/help/shipping.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: office photos]",
+    "label": "office photos",
+    "files": [
+      "src/app/(marketing)/about/page.tsx"
+    ],
+    "pages": [
+      "/about"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: office pin at city centre until the exact location is confirmed]",
+    "label": "office pin at city centre until the exact location is confirmed",
+    "files": [
+      "src/components/marketing/home/coverage-section.tsx",
+      "src/components/marketing/network/office-locator-map.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: opening hours]",
+    "label": "opening hours",
+    "files": [
+      "src/app/(marketing)/about/page.tsx",
+      "src/app/(marketing)/ship/page.tsx",
+      "src/components/marketing/network/office-card.tsx"
+    ],
+    "pages": [
+      "/about",
+      "/ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: origin and destination ports]",
+    "label": "origin and destination ports",
+    "files": [
+      "src/content/services/sea-cargo.ts"
+    ],
+    "pages": [
+      "/services/sea-cargo"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: overseas receiving addresses]",
+    "label": "overseas receiving addresses",
+    "files": [
+      "src/content/services/buy-and-ship.ts"
+    ],
+    "pages": [
+      "/services/buy-and-ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 1]",
+    "label": "partner logo 1",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 2]",
+    "label": "partner logo 2",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 3]",
+    "label": "partner logo 3",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 4]",
+    "label": "partner logo 4",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 5]",
+    "label": "partner logo 5",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 6]",
+    "label": "partner logo 6",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 7]",
+    "label": "partner logo 7",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: partner logo 8]",
+    "label": "partner logo 8",
+    "files": [
+      "src/content/seed/partner-logos.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: payout methods and timelines for approved claims]",
+    "label": "payout methods and timelines for approved claims",
+    "files": [
+      "src/content/legal/claims-policy.ts"
+    ],
+    "pages": [
+      "/legal/claims-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: phone]",
+    "label": "phone",
+    "files": [
+      "src/app/(marketing)/network/offices/[slug]/page.tsx"
+    ],
+    "pages": [
+      "/network/offices/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: phone number]",
+    "label": "phone number",
+    "files": [
+      "src/components/marketing/network/tracking-sections.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: pickup booking cut-off times and pickup windows, supplied by JMS]",
+    "label": "pickup booking cut-off times and pickup windows, supplied by JMS",
+    "files": [
+      "src/content/help/shipping.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: pickup coverage per city]",
+    "label": "pickup coverage per city",
+    "files": [
+      "src/content/services/nationwide-delivery.ts"
+    ],
+    "pages": [
+      "/services/nationwide-delivery"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: pickup windows, cut-off times and office opening hours]",
+    "label": "pickup windows, cut-off times and office opening hours",
+    "files": [
+      "src/content/legal/shipping-policy.ts"
+    ],
+    "pages": [
+      "/legal/shipping-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: policy when checked-in size or weight differs from the booking]",
+    "label": "policy when checked-in size or weight differs from the booking",
+    "files": [
+      "src/content/legal/shipping-policy.ts"
+    ],
+    "pages": [
+      "/legal/shipping-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: port handling fees]",
+    "label": "port handling fees",
+    "files": [
+      "src/content/services/sea-cargo.ts"
+    ],
+    "pages": [
+      "/services/sea-cargo"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: prohibited items list to be reviewed and approved by JMS]",
+    "label": "prohibited items list to be reviewed and approved by JMS",
+    "files": [
+      "src/app/(marketing)/legal/prohibited-items/page.tsx"
+    ],
+    "pages": [
+      "/legal/prohibited-items"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: quote validity period and re-weigh adjustment policy]",
+    "label": "quote validity period and re-weigh adjustment policy",
+    "files": [
+      "src/content/legal/terms.ts"
+    ],
+    "pages": [
+      "/legal/terms"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: rates and transit times awaiting JMS sign-off]",
+    "label": "rates and transit times awaiting JMS sign-off",
+    "files": [
+      "src/app/(marketing)/business/page.tsx",
+      "src/app/(marketing)/network/offices/[slug]/page.tsx",
+      "src/components/marketing/network/routes-table.tsx"
+    ],
+    "pages": [
+      "/business",
+      "/network/offices/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER rates: awaiting JMS rate cards]",
+    "label": "rates: awaiting JMS rate cards",
+    "files": [
+      "src/app/(marketing)/pricing/page.tsx",
+      "src/components/marketing/home/quick-quote.tsx",
+      "src/components/marketing/services/price-example.tsx",
+      "src/components/marketing/services/selected-quote.tsx"
+    ],
+    "pages": [
+      "/pricing"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: receiver SMS opt-in. OTP arrives with Phase 2, milestone SMS with Phase 4 notifications]",
+    "label": "receiver SMS opt-in. OTP arrives with Phase 2, milestone SMS with Phase 4 notifications",
+    "files": [
+      "src/components/marketing/network/sms-optin.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: refund timelines by payment method, confirmed by JMS finance]",
+    "label": "refund timelines by payment method, confirmed by JMS finance",
+    "files": [
+      "src/content/help/payments.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: registered company name, RC number and registered address]",
+    "label": "registered company name, RC number and registered address",
+    "files": [
+      "src/content/legal/shared.ts"
+    ],
+    "pages": [
+      "/legal/"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: replace with real customer reviews]",
+    "label": "replace with real customer reviews",
+    "files": [
+      "src/components/marketing/home/trust-sections.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: reporting deadline]",
+    "label": "reporting deadline",
+    "files": [
+      "src/app/(marketing)/support/page.tsx"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: requests per minute for test and live keys]",
+    "label": "requests per minute for test and live keys",
+    "files": [
+      "src/app/(marketing)/business/developers/page.tsx"
+    ],
+    "pages": [
+      "/business/developers"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: response timeline for data subject requests]",
+    "label": "response timeline for data subject requests",
+    "files": [
+      "src/content/legal/privacy.ts"
+    ],
+    "pages": [
+      "/legal/privacy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: returns fee per item]",
+    "label": "returns fee per item",
+    "files": [
+      "src/content/services/ecommerce-fulfilment.ts"
+    ],
+    "pages": [
+      "/services/ecommerce-fulfilment"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: rider commission structure and withdrawal timing]",
+    "label": "rider commission structure and withdrawal timing",
+    "files": [
+      "src/app/(marketing)/partners/page.tsx"
+    ],
+    "pages": [
+      "/partners"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: salary range, benefits and working hours for this role]",
+    "label": "salary range, benefits and working hours for this role",
+    "files": [
+      "src/app/(marketing)/careers/[slug]/page.tsx"
+    ],
+    "pages": [
+      "/careers/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: same-day booking cut-off time]",
+    "label": "same-day booking cut-off time",
+    "files": [
+      "src/content/services/local-delivery.ts"
+    ],
+    "pages": [
+      "/services/local-delivery"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: sample role]",
+    "label": "sample role",
+    "files": [
+      "src/components/marketing/help/careers.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: sample role, not a real opening]",
+    "label": "sample role, not a real opening",
+    "files": [
+      "src/app/(marketing)/careers/[slug]/page.tsx"
+    ],
+    "pages": [
+      "/careers/:slug"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: sea minimum charge]",
+    "label": "sea minimum charge",
+    "files": [
+      "src/content/services/sea-cargo.ts"
+    ],
+    "pages": [
+      "/services/sea-cargo"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: sea rate card per route]",
+    "label": "sea rate card per route",
+    "files": [
+      "src/content/services/sea-cargo.ts"
+    ],
+    "pages": [
+      "/services/sea-cargo"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: settlement cycle and payment terms for partner companies]",
+    "label": "settlement cycle and payment terms for partner companies",
+    "files": [
+      "src/content/help/partners.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: settlement cycle and payout timing]",
+    "label": "settlement cycle and payout timing",
+    "files": [
+      "src/app/(marketing)/partners/couriers/page.tsx"
+    ],
+    "pages": [
+      "/partners/couriers"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: shared container or full container options]",
+    "label": "shared container or full container options",
+    "files": [
+      "src/content/services/sea-cargo.ts"
+    ],
+    "pages": [
+      "/services/sea-cargo"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: SMS tracking number or shortcode]",
+    "label": "SMS tracking number or shortcode",
+    "files": [
+      "src/components/marketing/network/tracking-sections.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: social media profile links (Facebook, X, LinkedIn, Instagram)]",
+    "label": "social media profile links (Facebook, X, LinkedIn, Instagram)",
+    "files": [
+      "src/app/(marketing)/contact/page.tsx"
+    ],
+    "pages": [
+      "/contact"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: specific retention periods for each record type]",
+    "label": "specific retention periods for each record type",
+    "files": [
+      "src/content/legal/privacy.ts"
+    ],
+    "pages": [
+      "/legal/privacy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: standard liability limit per shipment or per kilogram, and optional cover levels and prices]",
+    "label": "standard liability limit per shipment or per kilogram, and optional cover levels and prices",
+    "files": [
+      "src/content/legal/claims-policy.ts"
+    ],
+    "pages": [
+      "/legal/claims-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: standard liability without cover]",
+    "label": "standard liability without cover",
+    "files": [
+      "src/app/(marketing)/pricing/page.tsx",
+      "src/content/services/pages.ts"
+    ],
+    "pages": [
+      "/pricing",
+      "/services/"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: status page URL]",
+    "label": "status page URL",
+    "files": [
+      "src/app/(marketing)/support/page.tsx"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: storage days before fees apply]",
+    "label": "storage days before fees apply",
+    "files": [
+      "src/content/services/buy-and-ship.ts"
+    ],
+    "pages": [
+      "/services/buy-and-ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: storage fee per day]",
+    "label": "storage fee per day",
+    "files": [
+      "src/content/services/buy-and-ship.ts"
+    ],
+    "pages": [
+      "/services/buy-and-ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: storage fee per shelf or pallet per month]",
+    "label": "storage fee per shelf or pallet per month",
+    "files": [
+      "src/content/services/ecommerce-fulfilment.ts"
+    ],
+    "pages": [
+      "/services/ecommerce-fulfilment"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: support and office hours]",
+    "label": "support and office hours",
+    "files": [
+      "src/app/(marketing)/support/page.tsx"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: support hours]",
+    "label": "support hours",
+    "files": [
+      "src/components/marketing/network/tracking-sections.tsx",
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: support hours and response times]",
+    "label": "support hours and response times",
+    "files": [
+      "src/content/blog/how-to-track-a-parcel.ts"
+    ],
+    "pages": [
+      "/blog/how-to-track-a-parcel"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: supported shopping countries]",
+    "label": "supported shopping countries",
+    "files": [
+      "src/content/services/buy-and-ship.ts"
+    ],
+    "pages": [
+      "/services/buy-and-ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: target response and settlement times]",
+    "label": "target response and settlement times",
+    "files": [
+      "src/content/legal/claims-policy.ts"
+    ],
+    "pages": [
+      "/legal/claims-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: target response times per channel]",
+    "label": "target response times per channel",
+    "files": [
+      "src/app/(marketing)/support/page.tsx"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: team profile]",
+    "label": "team profile",
+    "files": [
+      "src/app/(marketing)/about/page.tsx"
+    ],
+    "pages": [
+      "/about"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER transit times: awaiting JMS confirmation]",
+    "label": "transit times: awaiting JMS confirmation",
+    "files": [
+      "src/app/(marketing)/services/page.tsx",
+      "src/app/(marketing)/ship/page.tsx",
+      "src/components/marketing/home/process-sections.tsx",
+      "src/components/marketing/services/transit-table.tsx"
+    ],
+    "pages": [
+      "/services",
+      "/ship"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: typical hiring timeline, supplied by JMS HR]",
+    "label": "typical hiring timeline, supplied by JMS HR",
+    "files": [
+      "src/app/(marketing)/careers/page.tsx"
+    ],
+    "pages": [
+      "/careers"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: typical hub dwell times per route, confirmed by JMS operations]",
+    "label": "typical hub dwell times per route, confirmed by JMS operations",
+    "files": [
+      "src/content/help/tracking.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: typical review time]",
+    "label": "typical review time",
+    "files": [
+      "src/app/(marketing)/partners/couriers/page.tsx",
+      "src/app/(marketing)/partners/riders/page.tsx",
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "/partners/couriers",
+      "/partners/riders",
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: typical review time and whether an in-person induction is required]",
+    "label": "typical review time and whether an in-person induction is required",
+    "files": [
+      "src/content/help/partners.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: VAT treatment, refund timelines, wallet terms and business credit terms]",
+    "label": "VAT treatment, refund timelines, wallet terms and business credit terms",
+    "files": [
+      "src/content/legal/terms.ts"
+    ],
+    "pages": [
+      "/legal/terms"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: volume discount tiers and qualifying volumes]",
+    "label": "volume discount tiers and qualifying volumes",
+    "files": [
+      "src/app/(marketing)/pricing/page.tsx"
+    ],
+    "pages": [
+      "/pricing"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: volume discount tiers, supplied by JMS]",
+    "label": "volume discount tiers, supplied by JMS",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: volume thresholds and discount bands, supplied by JMS]",
+    "label": "volume thresholds and discount bands, supplied by JMS",
+    "files": [
+      "src/app/(marketing)/business/page.tsx"
+    ],
+    "pages": [
+      "/business"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: WhatsApp number]",
+    "label": "WhatsApp number",
+    "files": [
+      "src/app/(marketing)/contact/page.tsx",
+      "src/components/marketing/network/tracking-sections.tsx"
+    ],
+    "pages": [
+      "/contact"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: WhatsApp support number]",
+    "label": "WhatsApp support number",
+    "files": [
+      "src/components/marketing/help/contact-options.tsx"
+    ],
+    "pages": []
+  },
+  {
+    "token": "[PLACEHOLDER: where refunds are paid (original method or wallet), timelines and rules, confirmed by JMS finance]",
+    "label": "where refunds are paid (original method or wallet), timelines and rules, confirmed by JMS finance",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: whether duties are paid by the sender at booking or by the receiver on arrival, per route]",
+    "label": "whether duties are paid by the sender at booking or by the receiver on arrival, per route",
+    "files": [
+      "src/content/help/customs.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: whether sender or receiver pays duties, per route]",
+    "label": "whether sender or receiver pays duties, per route",
+    "files": [
+      "src/content/seed/faqs.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: whether wallet balances can be withdrawn to a bank account, and any limits, confirmed by JMS finance]",
+    "label": "whether wallet balances can be withdrawn to a bank account, and any limits, confirmed by JMS finance",
+    "files": [
+      "src/content/help/payments.ts"
+    ],
+    "pages": [
+      "/support"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: who pays duties and taxes by default on each international route, and how they are collected]",
+    "label": "who pays duties and taxes by default on each international route, and how they are collected",
+    "files": [
+      "src/content/legal/shipping-policy.ts"
+    ],
+    "pages": [
+      "/legal/shipping-policy"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: withdrawal timing, limits and any fees]",
+    "label": "withdrawal timing, limits and any fees",
+    "files": [
+      "src/app/(marketing)/partners/riders/page.tsx"
+    ],
+    "pages": [
+      "/partners/riders"
+    ]
+  },
+  {
+    "token": "[PLACEHOLDER: year]",
+    "label": "year",
+    "files": [
+      "src/content/seed/milestones.json"
+    ],
+    "pages": [
+      "CMS"
+    ]
+  }
+]

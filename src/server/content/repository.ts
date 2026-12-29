@@ -8,21 +8,30 @@ import {
   blogPostCardSchema,
   faqSchema,
   heroSlideSchema,
+  jobOpeningSchema,
+  milestoneSchema,
   partnerLogoSchema,
+  teamMemberSchema,
   statSchema,
   testimonialSchema,
   type BlogPostCard,
   type Faq,
   type HeroSlide,
+  type JobOpening,
+  type Milestone,
   type PartnerLogo,
+  type TeamMember,
   type Stat,
   type Testimonial,
 } from "@/lib/content/schema";
-import { showPlaceholders, visibleRows } from "@/lib/content/visibility";
+import { preferReal, showPlaceholders, visibleRows, withLiveCount } from "@/lib/content/visibility";
 import { supabaseEnv } from "@/lib/supabase/env";
 import blogSeed from "@/content/seed/blog-posts.json";
 import faqSeed from "@/content/seed/faqs.json";
 import heroSeed from "@/content/seed/hero-slides.json";
+import jobSeed from "@/content/seed/job-openings.json";
+import milestoneSeed from "@/content/seed/milestones.json";
+import teamSeed from "@/content/seed/team.json";
 import logoSeed from "@/content/seed/partner-logos.json";
 import statSeed from "@/content/seed/stats.json";
 import testimonialSeed from "@/content/seed/testimonials.json";
@@ -78,6 +87,30 @@ async function fromCms<T>(table: string, schema: z.ZodType<T>, order: string, se
 
 const allow = () => showPlaceholders();
 
+async function deliveredCount(): Promise<number | null> {
+  const client = anonClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client.rpc("delivered_shipment_count");
+    return error || data === null ? null : Number(data);
+  } catch {
+    return null;
+  }
+}
+
+/** Confirmed values for "[PLACEHOLDER: …]" tokens, set in /admin/placeholders. */
+export const getPlaceholderValues = cache(async (): Promise<Record<string, string>> => {
+  const client = anonClient();
+  if (!client) return {};
+  try {
+    const { data, error } = await client.from("placeholder_values").select("token,value");
+    if (error || !data) return {};
+    return Object.fromEntries(data.map((r: { token: string; value: string }) => [r.token, r.value]));
+  } catch {
+    return {};
+  }
+});
+
 export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
   const rows = (await fromCms("hero_slides", heroSlideSchema, "sort_order", heroSeed)).filter((s) => s.isActive);
   // Slides are never dropped for a stand-in photo: the photo itself is labelled
@@ -87,21 +120,22 @@ export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
 
 export const getPartnerLogos = cache(async (): Promise<PartnerLogo[]> =>
   visibleRows(
-    (await fromCms("partner_logos", partnerLogoSchema, "sort_order", logoSeed)).filter((l) => l.isActive),
+    preferReal((await fromCms("partner_logos", partnerLogoSchema, "sort_order", logoSeed)).filter((l) => l.isActive)),
     allow(),
   ),
 );
 
-export const getStats = cache(async (): Promise<Stat[]> =>
-  visibleRows(
-    (await fromCms("stats", statSchema, "sort_order", statSeed)).filter((s) => s.isActive),
+export const getStats = cache(async (): Promise<Stat[]> => {
+  const [rows, delivered] = await Promise.all([fromCms("stats", statSchema, "sort_order", statSeed), deliveredCount()]);
+  return visibleRows(
+    rows.filter((s) => s.isActive).map((s) => withLiveCount(s, delivered)).sort((a, b) => a.sortOrder - b.sortOrder),
     allow(),
-  ),
-);
+  );
+});
 
 export const getTestimonials = cache(async (): Promise<Testimonial[]> => {
   const rows = await fromCms("testimonials", testimonialSchema, "sort_order", testimonialSeed);
-  return visibleRows(rows, allow()).filter((t) => t.isApproved || t.placeholder);
+  return visibleRows(preferReal(rows.filter((t) => t.isApproved || t.placeholder)), allow());
 });
 
 export const getFaqs = cache(async (): Promise<Faq[]> =>
@@ -112,3 +146,24 @@ export const getLatestPosts = cache(async (limit = 3): Promise<BlogPostCard[]> =
   const rows = visibleRows(await fromCms("blog_posts", blogPostCardSchema, "published_at", blogSeed), allow());
   return rows.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit);
 });
+
+export const getMilestones = cache(async (): Promise<Milestone[]> =>
+  visibleRows(
+    preferReal((await fromCms("milestones", milestoneSchema, "sort_order", milestoneSeed)).filter((m) => m.isActive)),
+    allow(),
+  ).sort((a, b) => a.sortOrder - b.sortOrder),
+);
+
+export const getTeam = cache(async (): Promise<TeamMember[]> =>
+  visibleRows(
+    preferReal((await fromCms("team_members", teamMemberSchema, "sort_order", teamSeed)).filter((m) => m.isActive)),
+    allow(),
+  ).sort((a, b) => a.sortOrder - b.sortOrder),
+);
+
+export const getJobOpenings = cache(async (): Promise<JobOpening[]> =>
+  visibleRows(
+    preferReal((await fromCms("job_openings", jobOpeningSchema, "posted_at", jobSeed)).filter((j) => j.isActive)),
+    allow(),
+  ).sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
+);

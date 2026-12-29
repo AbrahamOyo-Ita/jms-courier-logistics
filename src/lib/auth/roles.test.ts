@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ROLES, homePortal, isRole, isStaffRole, portalForPath, portalsForRoles } from "./roles";
-import { PORTAL_NAV, activeHref, mobileTabsFor, navFor } from "./navigation";
+import { PORTAL_NAV, activeHref, mobileTabBar, mobileTabsFor, navFor } from "./navigation";
 
 describe("roles → portals", () => {
   it("sends each role to the right home portal", () => {
@@ -23,7 +23,7 @@ describe("roles → portals", () => {
     expect(isRole("god_mode")).toBe(false);
     expect(isStaffRole("office_manager")).toBe(true);
     expect(isStaffRole("rider")).toBe(false);
-    expect(ROLES).toHaveLength(13);
+    expect(ROLES).toHaveLength(22);
   });
   it("maps paths to portals", () => {
     expect(portalForPath("/biz/shipments")).toBe("biz");
@@ -36,6 +36,17 @@ describe("navigation", () => {
     for (const portal of Object.keys(PORTAL_NAV) as (keyof typeof PORTAL_NAV)[]) {
       expect(mobileTabsFor(portal, [...ROLES]).length).toBeLessThanOrEqual(5);
     }
+  });
+  it("puts each portal's main action in the centre of the tab bar", () => {
+    expect(mobileTabBar("app", ["customer"]).fab?.href).toBe("/app/ship/new");
+    expect(mobileTabBar("biz", ["merchant_owner"]).fab?.href).toBe("/biz/shipments/new");
+    expect(mobileTabBar("rider", ["rider"]).fab?.href).toBe("/rider/scan");
+    expect(mobileTabBar("partner", ["partner_admin"]).fab?.href).toBe("/partner/handover");
+    expect(mobileTabBar("admin", ["super_admin"]).fab?.href).toBe("/admin/hub");
+    const app = mobileTabBar("app", ["customer"]);
+    expect([app.left.length, app.right.length]).toEqual([2, 2]);
+    // Too few tabs for a centre button: plain tabs only.
+    expect(mobileTabBar("admin", ["transport_manager"]).fab).toBeNull();
   });
   it("filters admin menus by role", () => {
     const finance = navFor("admin", ["finance_officer"]).map((i) => i.href);
@@ -52,5 +63,25 @@ describe("navigation", () => {
     expect(activeHref("/biz/shipments/JMS-NG-NG-000001", items)).toBe("/biz/shipments");
     expect(activeHref("/biz", items)).toBe("/biz");
     expect(activeHref("/bizarre", items)).toBeNull();
+  });
+});
+
+describe("transport portals (PART D)", () => {
+  it("routes drivers and operators to their own portals", () => {
+    expect(mobileTabBar("driver", ["driver"]).fab?.href).toBe("/driver/scan");
+    expect(mobileTabBar("operator", ["transport_partner_admin"]).fab?.href).toBe("/operator/trips");
+    expect(portalForPath("/driver/trips/x")).toBe("driver");
+    expect(portalForPath("/operator")).toBe("operator");
+  });
+  it("shows transport admin screens to transport roles only", () => {
+    const road = navFor("admin", ["road_transport_manager"]).map((i) => i.href);
+    expect(road).toContain("/admin/transport/services");
+    expect(road).not.toContain("/admin/hub");
+    const finance = navFor("admin", ["finance_officer"]).map((i) => i.href);
+    expect(finance).toContain("/admin/transport/finance");
+    expect(finance).not.toContain("/admin/transport/services");
+    const dispatch = navFor("admin", ["dispatch_officer"]).map((i) => i.href);
+    expect(dispatch).toContain("/admin/hub");
+    expect(dispatch).not.toContain("/admin/transport");
   });
 });

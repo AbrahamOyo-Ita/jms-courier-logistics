@@ -607,3 +607,187 @@ Read PART A first.
 10. Payment, SMS and email provider accounts and API keys.
 11. Legal pages reviewed by a lawyer.
 12. Domain and DNS access for jmslogistics.com.
+
+---
+
+# PART D: PASSENGER TRANSPORT EXTENSION (added 15 Dec 2026)
+
+Source: the client's "JMS Logistics & Transport: Additional Product Development Requirements", saved verbatim in `docs/TRANSPORT_REQUIREMENTS.md`. Rules that apply to every session are in `CLAUDE.md` §A9. Phases 10 to 17 are built one at a time, in order, like PART B. Road is built and tested end to end (Phases 10 to 15) before sea (16) and air (17).
+
+## D1. Architecture
+
+Transport is a new department beside Logistics, inside the same Next.js app and Supabase project. It reuses accounts, auth, roles, wallets and the ledger, payments (top-up only), the notification outbox, the audit log, document verification and the PWA shell. It does not change any logistics table, flow or URL.
+
+Module boundaries (each a folder under `src/lib/transport/` with its own Zod-typed service interface; modules call each other only through those interfaces and Postgres functions, never by reading each other's tables directly):
+
+| Module               | Folder                        | Owns                                                                          |
+| -------------------- | ----------------------------- | ----------------------------------------------------------------------------- |
+| Transport core       | `transport/core`              | modes, operators, fleet, drivers, terminals, service activation gate           |
+| Road / Sea / Air     | `transport/road`, `sea`, `air`| mode-specific rules: seat layouts, vessel decks, flight data adapters          |
+| Passenger booking    | `transport/booking`           | search, fares, seat holds, bookings, tickets                                   |
+| Trip management      | `transport/trips`             | trips, trip events, manifests, boarding, GPS                                   |
+| Cargo (luggage)      | `transport/luggage`           | luggage requests; creates ordinary logistics shipments through `src/lib/booking` |
+| Ratings and reviews  | `transport/ratings`           | ratings, complaints, safety incidents, investigations, analytics               |
+| Financial settlement | `transport/settlement`        | fares, commissions, operator settlements, departmental reporting               |
+
+Logistics stays where it is (`src/lib/booking`, `tracking`, `finance`, ...). Cross-department calls are server-side only.
+
+## D2. New roles
+
+Add to `app_role` (scope by mode and country where noted): `transport_manager` (all modes), `road_transport_manager`, `sea_transport_manager`, `air_transport_manager`, `logistics_manager`, `dispatch_officer`, `driver`, `transport_partner_admin`, `transport_partner_staff`. Reuse `super_admin`, `finance_officer` and `support_agent`, with transport sections added to their dashboards. Transport staff screens live under `/admin/transport/...` (role-gated menus inside the one unified admin dashboard). Drivers get `/driver/...` and transport operators get `/operator/...`, both inside the PWA app shell.
+
+## D3. Customer entry points
+
+The customer home (`/app`) gets two primary tiles: **Book a Ride** (Road, Sea, Air; a mode tile shows "Coming soon" unless its service is active) and **Send a Package** (local, interstate, nationwide, international, heavy luggage collection; all link into the existing booking wizard with the matching preset).
+
+---
+
+## PHASE 10: Transport foundation, operators and the activation gate
+
+Read PART A and PART D first.
+
+### Data model
+
+`transport_modes` (road, sea, air), `transport_services` (mode × country, `status`: draft, pending_compliance, active, suspended; compliance checklist JSON and who signed each item off), `transport_operators` (an organisation of kind `transport_operator`, with registration number, operating licences, insurance, approval status), `terminals` (parks, jetties, airports: city, geo, hours), `vehicles` (operator, mode, make/model, plate or registration, capacity, `seat_layout_id`, roadworthiness and insurance expiry), `seat_layouts` (grid of seats with labels and classes), `drivers` (profile, operator, licence number, class, expiry, approval status), `transport_documents` (polymorphic on operator, vehicle, driver: type, file in a private bucket, expiry, verified_by), `emergency_contacts` (per profile).
+
+### Rules
+
+- A service, operator, vehicle or driver with any required document missing, unverified or expired cannot be scheduled or booked. Enforce in Postgres (check in the scheduling and booking functions), not only in the UI.
+- Activating a `transport_service` needs every checklist item signed off by `transport_manager` or `super_admin`, and writes to the audit log. Checklist items per mode come from config and are `[PLACEHOLDER]` until the client supplies the regulatory list.
+- Nightly job (Inngest) suspends anything whose document has expired and notifies the operator 30, 14 and 3 days before.
+
+### Screens
+
+- Operator application (`/partners/apply/operator`, multi-step, reusing the courier application pattern) and operator onboarding of vehicles and drivers.
+- `/admin/transport`: services and their checklists, operator and driver approvals, document review queue, expiry calendar.
+- Dashboards per role from D2 (empty-state shells for screens later phases fill).
+
+Acceptance checklist:
+- [ ] No service can become active with an unsigned checklist item (unit + RLS tests).
+- [ ] An unapproved or expired driver or vehicle cannot be assigned to a trip (Postgres test).
+- [ ] Existing logistics e2e suite passes unchanged.
+
+---
+
+## PHASE 11: Road schedules and the passenger booking engine
+
+Read PART A and PART D first.
+
+### Data model
+
+`transport_routes` (origin terminal → destination terminal, mode, distance, typical duration, active), `schedules` (route, operator, recurrence, departure time, vehicle class), `trips` (a dated departure: schedule, vehicle, driver, status, scheduled and actual times), `trip_seats` (one row per seat per trip, generated when the trip is created), `fare_rules` (route, operator, seat class, base fare in minor units, child and infant rules, luggage allowance and excess per kg, commission %, cancellation policy reference), `seat_holds`, `bookings`, `booking_passengers` (name, phone, ID type and number, emergency contact), `tickets`.
+
+### Seat inventory (no double booking)
+
+- Selecting seats creates `seat_holds` with a 10-minute expiry, in one Postgres function that locks the `trip_seats` rows (`select ... for update`) and refuses held or sold seats.
+- `confirm_booking(hold_id, idempotency_key)` runs in one transaction: re-checks the hold, debits the wallet through the ledger, marks the seats sold, creates the booking and tickets. A unique index on (`trip_id`, `seat_id`) for active tickets is the final guard. Calling it twice with the same key returns the first result.
+- Expired holds are released by a scheduled job and lazily on read.
+- Seat changes reach other buyers immediately through Supabase Realtime on `trip_seats`.
+
+### Payment
+
+Wallet only, as the requirements state. If the balance is short, the checkout offers a top-up through the existing Paystack/Flutterwave flow and returns to the held seats (hold extended once while the top-up is pending).
+
+### Tickets
+
+Reference format `[PLACEHOLDER]` until confirmed; proposed `JMT-{MODE}-{ORIGIN_ISO2}-{6-digit sequence}`, for example `JMT-RD-NG-000125`, kept distinct from shipment IDs. Each passenger gets a ticket with a signed QR (HMAC of the ticket ID, verifiable offline by the driver app), a PDF and a ticket view cached for offline use in the PWA.
+
+### Screens
+
+`/app/ride` search (origin, destination, date, passengers) → results by operator with vehicle info, times, fare and seats left → seat map → passenger details and luggage declaration → review → wallet pay → confirmation and tickets. `/app/trips` lists upcoming and past trips. Public marketing page `/travel` (8+ sections per A8 rule) only once a road service is active.
+
+Acceptance checklist:
+- [ ] 50 concurrent attempts on the last seat produce exactly one booking (load test against local Supabase).
+- [ ] Duplicate confirm calls debit the wallet once.
+- [ ] Booking a trip on an inactive service, or with an unapproved driver, is impossible from UI and API.
+- [ ] Ticket QR verifies offline in the driver app.
+
+---
+
+## PHASE 12: Trip management, driver app and passenger notifications
+
+Read PART A and PART D first.
+
+- Trip statuses: scheduled, boarding, boarding_completed, departed, in_transit, arrived, completed, delayed, cancelled. `trip_events` are append-only, like `tracking_events`; the trip's status is derived from the latest event. Allowed transitions are a pure, unit-tested state machine. Delayed is a flag event with a new estimated time and reason, not a dead end.
+- Driver PWA (`/driver`): today's trips, passenger manifest, QR boarding scan (reusing the scanner, works offline through the outbox), no-show marking, status buttons, live GPS while the app is open with wake lock (same honest limits as the rider app in A2).
+- Operator staff can update their own trips; transport managers can update any trip in their mode.
+- Passenger manifest PDF per trip with emergency contacts, visible only to the driver, operator and transport staff (RLS).
+- Notifications through the existing engine (new templates): booking confirmed, boarding begins, departure approaching (configurable minutes before), departed, in progress (one mid-journey update), arrival approaching (by GPS ETA for road), arrived, delayed, cancelled. Channels: push, SMS, email, and a new WhatsApp channel adapter (WhatsApp Business Cloud API) that stays off until the client supplies an account.
+- Passenger trip view with the live vehicle position for road.
+- Cancellation by the operator refunds every ticket in full to the wallet automatically.
+
+Acceptance checklist:
+- [ ] Illegal status transitions are rejected (unit + Postgres).
+- [ ] Each milestone sends on every enabled channel, once.
+- [ ] Boarding scan works offline and syncs.
+
+---
+
+## PHASE 13: Luggage collection (Transport → Logistics)
+
+Read PART A and PART D first.
+
+- During or after booking, a passenger can request luggage collection: quantity, weight and dimensions per piece, collection address, destination address, preferred time.
+- This creates an ordinary logistics shipment through the existing booking service (its own `JMS-...` tracking ID, route serviceability check, prohibited-items screening, pricing and quote) and a `luggage_requests` row linking ticket and shipment by ID only. The luggage is paid separately (its own payment and ledger transaction), so ticket and shipment keep independent financial and operational records.
+- The shipment then flows through the existing dispatch: offered to riders and agents, accepted, collected with evidence (pickup photos), tracked and notified like any shipment.
+- If the luggage route is not serviceable, the option is shown as unavailable with "Notify me", per A5 rule 1.
+
+Acceptance checklist:
+- [ ] Cancelling the ticket does not cancel or refund the luggage shipment, and the reverse (each has its own flow; the UI asks the customer about the other).
+- [ ] Luggage tracking works on `/track` like any shipment.
+
+---
+
+## PHASE 14: Ratings, complaints, safety incidents and investigations
+
+Read PART A and PART D first.
+
+- After a trip completes, each passenger gets a rating request (push and email, once). Ratings 1–5 on professionalism, punctuality, safety, cleanliness, customer service and overall, plus a written review. One rating per ticket, editable for 7 days.
+- Complaint submission and safety incident reporting from the trip page, with evidence upload. Safety incidents are flagged urgent and alert the mode's transport manager immediately.
+- Investigation workflow in `/admin/transport/cases`: open, assigned, investigating, awaiting response (operator replies in `/operator`), resolved, closed; outcome (no action, warning, retraining, suspension) with audit log. Suspending a driver removes them from future trips through the Phase 10 rule.
+- Driver and operator performance analytics: rating averages per dimension over time, on-time departure and arrival rates, complaint and incident rates, with filters by mode, operator and route.
+- Reviews shown publicly only after moderation.
+
+---
+
+## PHASE 15: Settlement, commissions, refunds and departmental reporting (road launch)
+
+Read PART A and PART D first.
+
+- Ledger accounts per department: `transport:fares_payable:{operator}`, `transport:commission_revenue`, `transport:cancellation_fees`, `logistics:revenue` (existing). A fare debit splits into operator payable and JMS commission at booking.
+- Cancellation policy per fare rule (time windows and fee %), `[PLACEHOLDER]` until the client supplies it. Refunds go back to the wallet through the ledger.
+- Operator settlements: periodic statements (completed trips only), approval by `finance_officer`, payout through the existing payout flow, with idempotency keys.
+- Receipts for every transaction (PDF and email).
+- Reconciliation: nightly check that every booking, refund and settlement has balanced ledger entries; mismatches open a finance task.
+- Reports: revenue by department, mode, operator and route; exportable CSV.
+- Road launch checklist: full e2e from operator application to settlement on Pixel 7 and desktop; Lighthouse and axe on the new screens; the client's regulatory checklist signed off in the activation gate.
+
+---
+
+## PHASE 16: Sea transport
+
+Read PART A and PART D first. Reuse everything from Phases 10–15. Add vessels (decks, cabins and seat classes), jetties and ports, tide or weather delays as delay reasons, life-jacket and manifest requirements per regulator (`[PLACEHOLDER]`), and an operator status integration interface (`OperatorStatusProvider`) with a manual implementation (operator staff update statuses) until an operator supplies an API. No GPS unless a vessel provides an AIS or tracker feed.
+
+---
+
+## PHASE 17: Air transport
+
+Read PART A and PART D first. Decide with the client whether JMS sells seats on scheduled airlines as an agent (needs a GDS or airline API and IATA or agency accreditation) or charters aircraft from licensed operators. Build the `OperatorStatusProvider` for flight status (a flight-status API adapter), passenger name and ID rules for air, and baggage rules per airline. Nothing goes live before the client confirms the model and accreditation.
+
+---
+
+## D4. Open inputs from JMS for transport (before each mode goes live)
+
+**Answered 15 Dec 2026** (`docs/TRANSPORT_DECISIONS.md`): 1 ("JMS Logistics & Transport" for the module), 2 and 10 in direction (hybrid; air only through accredited airlines and travel partners, no charter), 3 in direction (verified per mode and jurisdiction before an operator or route is activated), 5 and 6 in direction (all configurable by admins; commission per operator; refunds to wallet after approval). The actual values are entered by admins and tracked in `docs/placeholders.md` rows 51–56. Items 7, 9 and 11 are still open.
+
+1. Product name: the requirements say "JMS Logistics & Transport"; the brand is "JMS Courier & Logistics". Confirm the name for the transport service.
+2. Business model per mode: JMS-owned vehicles, partner operators selling through JMS, or both.
+3. Regulatory and operational checklist per mode and state (licences, permits, insurance, vehicle inspections) that must be met before activation.
+4. Launch road routes, terminals, operators, schedules and fares.
+5. Commission rates per operator or route, and the settlement cycle.
+6. Cancellation, no-show, rescheduling and refund policy; child and infant fares; luggage allowance.
+7. Ticket reference format (proposed `JMT-RD-NG-000125`).
+8. Passenger ID requirements per mode (which IDs are accepted, and whether ID is checked at boarding).
+9. WhatsApp Business account and approved message templates.
+10. Sea and air partners, plus air model and accreditation (Phase 17).
+11. Terms of carriage and passenger privacy notice reviewed by a lawyer.
