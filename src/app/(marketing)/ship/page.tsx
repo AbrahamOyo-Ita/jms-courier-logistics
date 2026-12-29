@@ -8,6 +8,7 @@ import { formatTransit, transitWindowByTier } from "@/lib/network/serviceability
 import { SERVICE_TIERS, TIER_META } from "@/lib/network/types";
 import { getNetwork, getOffices } from "@/server/network/repository";
 import { BEFORE_BOOKING, CUSTOMS_POINTS, INSURANCE, PACKAGING_TIPS, SHIP_FAQS } from "@/content/services/pages";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
 import {
   BlockSection,
@@ -61,7 +62,7 @@ export default async function ShipPage() {
       />
 
       {/* 2. Quote calculator */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <Section id="calculator" labelledBy="calculator-heading" tone="white" className="scroll-mt-28">
           <div className="flex flex-col gap-10">
             <SectionHeading

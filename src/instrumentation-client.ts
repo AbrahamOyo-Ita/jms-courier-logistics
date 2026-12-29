@@ -3,6 +3,11 @@ import type { captureRouterTransitionStart } from "@sentry/nextjs";
 import { loadedSentry, loadSentry } from "@/lib/observability/sentry-client";
 import { sentryDsn } from "@/lib/observability/sentry-options";
 
+// Zod checks once whether it may compile validators with `new Function`. Our CSP forbids
+// that, and Chrome logs the attempt as a policy violation on every page: tell it not to try.
+const zod = globalThis as { __zod_globalConfig?: { jitless?: boolean } };
+(zod.__zod_globalConfig ??= {}).jitless = true;
+
 /**
  * Browser error monitoring, off the critical path. Importing the Sentry SDK eagerly here
  * put ~70 kB in the bundle every page evaluates before it becomes interactive. Now:

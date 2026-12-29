@@ -9,6 +9,7 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 import type { JobOpening } from "@/lib/content/schema";
 import { getJobOpenings } from "@/server/content/repository";
 import { applyMailto, careersRoleHref, jobPostingJsonLd } from "@/lib/help/careers";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
@@ -89,7 +90,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
       </PageHero>
 
       {/* 2. At a glance */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection id="overview" tone="white" eyebrow="At a glance" title="About this role." highlight={["role"]}>
           <dl className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[

@@ -48,6 +48,9 @@ test("confirm and reason dialogs return the person's answer", async ({ page }) =
   const answer = page.getByTestId("demo-answer");
   await page.getByRole("button", { name: "Ask to confirm" }).click();
   const confirm = page.getByRole("dialog", { name: "Delete this address?" });
+  await expect(confirm).toBeVisible();
+  // Half-faded text fails the contrast rule: wait for the opening animation.
+  await confirm.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   const result = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
   expect(result.violations.map((v) => v.id)).toEqual([]);
   await page.keyboard.press("Escape");

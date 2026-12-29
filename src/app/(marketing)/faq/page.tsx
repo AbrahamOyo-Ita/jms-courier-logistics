@@ -5,6 +5,7 @@ import { faqPageJsonLd } from "@/lib/seo/json-ld";
 import { getFaqs } from "@/server/content/repository";
 import { HELP_CATEGORIES, popularArticles } from "@/lib/help/articles";
 import { faqAnchor, groupFaqs } from "@/lib/help/faq-groups";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FeatureGrid } from "@/components/marketing/page/blocks";
@@ -71,7 +72,7 @@ export default async function FaqPage() {
       )}
 
       {/* 3. Popular guides */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="guides"
           tone="white"

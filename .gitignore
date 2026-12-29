@@ -59,3 +59,5 @@ public/swe-worker-*.js.map
 # supabase
 supabase/.branches
 supabase/.temp
+lighthouse-report/
+.lighthouseci/

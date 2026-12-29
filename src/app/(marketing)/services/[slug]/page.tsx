@@ -11,6 +11,7 @@ import { priceExample } from "@/lib/services/sample-prices";
 import { serviceJsonLd } from "@/lib/services/json-ld";
 import { getNetwork } from "@/server/network/repository";
 import { getService, SERVICES, type ServiceContent } from "@/content/services";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
 import {
   BlockSection,
@@ -100,7 +101,7 @@ export default async function ServicePage({ params }: Props) {
       />
 
       {/* 2. Overview */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <SplitFeature
           id="overview"
           tone="white"

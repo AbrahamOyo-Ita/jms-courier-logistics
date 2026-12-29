@@ -10,6 +10,7 @@ import { socialLinks } from "@/lib/marketing/site-map";
 import { CONTACT_TOPICS, CONTACT_TOPIC_META } from "@/lib/contact/schema";
 import { getFaqs } from "@/server/content/repository";
 import { getNetwork, getOffices } from "@/server/network/repository";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -83,7 +84,7 @@ export default async function ContactPage() {
       />
 
       {/* 2. Contact cards */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="channels"
           tone="white"

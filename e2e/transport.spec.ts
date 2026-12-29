@@ -62,6 +62,6 @@ test.describe("transport portals and gates", () => {
   test("signed-out visitors see what operators need before applying", async ({ page }) => {
     await page.goto("/partners/apply/operator");
     await expect(page.getByRole("heading", { name: "What you'll need" })).toBeVisible();
-    await expect(page.getByText("Passenger insurance")).toBeVisible();
+    await expect(page.getByRole("main").getByText("Passenger insurance").first()).toBeVisible();
   });
 });

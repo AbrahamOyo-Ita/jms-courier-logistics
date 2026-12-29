@@ -8,6 +8,7 @@ import { formatTransit, transitWindowByTier } from "@/lib/network/serviceability
 import { SERVICE_TIERS, TIER_META } from "@/lib/network/types";
 import { buildRouteRows } from "@/lib/network-pages/routes";
 import { getCorridors, getNetwork, getOffices } from "@/server/network/repository";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -86,7 +87,7 @@ export default async function NetworkPage() {
       />
 
       {/* 2. Coverage map (same component as the home page) */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <CoverageSection net={net} offices={offices} corridors={corridors} showPlaceholderLabel={placeholders} />
       </Suspense>
 

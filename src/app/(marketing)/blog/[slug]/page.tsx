@@ -9,6 +9,7 @@ import { brand, siteUrl } from "@/lib/config/brand";
 import { readingMinutes } from "@/lib/content/prose";
 import { articleJsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { LongForm } from "@/components/marketing/page/long-form";
@@ -149,7 +150,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
       </article>
 
       {/* 4. Tools */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="next-steps"
           tone="white"

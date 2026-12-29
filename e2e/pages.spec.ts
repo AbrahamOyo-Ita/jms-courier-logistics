@@ -16,7 +16,7 @@ async function sitemapPaths(baseURL: string): Promise<string[]> {
 test.describe("marketing pages", () => {
   test.describe.configure({ mode: "parallel" });
 
-  test("every sitemap page meets the Phase 1B bar", async ({ page, baseURL }, info) => {
+  test("every sitemap page meets the Phase 1B bar", async ({ page, baseURL, browserName }, info) => {
     test.setTimeout(600_000);
     const paths = await sitemapPaths(baseURL!);
     expect(paths.length).toBeGreaterThan(50);
@@ -25,7 +25,10 @@ test.describe("marketing pages", () => {
       const errors: string[] = [];
       const onConsole = (m: { type(): string; text(): string }) => {
         // Failed requests are checked by URL below; the console line doesn't carry it.
-        if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text());
+        if (m.type() !== "error" || m.text().startsWith("Failed to load resource")) return;
+        // Safari logs link prefetches that are cancelled when this loop moves to the next page.
+        if (browserName === "webkit" && /^Failed to fetch RSC payload|TypeError: Load failed$/.test(m.text())) return;
+        errors.push(m.text());
       };
       const onResponse = (r: { status(): number; url(): string }) => {
         const u = new URL(r.url());

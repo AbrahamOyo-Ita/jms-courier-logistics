@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -110,7 +111,7 @@ export default function RidersPage() {
       />
 
       {/* 2. Why ride with JMS */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <FeatureGrid
           id="why"
           tone="white"

@@ -28,6 +28,7 @@ import {
 } from "@/lib/developers/openapi";
 import { QUOTE_AND_TRACK_SAMPLES, WEBHOOK_VERIFY_SAMPLE } from "@/lib/developers/samples";
 import { getNetwork } from "@/server/network/repository";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -124,7 +125,7 @@ export default async function DevelopersPage() {
       />
 
       {/* 2. Overview */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="overview"
           tone="white"

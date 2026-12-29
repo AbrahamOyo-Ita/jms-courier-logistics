@@ -9,6 +9,7 @@ import { samplePrices, type SampleRoute } from "@/lib/services/sample-prices";
 import { divisorGroups } from "@/lib/services/volumetric";
 import { getNetwork } from "@/server/network/repository";
 import { INSURANCE, PRICING_FAQS, PRICING_SUMMARY } from "@/content/services/pages";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
 import {
   BlockSection,
@@ -71,7 +72,7 @@ export default async function PricingPage() {
       />
 
       {/* 2. Formula */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="formula"
           tone="white"

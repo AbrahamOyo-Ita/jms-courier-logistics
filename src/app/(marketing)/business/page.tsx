@@ -27,6 +27,7 @@ import { formatTransit, routesBetween } from "@/lib/network/serviceability";
 import { TIER_META } from "@/lib/network/types";
 import { getNetwork } from "@/server/network/repository";
 import { quoteShipment } from "@/server/quotes/quote-service";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -252,7 +253,7 @@ export default async function BusinessPage() {
       />
 
       {/* 2. Problems we solve */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <FeatureGrid
           id="problems"
           tone="white"

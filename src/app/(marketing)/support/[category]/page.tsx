@@ -10,6 +10,7 @@ import { articlesInCategory, HELP_CATEGORIES } from "@/lib/help/articles";
 import { faqGroupFor, FAQ_GROUPS } from "@/lib/help/faq-groups";
 import type { HelpCategory } from "@/lib/help/types";
 import { getHelpCategory } from "@/content/help";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, ChecklistColumns, CtaBand, FaqSection, FeatureGrid } from "@/components/marketing/page/blocks";
 import { ArticleList } from "@/components/marketing/help/article-list";
@@ -75,7 +76,7 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
       />
 
       {/* 2. Articles */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="articles"
           tone="white"

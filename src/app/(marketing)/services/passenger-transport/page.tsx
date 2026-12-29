@@ -15,6 +15,7 @@ import {
   TRANSPORT_STEPS,
 } from "@/content/transport/marketing";
 import { listServices } from "@/server/transport/queries";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import {
   BlockSection,
   Callout,
@@ -65,7 +66,7 @@ export default async function PassengerTransportPage() {
       />
 
       {/* 2. Overview */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <SplitFeature
           id="overview"
           tone="white"

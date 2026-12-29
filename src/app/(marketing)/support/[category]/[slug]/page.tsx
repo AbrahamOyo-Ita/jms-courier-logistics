@@ -18,6 +18,7 @@ import {
 } from "@/lib/help/articles";
 import type { HelpArticle } from "@/lib/help/types";
 import { getHelpCategory } from "@/content/help";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { LongForm } from "@/components/marketing/page/long-form";
@@ -121,7 +122,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
       />
 
       {/* 3. Related articles */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         {related.length ? (
           <BlockSection
             id="related"

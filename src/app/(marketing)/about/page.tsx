@@ -21,6 +21,7 @@ import { brand } from "@/lib/config/brand";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getMilestones, getStats, getTeam } from "@/server/content/repository";
 import { getOffices } from "@/server/network/repository";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { Section } from "@/components/marketing/section";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
@@ -123,7 +124,7 @@ export default async function AboutPage() {
       />
 
       {/* 2. Story */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <SplitFeature
           id="story"
           tone="white"

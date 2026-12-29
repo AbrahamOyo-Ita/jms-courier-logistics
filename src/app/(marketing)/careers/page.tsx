@@ -6,6 +6,7 @@ import { brand } from "@/lib/config/brand";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getJobOpenings } from "@/server/content/repository";
 import { applyMailto } from "@/lib/help/careers";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -137,7 +138,7 @@ export default async function CareersPage() {
       />
 
       {/* 2. Culture */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <FeatureGrid
           id="culture"
           tone="white"

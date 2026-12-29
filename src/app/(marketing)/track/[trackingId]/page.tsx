@@ -7,6 +7,7 @@ import { brand } from "@/lib/config/brand";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { normaliseTrackingId } from "@/lib/tracking/tracking-id";
 import { getPublicTracking } from "@/server/tracking/public-tracking";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, FeatureGrid } from "@/components/marketing/page/blocks";
 import { TrackSearch } from "@/components/marketing/network/track-search";
@@ -149,7 +150,7 @@ export default async function TrackingResultPage({ params }: Props) {
       {tracking ? <SmsOptIn trackingId={tracking.trackingId} /> : null}
 
       {/* 4. Track another parcel */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="track-again"
           eyebrow="Track another parcel"

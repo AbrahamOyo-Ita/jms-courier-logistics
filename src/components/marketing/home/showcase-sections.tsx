@@ -252,7 +252,7 @@ export function InstallApp({ qrSvg, siteUrl }: { qrSvg: string; siteUrl: string 
           </PhoneFrame>
           <PhoneFrame className="w-[260px] [&>div]:h-[520px]">
             <div className="flex h-full flex-col gap-4 px-5 pt-14">
-              <Logo className="h-6" />
+              <Logo className="h-6 self-start" />
               <div className="flex items-start gap-3 rounded-2xl bg-white p-3 shadow-soft">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-700 text-white">
                   <Download aria-hidden className="size-4" />

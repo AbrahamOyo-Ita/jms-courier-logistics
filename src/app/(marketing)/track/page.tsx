@@ -5,6 +5,7 @@ import { BellRing, CloudOff, Download, Home, Mail, ScanLine, Smartphone } from "
 import { brand } from "@/lib/config/brand";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { milestonesFor, STATUS_META, MILESTONES } from "@/lib/tracking/statuses";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, SplitFeature, TableSection } from "@/components/marketing/page/blocks";
 import { Button } from "@/components/ui/button";
@@ -83,7 +84,7 @@ export default function TrackPage() {
       </PageHero>
 
       {/* 2. Anatomy of a tracking ID */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="tracking-id"
           tone="white"

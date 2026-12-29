@@ -15,6 +15,7 @@ import {
 
 import { brand } from "@/lib/config/brand";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -117,7 +118,7 @@ export default function CouriersPage() {
       />
 
       {/* 2. Why partner */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <FeatureGrid
           id="why"
           tone="white"

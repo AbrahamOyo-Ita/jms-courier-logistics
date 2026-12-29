@@ -20,6 +20,7 @@ import { showPlaceholders } from "@/lib/content/visibility";
 import { buildRouteRows } from "@/lib/network-pages/routes";
 import { officeLocalBusinessJsonLd } from "@/lib/network-pages/offices";
 import { getNetwork, getOffices } from "@/server/network/repository";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
@@ -154,7 +155,7 @@ export default async function OfficePage({ params }: Props) {
       />
 
       {/* 2. Address, hours, directions */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <SplitFeature
           id="visit"
           tone="white"

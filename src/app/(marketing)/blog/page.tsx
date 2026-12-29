@@ -4,6 +4,7 @@ import { BookOpen, Calculator, Globe2, MapPinned, Package, ScanSearch, ShieldChe
 
 import { brand } from "@/lib/config/brand";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { Section } from "@/components/marketing/section";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, FeatureGrid, SplitFeature } from "@/components/marketing/page/blocks";
@@ -94,7 +95,7 @@ export default async function BlogPage() {
       />
 
       {/* 2. Featured */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         {featured ? (
           <Section id="featured" labelledBy="featured-heading">
             <div className="flex flex-col gap-10">

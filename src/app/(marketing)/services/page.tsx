@@ -17,6 +17,7 @@ import {
   PROHIBITED_SUMMARY,
   SERVICES_FAQS,
 } from "@/content/services/pages";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import {
   BlockSection,
   Callout,
@@ -83,7 +84,7 @@ export default async function ServicesPage() {
       />
 
       {/* 2. Service categories */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <FeatureGrid
           id="all-services"
           tone="white"

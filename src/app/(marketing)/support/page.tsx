@@ -20,6 +20,7 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getFaqs } from "@/server/content/repository";
 import { articlesInCategory, buildHelpIndex, HELP_CATEGORIES, popularArticles } from "@/lib/help/articles";
 import { statusPageUrl } from "@/lib/help/config";
+import { BelowFold } from "@/components/marketing/page/below-fold";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -141,7 +142,7 @@ export default async function SupportPage() {
       </PageHero>
 
       {/* 2. Categories */}
-      <Suspense>
+      <Suspense fallback={<BelowFold />}>
         <FeatureGrid
           id="categories"
           tone="white"
