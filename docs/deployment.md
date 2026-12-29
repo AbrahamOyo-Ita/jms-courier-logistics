@@ -6,7 +6,7 @@ You need: a Supabase account, a Vercel account, access to the jmslogistics.com D
 
 ## 1. Supabase project
 
-1. Create a project. Pick the region closest to Vercel's function region. London (`eu-west-2`) pairs with Vercel `lhr1`; both are the nearest to West Africa that both platforms offer.
+1. Create a project. The database and the Vercel functions must sit in the same city: every signed-in page makes several database calls. The hosted project is in Ireland (`eu-west-1`), which pairs with Vercel `dub1` (set in `vercel.json`). If you create a project elsewhere, change `regions` to match, e.g. London `eu-west-2` with `lhr1`.
 2. Install the CLI (`brew install supabase/tap/supabase`), then from the repository:
 
    ```bash
@@ -42,7 +42,7 @@ You need: a Supabase account, a Vercel account, access to the jmslogistics.com D
 ## 2. Vercel project
 
 1. Import the GitHub repository. Framework: Next.js. Build command: `pnpm build`. Node 22.
-2. **Settings → Functions → Region**: `lhr1` (London), to sit next to the database.
+2. **Settings → Functions → Region**: `dub1` (Dublin), next to the database in `eu-west-1`. `vercel.json` sets this; check the dashboard agrees.
 3. **Settings → Environment Variables**: add every `[LAUNCH]` variable from `.env` / [environment.md](environment.md) for **Production**. Add the staging values to **Preview**. Never set `PORTAL_DEV_PREVIEW`, `ENABLE_DEV_UI` or `SHOW_PLACEHOLDER_CONTENT` in Production.
 4. **Cron jobs** come from `vercel.json`:
    - notifications retry and webhook delivery every minute;
