@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import {
   Bell,
   Check,
@@ -48,16 +48,51 @@ type AppShellProps = {
   roles: Role[];
   portals: PortalId[];
   userName: string | null;
-  /** Unread notifications (Phase 4 supplies the real count). */
-  unread?: number;
+  /** Unread notifications. A promise, so the page never waits for the count on the bell. */
+  unread?: Promise<number>;
   devPreview?: boolean;
   children: React.ReactNode;
 };
 
 const COLLAPSE_KEY = "jms.portal.sidebarCollapsed";
 
-export function AppShell({ portal, roles, portals, userName, unread = 0, devPreview, children }: AppShellProps) {
+function BellLink({ portal, unread }: { portal: PortalId; unread: number }) {
+  return (
+    <IconButton
+      label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+      className="size-10 border-border bg-canvas lg:size-11"
+      asChild
+    >
+      <Link href={`${PORTALS[portal].basePath}/notifications`} className="relative">
+        <Bell />
+        {unread > 0 ? (
+          <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4 font-bold text-white">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        ) : null}
+      </Link>
+    </IconButton>
+  );
+}
+
+function UnreadBell({ portal, unread }: { portal: PortalId; unread: Promise<number> }) {
+  return <BellLink portal={portal} unread={React.use(unread)} />;
+}
+
+/** The bell works at once; its badge appears when the count arrives. */
+export function NotificationBell({ portal, unread }: { portal: PortalId; unread?: Promise<number> }) {
+  const plain = <BellLink portal={portal} unread={0} />;
+  if (!unread) return plain;
+  return (
+    <React.Suspense fallback={plain}>
+      <UnreadBell portal={portal} unread={unread} />
+    </React.Suspense>
+  );
+}
+
+export function AppShell({ portal, roles, portals, userName, unread, devPreview, children }: AppShellProps) {
   const pathname = usePathname();
+  const [firstPath] = React.useState(pathname);
   const items = navFor(portal, roles);
   const tabBar = mobileTabBar(portal, roles);
   const active = activeHref(pathname, items);
@@ -173,36 +208,21 @@ export function AppShell({ portal, roles, portals, userName, unread = 0, devPrev
               </div>
               <PortalSearch items={items} />
               <ThemeMenu />
-              <IconButton
-                label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-                className="size-10 border-border bg-canvas lg:size-11"
-                asChild
-              >
-                <Link href={`${PORTALS[portal].basePath}/notifications`} className="relative">
-                  <Bell />
-                  {unread > 0 ? (
-                    <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4 font-bold text-white">
-                      {unread > 99 ? "99+" : unread}
-                    </span>
-                  ) : null}
-                </Link>
-              </IconButton>
+              <NotificationBell portal={portal} unread={unread} />
             </div>
             <OfflineBanner />
           </header>
 
           <main id="main" className="flex-1 px-4 pt-4 pb-[calc(112px+var(--safe-bottom))] md:px-6 md:pt-6 md:pb-10">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={pathname}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {children}
-              </motion.div>
-            </AnimatePresence>
+            {/* The new page shows at once: no exit animation to wait for, and none on first load. */}
+            <motion.div
+              key={pathname}
+              initial={pathname === firstPath ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
           </main>
         </div>
 

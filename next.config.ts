@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // 72 for full-bleed hero photos (smaller files, no visible loss under the overlay); 75 default.
     qualities: [72, 75],
+    // Resizing a photo to AVIF takes seconds; the default keeps the result for 60 s only.
+    // A replaced photo under the same file name can take this long to appear: rename it instead.
+    minimumCacheTTL: 7 * 24 * 60 * 60,
     remotePatterns: [
       // Supabase Storage public/signed URLs.
       { protocol: "https", hostname: "*.supabase.co" },
@@ -35,6 +38,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers },
+      {
+        // Files in /public are sent with max-age=0 unless told otherwise.
+        source: "/:dir(images|brand|icons)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
       {
         source: "/sw.js",
         headers: [

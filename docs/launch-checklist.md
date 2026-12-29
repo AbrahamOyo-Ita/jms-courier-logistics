@@ -36,7 +36,7 @@ Also still open from earlier phases (see [placeholders.md](placeholders.md)):
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---- |
 | All migrations applied to production                                                                | `/admin/launch` → "Latest migrations applied"                      | ☐    |
 | Supabase auth: site URL, redirect URLs, email templates, SMTP, SMS hook, TOTP                       | [deployment.md](deployment.md) §1                                  | ☐    |
-| Vercel: every launch variable set, region `lhr1`, Pro plan for per-minute crons                     | [deployment.md](deployment.md) §2, `/admin/launch`                 | ☐    |
+| Vercel: every launch variable set, region `dub1`, Pro plan for per-minute crons                     | [deployment.md](deployment.md) §2, `/admin/launch`                 | ☐    |
 | Paystack and Flutterwave webhooks point at production, live keys in place                           | [deployment.md](deployment.md) §4                                  | ☐    |
 | Resend domain verified (SPF, DKIM, DMARC); Termii sender ID approved                                | Provider dashboards                                                | ☐    |
 | First super admin created, two-factor on; staff invited                                             | [deployment.md](deployment.md) §6                                  | ☐    |

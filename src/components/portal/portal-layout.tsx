@@ -20,16 +20,8 @@ export async function PortalLayout({ portal, children }: { portal: PortalId; chi
   if (session.kind === "anonymous") redirect(`/login?next=${encodeURIComponent(path)}`);
 
   const { user, ctx } = session;
-  let unread = 0;
-  if (session.kind === "user" && portal === "app") {
-    const db = await userDb();
-    const { count } = await db
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .is("read_at", null);
-    unread = count ?? 0;
-  }
+  // Not awaited: the page streams at once and the badge fills in when the count arrives.
+  const unread = session.kind === "user" && portal === "app" ? unreadCount(user.id) : undefined;
   return (
     <>
       <PortalThemeScript />
@@ -47,4 +39,18 @@ export async function PortalLayout({ portal, children }: { portal: PortalId; chi
       </PortalThemeProvider>
     </>
   );
+}
+
+async function unreadCount(userId: string): Promise<number> {
+  try {
+    const db = await userDb();
+    const { count } = await db
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .is("read_at", null);
+    return count ?? 0;
+  } catch {
+    return 0; // The badge is a hint; the notifications page reports its own errors.
+  }
 }
