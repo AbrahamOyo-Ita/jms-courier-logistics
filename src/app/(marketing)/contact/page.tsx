@@ -59,7 +59,7 @@ export default async function ContactPage() {
 
   const hours = (label: string) =>
     isPlaceholder(brand.contact.hours) ? (
-      <PlaceholderBadge key={label}>[PLACEHOLDER: {label}]</PlaceholderBadge>
+      <PlaceholderBadge key={label}>{`[PLACEHOLDER: ${label}]`}</PlaceholderBadge>
     ) : (
       brand.contact.hours
     );
@@ -69,9 +69,7 @@ export default async function ContactPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Contact", href: "/contact" }]}
-        eyebrow="Contact us"
         title="Talk to a real person. We're here to help."
-        highlight={["We're here to help."]}
         description="Questions about a delivery, a quote or working with JMS? Call, email or send a message and it goes straight to the right team."
         image={{
           src: "/images/hero/blue-and-gold-courier-at-golden-hour.jpg",
@@ -85,29 +83,23 @@ export default async function ContactPage() {
 
       {/* 2. Contact cards */}
       <Suspense fallback={<BelowFold />}>
-        <BlockSection
-          id="channels"
-          tone="white"
-          eyebrow="Ways to reach us"
-          title="Pick the channel that suits you."
-          highlight={["suits you"]}
-        >
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <li className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-              <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+        <BlockSection id="channels" tone="white" label="Ways to reach us" title="Pick the channel that suits you.">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+            <li className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
+              <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                 <Phone aria-hidden className="size-6" />
               </span>
               <h3 className="font-display text-xl font-bold text-slate-900">Phone</h3>
               <p className="text-slate-600">For urgent delivery questions and quick quotes.</p>
               <a
                 href={tel}
-                className="mt-auto font-mono text-lg font-semibold text-blue-700 underline-offset-4 hover:underline"
+                className="mt-auto font-mono text-lg font-semibold text-blue-700 transition-colors hover:text-slate-900"
               >
                 {phone}
               </a>
             </li>
-            <li className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-              <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+            <li className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
+              <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                 <MessageCircle aria-hidden className="size-6" />
               </span>
               <h3 className="font-display text-xl font-bold text-slate-900">WhatsApp</h3>
@@ -122,26 +114,26 @@ export default async function ContactPage() {
                 <PlaceholderBadge className="mt-auto w-fit">[PLACEHOLDER: WhatsApp number]</PlaceholderBadge>
               )}
             </li>
-            <li className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-              <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+            <li className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
+              <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                 <Mail aria-hidden className="size-6" />
               </span>
               <h3 className="font-display text-xl font-bold text-slate-900">Email</h3>
               <p className="text-slate-600">For detailed questions, documents and business enquiries.</p>
               <a
                 href={`mailto:${brand.contact.email}`}
-                className="mt-auto font-medium break-all text-blue-700 underline-offset-4 hover:underline"
+                className="mt-auto font-medium break-all text-blue-700 transition-colors hover:text-slate-900"
               >
                 {brand.contact.email}
               </a>
             </li>
-            <li className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-              <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+            <li className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
+              <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                 <MapPin aria-hidden className="size-6" />
               </span>
               <h3 className="font-display text-xl font-bold text-slate-900">Visit</h3>
               <p className="text-slate-600">Drop off a parcel or meet the team in person.</p>
-              <a href="#office" className="mt-auto font-medium text-blue-700 underline-offset-4 hover:underline">
+              <a href="#office" className="mt-auto font-medium text-blue-700 transition-colors hover:text-slate-900">
                 See our office
               </a>
             </li>
@@ -153,29 +145,28 @@ export default async function ContactPage() {
       <Suspense>
         <BlockSection
           id="contact-form"
-          eyebrow="Send a message"
+          label="Send a message"
           title="Tell us what you need. We'll route it to the right team."
-          highlight={["the right team"]}
           description="Choose a topic so your message lands with the people who can act on it. For a shipment, add the tracking ID."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
             <ContactForm />
             <aside aria-label="Before you write" className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3 rounded-[24px] bg-navy-900 p-6 text-white">
+              <div className="flex flex-col gap-3 rounded-3xl bg-navy-900 p-6 text-white">
                 <h3 className="font-display text-lg font-bold">Tracking a parcel?</h3>
                 <p className="text-white/80">The tracking page shows every scan the moment it happens.</p>
                 <Button asChild variant="gold" arrow className="w-fit">
                   <Link href="/track">Track now</Link>
                 </Button>
               </div>
-              <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+              <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
                 <h3 className="font-display text-lg font-bold text-slate-900">Need a price?</h3>
                 <p className="text-slate-600">Get an instant quote on any active route without waiting for a reply.</p>
                 <Button asChild variant="outline" arrow className="w-fit">
                   <Link href="/ship">Get a quote</Link>
                 </Button>
               </div>
-              <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+              <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
                 <h3 className="font-display text-lg font-bold text-slate-900">Want to ride or partner?</h3>
                 <p className="text-slate-600">Apply online. JMS staff review every application.</p>
                 <Button asChild variant="outline" arrow className="w-fit">
@@ -192,9 +183,8 @@ export default async function ContactPage() {
         <TableSection
           id="routing"
           tone="white"
-          eyebrow="Who handles what"
+          label="Who handles what"
           title="Every topic has a team behind it."
-          highlight={["a team behind it"]}
           caption="Contact topics and the team that handles them"
           columns={["Topic", "Handled by", "Write to us about"]}
           rows={CONTACT_TOPICS.map((t) => ({
@@ -208,9 +198,8 @@ export default async function ContactPage() {
       <Suspense>
         <BlockSection
           id="office"
-          eyebrow="Our office"
+          label="Our office"
           title="Meet us in person."
-          highlight={["in person"]}
           description="Our operations are run centrally across the network. This is where you can drop off parcels and speak to the team face to face."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -231,9 +220,8 @@ export default async function ContactPage() {
         <BlockSection
           id="hours"
           tone="white"
-          eyebrow="Opening hours"
+          label="Opening hours"
           title="When we're available."
-          highlight={["available"]}
           description="Messages sent through the form or by email outside these hours are answered when the team is back."
         >
           <SimpleTable
@@ -262,9 +250,8 @@ export default async function ContactPage() {
       <Suspense>
         <BlockSection
           id="social"
-          eyebrow="Follow JMS"
+          label="Follow JMS"
           title="News, shipping tips and new routes."
-          highlight={["new routes"]}
           description="Follow us for service updates and announcements when new corridors open."
         >
           {social.length ? (
@@ -279,7 +266,10 @@ export default async function ContactPage() {
               </PlaceholderBadge>
               <p className="text-slate-600">
                 Until then, subscribe to the newsletter at the bottom of this page, or see{" "}
-                <Link href="/network#corridors" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/network#corridors"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   <RouteIcon aria-hidden className="mr-1 inline size-4" />
                   corridors opening next
                 </Link>
@@ -295,9 +285,8 @@ export default async function ContactPage() {
         {teaser.length ? (
           <FaqSection
             id="contact-faq"
-            eyebrow="Quick answers"
+            label="Quick answers"
             title="Your question may already be answered."
-            highlight={["already be answered"]}
             faqs={teaser.map(({ question, answer }) => ({ question, answer }))}
           />
         ) : null}
@@ -307,7 +296,6 @@ export default async function ContactPage() {
       <CtaBand
         id="contact-cta"
         title="Your package. Our priority."
-        highlight="Our priority."
         body={brand.lines.reach}
         actions={[
           { href: "/ship", label: "Get a quote" },

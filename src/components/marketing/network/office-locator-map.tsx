@@ -27,7 +27,7 @@ export function OfficeLocatorMap({
     .map((o) => `${o.name}, ${o.address}`)
     .join("; ")}.`;
   return (
-    <figure className="flex flex-col gap-3 rounded-[28px] bg-slate-50 p-3 md:p-5">
+    <figure className="flex flex-col gap-3 rounded-2xl bg-slate-50 p-3 md:p-5">
       <svg
         viewBox={`0 0 ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}`}
         role="img"

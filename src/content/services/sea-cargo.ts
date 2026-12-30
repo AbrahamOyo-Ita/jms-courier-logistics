@@ -11,16 +11,13 @@ export const seaCargo: ServiceContent = {
       "JMS Sea Cargo is for large, heavy shipments that are not urgent, priced per cubic metre. See how it works and register your interest while routes are prepared.",
   },
   hero: {
-    eyebrow: "Sea Cargo",
     title: "The lowest cost for your biggest loads.",
-    highlight: ["biggest loads."],
     description:
       "Sea Cargo moves large, heavy goods by ocean freight and is priced by volume, not weight. Sea routes are being prepared. Register now and we'll tell you when they open.",
     image: SERVICE_IMAGES.port,
   },
   overview: {
     title: "Built for volume: furniture, machinery and full shipments of stock.",
-    highlight: ["volume"],
     paragraphs: [
       "Sea freight is the most economical way to move goods that are large, heavy or both, when you can plan ahead. It suits business stock, equipment, vehicle parts, furniture and household moves.",
       "Sea Cargo is priced per cubic metre (CBM): the space your goods take up in the container. JMS will handle booking, documents and customs clearance, and arrange delivery from the port to the door.",
@@ -164,7 +161,6 @@ export const seaCargo: ServiceContent = {
   ],
   cta: {
     title: "Planning a big shipment? Get on the list.",
-    highlight: "Get on the list.",
     body: "Tell us your route and we'll contact you when Sea Cargo opens. For anything urgent, try Road Freight or Air Express.",
   },
 };

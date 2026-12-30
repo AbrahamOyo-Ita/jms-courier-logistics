@@ -82,7 +82,7 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
       <div id="help-search-results">
         {searching ? (
           results.length ? (
-            <ul className="flex max-h-[min(60svh,440px)] flex-col gap-1 overflow-y-auto rounded-[24px] bg-white p-2 text-slate-900 shadow-soft">
+            <ul className="flex max-h-[min(60svh,440px)] flex-col gap-1 overflow-y-auto rounded-2xl bg-white p-2 text-slate-900 shadow-soft">
               {results.map((r) => {
                 const Icon = r.kind === "article" ? FileText : HelpCircle;
                 return (
@@ -95,7 +95,7 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="font-semibold">{r.title}</span>
                         <span className="line-clamp-2 text-sm text-slate-600">{r.excerpt}</span>
-                        <span className="text-xs font-semibold tracking-[0.1em] text-blue-700 uppercase">
+                        <span className="text-sm font-semibold text-blue-700">
                           {r.kind === "article" ? "Article" : "FAQ"} · {r.category}
                         </span>
                       </span>
@@ -109,11 +109,14 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
               })}
             </ul>
           ) : (
-            <div className="rounded-[24px] bg-white p-5 text-slate-700 shadow-soft">
+            <div className="rounded-2xl bg-white p-5 text-slate-700 shadow-soft">
               <p className="font-semibold text-slate-900">No matches for &ldquo;{deferred}&rdquo;.</p>
               <p className="mt-1 text-sm">
                 Try fewer or different words, browse the categories below, or{" "}
-                <Link href="/contact" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/contact"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   contact support
                 </Link>
                 .

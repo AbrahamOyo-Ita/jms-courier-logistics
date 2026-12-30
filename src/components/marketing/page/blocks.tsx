@@ -1,7 +1,6 @@
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Check, ChevronDown, Info, type LucideIcon } from "lucide-react";
+import { Check, Info, Plus, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { faqPageJsonLd } from "@/lib/seo/json-ld";
@@ -9,34 +8,36 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Section } from "@/components/marketing/section";
+import { FramePhoto } from "@/components/marketing/horizon/frame-photo";
+import { Section, type SectionTone } from "@/components/marketing/section";
 
 /**
  * Building blocks for the Phase 1B marketing pages. Each block is one page section with
  * its own heading (aria-labelledby `${id}-heading`). Server components only.
  */
 
-type Tone = "light" | "white" | "dark";
 type Heading = {
   /** Section id; the heading id is `${id}-heading`. */
   id: string;
-  eyebrow?: string;
+  /** What the section is, in a word or two; sits in the margin beside the title. */
+  label?: string;
   title: string;
-  highlight?: readonly string[];
   description?: React.ReactNode;
-  tone?: Tone;
+  tone?: SectionTone;
 };
 
-function Head({ id, eyebrow, title, highlight, description, tone, align }: Heading & { align?: "left" | "center" }) {
+/** Fields whose text is white. */
+const isDark = (tone?: SectionTone) => tone === "dark" || tone === "blue";
+
+function Head({ id, label, title, description, tone, layout }: Heading & { layout?: "wide" | "stack" }) {
   return (
     <SectionHeading
       headingId={`${id}-heading`}
-      eyebrow={eyebrow}
+      label={label}
       title={title}
-      highlight={highlight}
       description={description}
-      tone={tone === "dark" ? "dark" : "light"}
-      align={align}
+      tone={isDark(tone) ? "dark" : "light"}
+      layout={layout}
     />
   );
 }
@@ -58,21 +59,26 @@ export function PlaceholderBadge({
 
 export type FeatureItem = { icon?: LucideIcon; title: string; body: React.ReactNode; href?: string; tag?: string };
 
-/** Icon cards in a responsive grid. */
+/**
+ * Features side by side. One that leads somewhere is a panel that fills with blue from the
+ * horizon on hover or focus; one that only informs is plain text under a rule.
+ */
 export function FeatureGrid({
   items,
   columns = 3,
   footer,
   ...head
 }: Heading & { items: FeatureItem[]; columns?: 2 | 3 | 4; footer?: React.ReactNode }) {
-  const dark = head.tone === "dark";
+  const dark = isDark(head.tone);
+  const linked = items.some((it) => it.href);
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-12 md:gap-20">
         <Head {...head} />
         <ul
           className={cn(
-            "grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2",
+            "grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2",
+            linked ? "gap-4 md:gap-5" : "gap-x-10 gap-y-12 md:gap-y-16",
             columns === 3 && "lg:grid-cols-3",
             columns === 4 && "lg:grid-cols-4",
           )}
@@ -83,38 +89,44 @@ export function FeatureGrid({
               <li
                 key={it.title}
                 className={cn(
-                  "group relative flex flex-col gap-4 rounded-[24px] border p-6 transition-shadow",
-                  dark ? "border-white/10 bg-white/5" : "border-slate-100 bg-white hover:shadow-soft",
-                  it.href && !dark && "hover:border-blue-500/30",
+                  "group relative isolate flex flex-col gap-4",
+                  it.href
+                    ? "fill-rise overflow-hidden rounded-[28px] border p-7 transition-colors duration-300 focus-within:text-white hover:text-white md:p-8"
+                    : "border-t pt-7",
+                  dark ? "border-white/20" : "border-slate-900/15",
                 )}
               >
-                <div className="flex items-start justify-between gap-3">
-                  {Icon ? (
-                    <span
-                      className={cn(
-                        "grid size-12 place-items-center rounded-2xl",
-                        dark ? "bg-gold-500/15 text-gold-400" : "bg-accent text-blue-700",
-                      )}
-                    >
-                      <Icon aria-hidden className="size-6" />
-                    </span>
-                  ) : null}
-                  {it.tag ? (
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-1 text-xs font-semibold",
-                        dark ? "bg-white/10 text-white" : "bg-slate-100 text-slate-600",
-                      )}
-                    >
-                      {it.tag}
-                    </span>
-                  ) : null}
-                </div>
-                <h3 className={cn("font-display text-xl font-bold", dark ? "text-white" : "text-slate-900")}>
+                {Icon || it.tag ? (
+                  <div className="flex items-center justify-between gap-3">
+                    {Icon ? (
+                      <Icon
+                        aria-hidden
+                        strokeWidth={1.75}
+                        className={cn(
+                          "size-9 transition-colors duration-300",
+                          dark ? "text-gold-400" : "text-blue-700",
+                          it.href && "group-focus-within:text-gold-400 group-hover:text-gold-400",
+                        )}
+                      />
+                    ) : null}
+                    {it.tag ? (
+                      <span
+                        className={cn(
+                          "text-sm font-medium",
+                          dark ? "text-white/80" : "text-slate-600",
+                          it.href && "group-focus-within:text-white group-hover:text-white",
+                        )}
+                      >
+                        {it.tag}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <h3 className="font-display text-2xl leading-tight font-bold tracking-[-0.02em]">
                   {it.href ? (
                     <Link
                       href={it.href}
-                      className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
+                      className="outline-none after:absolute after:inset-0 after:rounded-[27px] focus-visible:after:ring-2 focus-visible:after:ring-gold-400 focus-visible:after:ring-inset"
                     >
                       {it.title}
                     </Link>
@@ -122,16 +134,15 @@ export function FeatureGrid({
                     it.title
                   )}
                 </h3>
-                <div className={cn("leading-relaxed", dark ? "text-white/75" : "text-slate-600")}>{it.body}</div>
-                {it.href ? (
-                  <ArrowUpRight
-                    aria-hidden
-                    className={cn(
-                      "mt-auto size-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
-                      dark ? "text-gold-400" : "text-blue-700",
-                    )}
-                  />
-                ) : null}
+                <div
+                  className={cn(
+                    "leading-relaxed transition-colors duration-300",
+                    dark ? "text-white/80" : "text-slate-600",
+                    it.href && "group-focus-within:text-white/90 group-hover:text-white/90",
+                  )}
+                >
+                  {it.body}
+                </div>
               </li>
             );
           })}
@@ -142,37 +153,40 @@ export function FeatureGrid({
   );
 }
 
-/** Numbered process steps. */
+/** A process: the steps in order along one line. */
 export function Steps({
   steps,
   footer,
   ...head
 }: Heading & { steps: { title: string; body: React.ReactNode }[]; footer?: React.ReactNode }) {
-  const dark = head.tone === "dark";
+  const dark = isDark(head.tone);
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-12 md:gap-20">
         <Head {...head} />
-        <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <ol className="grid grid-cols-[minmax(0,1fr)] gap-y-10 md:grid-cols-2 xl:grid-cols-4">
           {steps.map((s, i) => (
             <li
               key={s.title}
               className={cn(
-                "flex flex-col gap-3 rounded-[24px] border p-6",
-                dark ? "border-white/10 bg-white/5" : "border-slate-100 bg-white",
+                "relative flex flex-col gap-3 border-t-2 pt-8 pr-8 before:absolute before:-top-[7.5px] before:left-0 before:size-[13px] before:rounded-full",
+                dark ? "border-white/25 before:bg-gold-500" : "border-slate-900/15 before:bg-blue-700",
               )}
             >
               <span
                 aria-hidden
-                className={cn("font-mono text-sm font-semibold", dark ? "text-gold-400" : "text-blue-700")}
+                className={cn(
+                  "font-display text-6xl leading-none font-extrabold tracking-[-0.05em]",
+                  dark ? "text-gold-400" : "text-blue-700",
+                )}
               >
-                {String(i + 1).padStart(2, "0")}
+                {i + 1}
               </span>
-              <h3 className={cn("font-display text-lg font-bold", dark ? "text-white" : "text-slate-900")}>
+              <h3 className="mt-2 font-display text-2xl leading-tight font-bold tracking-[-0.02em]">
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}
               </h3>
-              <div className={cn("leading-relaxed", dark ? "text-white/75" : "text-slate-600")}>{s.body}</div>
+              <div className={cn("leading-relaxed", dark ? "text-white/80" : "text-slate-600")}>{s.body}</div>
             </li>
           ))}
         </ol>
@@ -200,12 +214,12 @@ export function SplitFeature({
   reverse?: boolean;
   actions?: { href: string; label: string }[];
 }) {
-  const dark = head.tone === "dark";
+  const dark = isDark(head.tone);
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className={cn("flex flex-col gap-6", reverse && "lg:order-2")}>
-          <Head {...head} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className={cn("flex flex-col gap-7", reverse && "lg:order-2")}>
+          <Head {...head} layout="stack" />
           {body ? (
             <div
               className={cn("flex flex-col gap-4 text-lg leading-relaxed", dark ? "text-white/80" : "text-slate-600")}
@@ -241,16 +255,12 @@ export function SplitFeature({
         {aside ? (
           <div className={cn(reverse && "lg:order-1")}>{aside}</div>
         ) : image ? (
-          <div className={cn("relative aspect-[4/3] overflow-hidden rounded-[28px]", reverse && "lg:order-1")}>
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              quality={72}
-              className="object-cover"
-            />
-          </div>
+          <FramePhoto
+            src={image.src}
+            alt={image.alt}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className={cn("aspect-[4/3] lg:aspect-[5/6] xl:aspect-square", reverse && "lg:order-1")}
+          />
         ) : null}
       </div>
     </Section>
@@ -272,7 +282,7 @@ export function TableSection({
 }) {
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-12 md:gap-20">
         <Head {...head} />
         <SimpleTable caption={caption} columns={columns} rows={rows} />
         {footer}
@@ -291,18 +301,13 @@ export function SimpleTable({
   rows: { key: string; cells: React.ReactNode[] }[];
 }) {
   return (
-    <div
-      className="relative overflow-x-auto rounded-[24px] border border-slate-100 bg-white"
-      tabIndex={0}
-      role="region"
-      aria-label={caption}
-    >
-      <table className="w-full min-w-[640px] border-collapse text-left text-sm md:text-base">
+    <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+      <table className="w-full min-w-[640px] border-collapse text-left text-base">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-slate-100 bg-slate-50">
+          <tr className="border-b border-slate-900/20">
             {columns.map((c) => (
-              <th key={c} scope="col" className="px-5 py-4 font-semibold text-slate-900">
+              <th key={c} scope="col" className="pr-6 pb-3 text-sm font-medium text-slate-600">
                 {c}
               </th>
             ))}
@@ -310,14 +315,18 @@ export function SimpleTable({
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key} className="border-b border-slate-100 last:border-0">
+            <tr key={r.key} className="border-b border-slate-900/15 transition-colors hover:bg-blue-500/[0.06]">
               {r.cells.map((cell, i) =>
                 i === 0 ? (
-                  <th key={i} scope="row" className="px-5 py-4 align-top font-semibold text-slate-900">
+                  <th
+                    key={i}
+                    scope="row"
+                    className="py-5 pr-6 align-top font-display text-lg font-bold tracking-[-0.01em] text-slate-900"
+                  >
                     {cell}
                   </th>
                 ) : (
-                  <td key={i} className="px-5 py-4 align-top text-slate-600">
+                  <td key={i} className="py-5 pr-6 align-top text-slate-600">
                     {cell}
                   </td>
                 ),
@@ -343,9 +352,9 @@ export function FaqSection({
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone ?? "white"}>
       {jsonLd ? <JsonLd data={faqPageJsonLd(faqs)} /> : null}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16">
-        <div className="flex flex-col gap-6">
-          <Head {...head} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="flex flex-col gap-7 lg:sticky lg:top-32 lg:self-start">
+          <Head {...head} layout="stack" />
           {moreHref ? (
             <Button asChild variant="outline" arrow className="w-fit">
               <Link href={moreHref}>See all questions</Link>
@@ -360,66 +369,56 @@ export function FaqSection({
 
 export function FaqList({ faqs, name }: { faqs: FaqItem[]; name?: string }) {
   return (
-    <div className="flex flex-col divide-y divide-slate-100 border-y border-slate-100">
+    <div className="border-t border-slate-900/20">
       {faqs.map((f) => (
-        <details key={f.question} name={name} className="group">
-          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 font-display text-lg font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
+        <details key={f.question} name={name} className="disclosure group border-b border-slate-900/15">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-xl leading-snug font-bold tracking-[-0.015em] text-slate-900 transition-colors outline-none hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500 md:text-2xl [&::-webkit-details-marker]:hidden">
             {f.question}
-            <ChevronDown
+            <Plus
               aria-hidden
-              className="size-5 shrink-0 text-slate-600 transition-transform duration-200 group-open:rotate-180"
+              strokeWidth={2.25}
+              className="size-7 shrink-0 text-blue-700 transition-transform duration-300 ease-out-soft group-open:rotate-45"
             />
           </summary>
-          <p className="pb-5 text-base leading-relaxed whitespace-pre-line text-slate-600">{f.answer}</p>
+          <p className="max-w-[65ch] pb-7 text-base leading-relaxed whitespace-pre-line text-slate-600 md:text-lg">
+            {f.answer}
+          </p>
         </details>
       ))}
     </div>
   );
 }
 
-/** Closing call to action on navy. */
+/** Closing call to action: the brand blue, edge to edge. */
 export function CtaBand({
   id,
   title,
-  highlight,
   body,
   actions,
 }: {
   id: string;
   title: string;
-  highlight?: string;
   body?: React.ReactNode;
   actions: { href: string; label: string }[];
 }) {
-  const [before, after] = highlight && title.includes(highlight) ? title.split(highlight) : [title, ""];
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="mx-3 my-3 md:mx-4 md:my-4">
-      <div className="relative overflow-hidden rounded-[28px] bg-navy-900 px-6 py-16 text-white md:px-12 md:py-20">
-        <div aria-hidden className="absolute -top-32 -right-24 size-[420px] rounded-full bg-blue-700/50 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-40 -left-20 size-[380px] rounded-full bg-gold-500/15 blur-3xl" />
-        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
-          <h2 id={`${id}-heading`} className="text-display font-extrabold text-balance">
-            {before}
-            {highlight && title.includes(highlight) ? <span className="text-gold-400">{highlight}</span> : null}
-            {after}
-          </h2>
-          {body ? <div className="max-w-xl text-lg text-white/80">{body}</div> : null}
-          <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+    <Section id={id} labelledBy={`${id}-heading`} tone="blue">
+      <div className="flex flex-col gap-10 md:gap-14">
+        <h2 id={`${id}-heading`} className="rise-in max-w-[26ch] text-headline font-extrabold text-balance">
+          {title}
+        </h2>
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          {body ? <div className="max-w-[64ch] text-lg leading-relaxed text-white/85">{body}</div> : null}
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {actions.slice(0, 3).map((a, i) => (
-              <Button
-                key={a.href}
-                asChild
-                size="lg"
-                variant={i === 0 ? "white" : i === 1 ? "gold" : "glass"}
-                arrow={i === 0}
-              >
+              <Button key={a.href} asChild size="lg" variant={i === 0 ? "gold" : "glass"} arrow={i === 0}>
                 <Link href={a.href}>{a.label}</Link>
               </Button>
             ))}
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -428,29 +427,20 @@ export function TimelineSection({
   items,
   ...head
 }: Heading & { items: { label: string; title: string; body?: React.ReactNode; placeholder?: boolean }[] }) {
-  const dark = head.tone === "dark";
+  const dark = isDark(head.tone);
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16">
-        <Head {...head} />
-        <ol
-          className={cn("relative flex flex-col gap-8 border-l-2 pl-8", dark ? "border-white/15" : "border-slate-200")}
-        >
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <Head {...head} layout="stack" />
+        </div>
+        <ol className={cn("route-host flex flex-col gap-12", dark ? "text-white" : "text-slate-900")}>
+          <span aria-hidden />
+          <span aria-hidden className="route-line" />
           {items.map((it) => (
-            <li key={it.label + it.title} className="relative">
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-1.5 -left-[41px] size-4 rounded-full border-4",
-                  dark ? "border-navy-900 bg-gold-400" : "border-slate-50 bg-blue-600",
-                )}
-              />
-              <p className={cn("font-mono text-sm font-semibold", dark ? "text-gold-400" : "text-blue-700")}>
-                {it.label}
-              </p>
-              <h3 className={cn("mt-1 font-display text-xl font-bold", dark ? "text-white" : "text-slate-900")}>
-                {it.title}
-              </h3>
+            <li key={it.label + it.title}>
+              <p className={cn("text-[15px] font-semibold", dark ? "text-gold-400" : "text-blue-700")}>{it.label}</p>
+              <h3 className="mt-1 font-display text-2xl leading-tight font-bold tracking-[-0.02em]">{it.title}</h3>
               {it.body ? (
                 <div className={cn("mt-2 leading-relaxed", dark ? "text-white/75" : "text-slate-600")}>{it.body}</div>
               ) : null}
@@ -479,7 +469,7 @@ export function Callout({
     <div
       role="note"
       className={cn(
-        "flex gap-4 rounded-[20px] border p-5",
+        "flex gap-4 rounded-2xl border p-5",
         tone === "info"
           ? "border-blue-500/20 bg-accent text-slate-700"
           : "border-warning/30 bg-gold-100 text-slate-900",
@@ -508,18 +498,18 @@ export function ChecklistColumns({
 }) {
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-12 md:gap-20">
         <Head {...head} />
         <div
           className={cn(
-            "grid grid-cols-[minmax(0,1fr)] gap-4",
+            "grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-12",
             columns.length > 1 && "md:grid-cols-2",
             columns.length > 2 && "xl:grid-cols-3",
           )}
         >
           {columns.map((c) => (
-            <div key={c.title} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
-              <h3 className="font-display text-lg font-bold text-slate-900">{c.title}</h3>
+            <div key={c.title} className="flex flex-col gap-5 border-t border-slate-900/20 pt-5">
+              <h3 className="font-display text-2xl font-bold tracking-[-0.02em] text-slate-900">{c.title}</h3>
               <ul className="flex flex-col gap-3">
                 {c.items.map((it, i) => (
                   <li key={i} className="flex gap-3 text-slate-700">
@@ -550,15 +540,11 @@ export function ChecklistColumns({
 }
 
 /** Free-form section with the standard heading. */
-export function BlockSection({
-  children,
-  align,
-  ...head
-}: Heading & { children: React.ReactNode; align?: "left" | "center" }) {
+export function BlockSection({ children, ...head }: Heading & { children: React.ReactNode }) {
   return (
     <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="flex flex-col gap-10">
-        <Head {...head} align={align} />
+      <div className="flex flex-col gap-12 md:gap-20">
+        <Head {...head} />
         {children}
       </div>
     </Section>

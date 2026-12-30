@@ -450,3 +450,45 @@ Client-supplied reference, rebuilt in JMS blue and gold. All seven portals share
 - Customer home shows the person's own parcels, wallet and next trip (it used to say "No shipments yet" to everyone).
 - Fixed: the header bell opened a 404 in the business, partner, driver, operator and admin portals. Link text in older portal screens was about 1.8:1 in dark mode.
 - Not yet seen with real records: the hosted database has no shipments, riders or operators.
+
+## Public site redesign (29 Dec 2026)
+
+One idea on every public and sign-in page: **the horizon**, the curve in the JMS swoosh. Styles are in `src/app/marketing.css`, which the portals never load; parts are in `src/components/marketing/horizon`.
+
+- Hero: photos rise over a curved horizon (`PhotoStage`). A gold vehicle travels from stop to stop and changes with the service; its CSS animation is the slideshow's clock. The hero also holds a tracking field.
+- Live map: `src/lib/network/live-map.ts` builds one model from the active routes plus what staff added at **`/admin/live-map`**. The globe (`network-globe.tsx`, `globe-engine.ts`), the coverage map (`network/live-map.tsx`) and the figures under Road/Air/Sea all draw from it, so they always agree. A place is one of three things: **bookable** (on an active route, the only ones the quote form and booking accept, A5 rule 1), **served** (JMS delivers there and the team prices it: "Ask for a price"), or **coming soon**. Staff set the last two with "We deliver here now". Every Nigerian state without a city of its own gets its capital (`nigeria.ts`, switch "Every state in Nigeria"); the project owner stated nationwide coverage on 29 Dec 2026.
+- **To confirm with the client:** the United Kingdom, United Arab Emirates, South Africa and United States show as served on request, to reach the six countries the owner asked for. Change them at `/admin/live-map`.
+- The globe is a ball in every tab. A country does not zoom in, which would flatten it: `magnify` in `src/lib/marketing/globe.ts` spreads it around the ball. It is Canvas 2D, about 28 kB compressed with its outlines, loaded when it comes near the screen.
+- Speed: home sections below the quote form are laid out only when they come near the screen (`content-visibility`, end of `marketing.css`), and become interactive only then (`WhenNear`). The server still sends all of their content. Never use `WhenNear` in a layout: a sleeping part that stays on the next page holds up every link.
+- **Never put changing state in a provider around the whole site** (`app-providers.tsx`). A new context value makes React rebuild every section that is not interactive yet, in one block. Chrome's offer to install the app did this and froze the page for seconds on a slow phone, so `usePwa` now reads from a store.
+- Install JMS banner: it is a `div` with the dialog role; `aside` may not have that role.
+- Migration `20261230000000_live_map.sql` was applied to the hosted project on 30 Dec 2026. Until staff publish a first version, the table is empty and the site uses `DEFAULT_LIVE_MAP`. Publishing needs `SUPABASE_SERVICE_ROLE_KEY` on the server.
+- Footer (30 Dec 2026): tracking field, contact details, every page grouped under plain titles, and the payment logos. An earlier route-map footer was rejected as hard to understand.
+- Quote form: two cities and a size, priced as soon as both are known. Choosing a connection on the globe or the map fills it in (`home/pick-route.ts`).
+- `Journey`: one parcel, its eight milestones driven by the scroll position. With reduced motion it is a plain list.
+- `Section` is a full-width colour field (`light`, `white`, `dark`, `blue`, `gold`) with straight edges. The curved joins between sections were rejected; only the hero keeps its curve.
+- A country on the globe is drawn with its own fine dots (`dotsInside`), like the International view. A raised blue plate was rejected.
+- Header: one mark on `<html>` (`data-scrolled`, set before React starts) turns the bar white; style it with the `scrolled:` variant.
+- Payment logos are the companies' own files, collected by `scripts/fetch-payment-logos.py`.
+- **Shipping tickets, `/admin/labels`:** staff type a shipment or open a booking by its tracking ID, see the ticket and print it at 4 × 6 in, once or once for each piece. `lib/labels/ticket.ts` defines what a ticket says; `ShippingTicket` draws it on the home page and in the preview, `server/documents/labels.tsx` in every PDF label (customer, bulk batch, API). A typed ticket has no tracking ID, barcode or QR code, because only a booking gives an ID (A5 rule 3). Each print is audited, without names or addresses.
+- Heroes: the headline and the sentence under it take two lines at most from 768 px up. `headlineLines` breaks the home headlines at a pause; keep new ones (Admin → Content) under about 44 characters.
+- App section: the four features take turns with one white card that glides between them (`app-glider` in `marketing.css`; the timer is in `app-panel.tsx`). A gold progress line on top of each card was rejected. QR codes (`server/content/qr.ts`) are drawn with soft corners to match the rounded tiles they sit on.
+- Scroll motion is CSS scroll-driven animation. Browsers without it, and people who ask for less motion, see the finished state.
+- Different from A3 in `CLAUDE.md`: full-width fields instead of inset containers, and no capital-letter labels above headings or single coloured phrases in headings (`SectionHeading` has a plain `label` instead). A3 has not been edited; the client should confirm.
+- A barcode-inspired version was tried first and rejected. Do not bring it back.
+- Unfinished facts never show on the public site. The `[PLACEHOLDER: …]` tag stays in the content so `/admin/placeholders` keeps listing it; `src/lib/content/public-text.ts` decides whether visitors see a neutral sentence or nothing. Sample reviews, people, jobs, milestones and partner logos are never shown, not even in previews.
+- Sample figures (1,007 parcels delivered) and sample rates appear only in local and preview builds (`showPlaceholders()`), without a label. Production leaves them out until staff enter real ones in Admin → Content → Stats and Admin → Routes & rates.
+- Type checking: run `pnpm typecheck` from the project root. A tsconfig elsewhere that cannot resolve `@serwist/next/typings` stops before checking any code and looks clean.
+
+## Walk-in bookings at the counter (30 Dec 2026)
+
+`/admin/labels` → "Book a walk-in". Staff book a customer who has no JMS account, take the money by hand and print the real ticket, with its tracking ID, barcode and QR code.
+
+- Migration `20261230013603_counter_bookings.sql` was applied to the hosted project on 30 Dec 2026, and `database.types.ts` was regenerated from it. On a database without it, the tab says so and books nothing.
+- **Not yet used for a real booking.** On 30 Dec 2026 the hosted project had no staff account and no approved price on any of its 118 open routes; both are needed first, for online bookings too (`/admin/launch` lists them).
+- Same rules as an online booking: active route, published rate, goods screening, duties notice. The parts are `lib/booking/walk-in.ts` (form), `server/actions/admin-walk-in.ts` (rules) and `book_quote_at_counter` (the booking, payment, invoice and ledger lines in one transaction). One form makes one booking, however often it is pressed.
+- Staff book only from cities they are assigned to (`getAdminScope`), and the booking is refused if the price has moved since they read it out.
+- The shipment has no `sender_user_id`; it keeps `sender_phone` and `sender_email` instead, and the sender gets the same SMS and email updates as a receiver without an account. The staff member is stored on the payment (`collected_by`).
+- Cash, bank transfer and POS each have their own ledger account (`counter_cash_*`, `counter_transfer_*`, `counter_pos_*`). Transfer and POS need a reference, and one reference pays for one booking. JMS does not check a transfer with the bank: staff confirm that it arrived.
+- Refunds go through the usual finance queue with a second person; approving one records that the money was handed back. A re-weigh balance is collected under Finance → Refunds → Balance charges → "Record payment".
+- Above the identity-check threshold, a shipment abroad cannot be booked at the counter: the customer verifies their ID in their own account first.

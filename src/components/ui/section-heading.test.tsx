@@ -22,10 +22,19 @@ describe("highlightPhrases", () => {
 });
 
 describe("SectionHeading", () => {
-  it("renders an accessible heading with highlighted words", () => {
-    render(<SectionHeading eyebrow="Who we are" title="Fast and secure delivery" highlight={["secure"]} />);
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Fast and secure delivery");
-    expect(screen.getByText("secure")).toHaveClass("text-highlight");
+  it("renders an accessible heading with its margin label and description", () => {
+    render(
+      <SectionHeading
+        label="Who we are"
+        title="Fast and secure delivery"
+        description="By road, air and sea."
+        headingId="who"
+      />,
+    );
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading).toHaveTextContent("Fast and secure delivery");
+    expect(heading).toHaveAttribute("id", "who");
     expect(screen.getByText("Who we are")).toBeInTheDocument();
+    expect(screen.getByText("By road, air and sea.")).toBeInTheDocument();
   });
 });

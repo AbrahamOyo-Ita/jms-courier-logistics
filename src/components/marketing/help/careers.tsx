@@ -3,7 +3,6 @@ import { ArrowUpRight, Briefcase, MapPin } from "lucide-react";
 
 import type { JobOpening } from "@/lib/content/schema";
 import { careersRoleHref } from "@/lib/help/careers";
-import { PlaceholderBadge } from "@/components/marketing/page/blocks";
 import { RichText } from "./rich-text";
 
 export const HIRING_STEPS = [
@@ -28,20 +27,19 @@ export const HIRING_STEPS = [
 /** Open roles as cards. Sample (placeholder) roles are labelled. */
 export function RoleList({ roles }: { roles: JobOpening[] }) {
   return (
-    <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2">
       {roles.map((r) => (
         <li
           key={r.slug}
-          className="group relative flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6 transition-shadow hover:border-blue-500/30 hover:shadow-soft"
+          className="group relative flex flex-col gap-3 border-t border-slate-900/20 pt-6 transition-colors hover:border-blue-500"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold tracking-[0.12em] text-blue-700 uppercase">{r.team}</span>
-            {r.placeholder ? <PlaceholderBadge>[PLACEHOLDER: sample role]</PlaceholderBadge> : null}
+            <span className="text-sm font-semibold text-blue-700">{r.team}</span>
           </div>
           <h3 className="font-display text-xl font-bold text-slate-900">
             <Link
               href={careersRoleHref(r.slug)}
-              className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
+              className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
             >
               {r.title}
             </Link>

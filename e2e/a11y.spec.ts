@@ -21,7 +21,7 @@ const PORTALS: [persona: string, paths: string[]][] = [
   ["customer", ["/app", "/app/shipments", "/app/buy-and-ship", "/app/buy-and-ship/new", "/app/claims", "/app/support", "/app/identity", "/app/account", "/app/addresses", "/app/notifications"]],
   ["merchant", ["/biz", "/biz/bulk", "/biz/wallet", "/biz/team", "/biz/developers", "/biz/claims", "/biz/support"]],
   ["rider", ["/rider"]],
-  ["all", ["/partner", "/admin", "/admin/shipments", "/admin/claims", "/admin/support", "/admin/buy-and-ship", "/admin/settings", "/admin/launch", "/admin/settings/compliance"]],
+  ["all", ["/partner", "/admin", "/admin/shipments", "/admin/labels", "/admin/claims", "/admin/support", "/admin/buy-and-ship", "/admin/settings", "/admin/launch", "/admin/settings/compliance"]],
 ];
 
 async function audit(page: Page, paths: string[]) {

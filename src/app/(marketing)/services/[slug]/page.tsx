@@ -82,9 +82,7 @@ export default async function ServicePage({ params }: Props) {
           { name: "Services", href: "/services" },
           { name: s.name, href: `/services/${s.slug}` },
         ]}
-        eyebrow={s.hero.eyebrow}
         title={s.hero.title}
-        highlight={s.hero.highlight}
         description={s.hero.description}
         image={s.hero.image}
         actions={
@@ -105,15 +103,14 @@ export default async function ServicePage({ params }: Props) {
         <SplitFeature
           id="overview"
           tone="white"
-          eyebrow="Overview"
+          label="Overview"
           title={s.overview.title}
-          highlight={s.overview.highlight}
           body={
             <>
               {s.overview.paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 rounded-[20px] border border-slate-100 bg-slate-50 p-5 text-base sm:grid-cols-2">
+              <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 rounded-2xl border border-slate-900/15 bg-slate-50 p-5 text-base sm:grid-cols-2">
                 {s.overview.facts.map((f) => (
                   <div key={f.label} className="flex flex-col gap-0.5">
                     <dt className="text-sm text-slate-600">{f.label}</dt>
@@ -133,9 +130,8 @@ export default async function ServicePage({ params }: Props) {
       <Suspense>
         <FeatureGrid
           id="who-for"
-          eyebrow="Who it's for"
+          label="Who it's for"
           title={`Who uses ${s.name}.`}
-          highlight={[s.name]}
           columns={4}
           items={cards(s.audiences)}
         />
@@ -146,22 +142,15 @@ export default async function ServicePage({ params }: Props) {
         <FeatureGrid
           id="features"
           tone="dark"
-          eyebrow="What you get"
+          label="What you get"
           title="Everything included, nothing hidden."
-          highlight={["nothing hidden."]}
           items={cards(s.features)}
         />
       </Suspense>
 
       {/* 5. How it works */}
       <Suspense>
-        <Steps
-          id="how-it-works"
-          eyebrow="How it works"
-          title="Four steps, start to finish."
-          highlight={["start to finish."]}
-          steps={s.steps}
-        />
+        <Steps id="how-it-works" label="How it works" title="Four steps, start to finish." steps={s.steps} />
       </Suspense>
 
       {/* 6. Transit times by route (from active routes) */}
@@ -169,11 +158,10 @@ export default async function ServicePage({ params }: Props) {
         <BlockSection
           id="transit"
           tone="white"
-          eyebrow="Transit times by route"
+          label="Transit times by route"
           title={
             routes.length ? "Where it goes, and how long it takes." : (s.network.comingSoon?.title ?? "Coming soon.")
           }
-          highlight={routes.length ? ["how long it takes."] : []}
           description={routes.length ? s.network.intro : s.network.comingSoon?.body}
         >
           {routes.length ? (
@@ -217,12 +205,7 @@ export default async function ServicePage({ params }: Props) {
 
       {/* 7. Pricing example with calculator */}
       <Suspense>
-        <BlockSection
-          id="pricing"
-          eyebrow="Pricing"
-          title="How it's priced, with a real example."
-          highlight={["a real example."]}
-        >
+        <BlockSection id="pricing" label="Pricing" title="How it's priced, with a real example.">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 lg:gap-10">
             <div className="flex flex-col gap-4 text-lg leading-relaxed text-slate-600">
               {s.pricing.basis.map((p) => (
@@ -240,7 +223,7 @@ export default async function ServicePage({ params }: Props) {
             {example && s.pricing.example ? (
               <PriceExample example={example} label={s.pricing.example.label} />
             ) : s.pricing.pendingFees?.length ? (
-              <div className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
+              <div className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
                 <p className="font-display text-lg font-bold text-slate-900">Fees to be confirmed</p>
                 <dl className="flex flex-col divide-y divide-slate-100 border-y border-slate-100">
                   {s.pricing.pendingFees.map((f) => (
@@ -261,8 +244,8 @@ export default async function ServicePage({ params }: Props) {
               </div>
             ) : null}
           </div>
-          <div className="rounded-[28px] bg-white p-5 md:p-8">
-            <h3 className="mb-2 font-display text-xl font-bold text-slate-900">Price your own shipment</h3>
+          <div>
+            <h3 className="mb-2 font-display text-title font-extrabold text-slate-900">Price your own shipment</h3>
             <p className="mb-6 text-slate-600">
               {routes.length
                 ? `Enter your route and parcel. ${s.name} appears wherever the route offers it.`
@@ -280,9 +263,8 @@ export default async function ServicePage({ params }: Props) {
         <ChecklistColumns
           id="packaging"
           tone="white"
-          eyebrow="Packaging guidelines"
+          label="Packaging guidelines"
           title="Pack it right, and it arrives right."
-          highlight={["arrives right."]}
           columns={[
             { title: "Do", items: s.packaging.do, kind: "do" },
             { title: "Don't", items: s.packaging.dont, kind: "dont" },
@@ -300,14 +282,13 @@ export default async function ServicePage({ params }: Props) {
       <Suspense>
         <BlockSection
           id="restrictions"
-          eyebrow="Restrictions"
+          label="Restrictions"
           title="What can't go, and why."
-          highlight={["and why."]}
           description="Every item description is screened against our prohibited items list before you pay, so there are no surprises at the hub."
         >
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             {s.restrictions.map((r) => (
-              <li key={r} className="flex gap-3 rounded-[20px] border border-slate-100 bg-white p-5 text-slate-700">
+              <li key={r} className="flex gap-3 rounded-2xl border border-slate-900/15 bg-white p-5 text-slate-700">
                 <span
                   aria-hidden
                   className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-danger/10 text-xs font-bold text-[#a51b1b]"
@@ -336,9 +317,8 @@ export default async function ServicePage({ params }: Props) {
         <FeatureGrid
           id="related"
           tone="white"
-          eyebrow="Related services"
+          label="Related services"
           title="Other ways to send."
-          highlight={["send."]}
           items={related.map((r) => ({
             icon: SERVICE_ICONS[r.icon],
             title: r.name,
@@ -350,21 +330,13 @@ export default async function ServicePage({ params }: Props) {
 
       {/* 11. FAQ */}
       <Suspense>
-        <FaqSection
-          tone="light"
-          id="faq"
-          eyebrow="FAQ"
-          title={`${s.name} questions, answered.`}
-          highlight={["answered."]}
-          faqs={s.faqs}
-        />
+        <FaqSection tone="light" id="faq" label="FAQ" title={`${s.name} questions, answered.`} faqs={s.faqs} />
       </Suspense>
 
       {/* 12. CTA */}
       <CtaBand
         id="service-cta"
         title={s.cta.title}
-        highlight={s.cta.highlight}
         body={s.cta.body}
         actions={
           routes.length

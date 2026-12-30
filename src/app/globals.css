@@ -4,6 +4,8 @@
 /* Dark mode is scoped by a `.dark` class on <html>. Only the portals ever set it:
    the marketing site is always light (see PortalThemeProvider). */
 @custom-variant dark (&:where(.dark, .dark *));
+/* The page has left its top (site-header.tsx sets it, before React is ready). */
+@custom-variant scrolled (&:where(:root[data-scrolled] *));
 
 /* ---------------------------------------------------------------------------
    JMS brand tokens (CLAUDE.md §A3). Flyer palette is primary; green is accent only.
@@ -203,6 +205,17 @@
   --text-statement: clamp(1.5rem, 3.2vw, 2.75rem);
   --text-statement--line-height: 1.22;
   --text-statement--letter-spacing: -0.015em;
+  /* Public site only: section headlines and full-width words. */
+  --text-headline: clamp(2.125rem, 4.9vw, 4.75rem);
+  --text-headline--line-height: 1;
+  --text-headline--letter-spacing: -0.035em;
+  /* A headline in a narrow column beside other content. */
+  --text-column: clamp(1.875rem, 2.9vw, 2.75rem);
+  --text-column--line-height: 1.08;
+  --text-column--letter-spacing: -0.03em;
+  --text-mega: clamp(4rem, 15vw, 15rem);
+  --text-mega--line-height: 0.84;
+  --text-mega--letter-spacing: -0.055em;
 
   /* Radii: large rounded containers are the core of the visual language. */
   --radius-sm: calc(var(--radius) - 6px);

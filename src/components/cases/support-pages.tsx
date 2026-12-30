@@ -4,7 +4,6 @@ import { ArrowLeft, BookOpen, LifeBuoy, Mail, MessageCircle, Phone } from "lucid
 
 import { BizPage, Panel } from "@/components/biz/biz-shell";
 import { TicketForm, ReplyForm } from "@/components/cases/ticket-forms";
-import { Badge } from "@/components/ui/badge";
 import { brand } from "@/lib/config/brand";
 import { whatsappHref } from "@/lib/contact/whatsapp";
 import { ticketCategoryLabel, ticketRef } from "@/lib/support/cases";
@@ -42,7 +41,7 @@ function Channels({ whatsappText }: { whatsappText: string }) {
             <MessageCircle className="size-5 text-muted-foreground" aria-hidden />
             <span className="min-w-0">
               <span className="block text-xs text-muted-foreground">WhatsApp</span>
-              <Badge variant="placeholder">[PLACEHOLDER: WhatsApp number]</Badge>
+              <span className="block truncate text-sm font-semibold">Not available yet</span>
             </span>
           </div>
         )}

@@ -6,43 +6,26 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { NavigationMenu } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { MAIN_NAV } from "@/lib/marketing/site-map";
-
-/** The menu entry for a path: exact for Home, prefix match for the rest (/services/x → Services). */
-export function currentSection(pathname: string): string | null {
-  let best: string | null = null;
-  for (const { href } of MAIN_NAV) {
-    const match = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
-    if (match && (!best || href.length > best.length)) best = href;
-  }
-  return best;
-}
+import { currentSection, MAIN_NAV } from "@/lib/marketing/site-map";
 
 /**
  * Desktop navigation pill. Radix NavigationMenu gives keyboard support (arrows, Esc,
- * focus return) and correct ARIA for the two mega menus.
+ * focus return) and correct ARIA for the mega menus.
  */
-export function DesktopNav({ tone, pathname }: { tone: "dark" | "light"; pathname: string }) {
+export function DesktopNav({ pathname }: { pathname: string }) {
   const current = currentSection(pathname);
-  const dark = tone === "dark";
 
   const itemClass = (active: boolean) =>
     cn(
-      "inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2",
-      dark
-        ? "text-white/85 hover:bg-white/10 hover:text-white focus-visible:ring-white/70 data-[state=open]:bg-white/10"
-        : "text-slate-600 hover:bg-white hover:text-slate-900 focus-visible:ring-blue-500 data-[state=open]:bg-white",
-      active && (dark ? "bg-white/15 text-white" : "bg-white text-blue-700 shadow-sm"),
+      "inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/70 scrolled:focus-visible:ring-blue-500",
+      active
+        ? "bg-white/15 text-white scrolled:bg-white scrolled:text-blue-700 scrolled:shadow-sm"
+        : "text-white/85 hover:bg-white/10 hover:text-white data-[state=open]:bg-white/10 scrolled:text-slate-600 scrolled:hover:bg-white scrolled:hover:text-slate-900 scrolled:data-[state=open]:bg-white",
     );
 
   return (
     <NavigationMenu.Root className="relative z-10 hidden xl:block" delayDuration={80}>
-      <NavigationMenu.List
-        className={cn(
-          "flex items-center gap-0.5 rounded-full border p-1 transition-colors",
-          dark ? "border-white/20 bg-white/10 backdrop-blur-md" : "border-slate-100 bg-slate-50",
-        )}
-      >
+      <NavigationMenu.List className="flex items-center gap-0.5 rounded-full border border-white/20 bg-white/10 p-1 transition-colors scrolled:border-slate-100 scrolled:bg-slate-50">
         {MAIN_NAV.map((item) =>
           item.kind === "link" ? (
             <NavigationMenu.Item key={item.href}>
@@ -108,12 +91,13 @@ export function DesktopNav({ tone, pathname }: { tone: "dark" | "light"; pathnam
                         </span>
                       </Link>
                     </NavigationMenu.Link>
-                    <Link
-                      href={item.href}
-                      className="text-sm text-white/75 underline-offset-4 hover:text-white hover:underline"
-                    >
-                      View all {item.label.toLowerCase()}
-                    </Link>
+                    {item.id === "services" ? (
+                      <NavigationMenu.Link asChild>
+                        <Link href={item.href} className="text-sm text-white/75 transition-colors hover:text-gold-400">
+                          View all services
+                        </Link>
+                      </NavigationMenu.Link>
+                    ) : null}
                   </div>
                 </div>
               </NavigationMenu.Content>
@@ -122,7 +106,7 @@ export function DesktopNav({ tone, pathname }: { tone: "dark" | "light"; pathnam
         )}
       </NavigationMenu.List>
       <div className="absolute top-full left-1/2 -translate-x-1/2 pt-3">
-        <NavigationMenu.Viewport className="h-(--radix-navigation-menu-viewport-height) w-(--radix-navigation-menu-viewport-width) origin-top overflow-hidden rounded-3xl border border-slate-100 bg-white text-slate-900 shadow-lift transition-[width,height] duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:zoom-in-95 data-[state=open]:fade-in" />
+        <NavigationMenu.Viewport className="h-(--radix-navigation-menu-viewport-height) w-(--radix-navigation-menu-viewport-width) origin-top overflow-hidden rounded-3xl border border-slate-100 bg-white text-slate-900 shadow-lift transition-[width,height] duration-200 data-[state=closed]:animate-out data-[state=closed]:duration-150 data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:zoom-in-95 data-[state=open]:fade-in" />
       </div>
     </NavigationMenu.Root>
   );

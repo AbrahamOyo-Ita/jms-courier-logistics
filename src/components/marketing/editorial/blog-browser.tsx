@@ -152,7 +152,7 @@ export function BlogBrowser({
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-center gap-4 rounded-[28px] border border-dashed border-slate-400/60 bg-white p-10 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-slate-400/60 bg-white p-10 text-center">
           <p className="font-display text-xl font-bold text-slate-900">Nothing matches that search yet.</p>
           <p className="max-w-md text-slate-600">
             Try a different word or another category. If there is a topic you would like us to cover, tell us.

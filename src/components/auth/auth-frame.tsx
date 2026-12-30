@@ -16,7 +16,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "min-h-svh bg-slate-50 p-3 pt-[max(0.75rem,var(--safe-top,0px))] lg:gap-4 lg:p-4",
+        "min-h-svh bg-white pt-[var(--safe-top,0px)]",
         wide
           ? "xl:grid xl:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
           : "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]",
@@ -25,7 +25,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
       <AuthPhotoPanel wide={wide} />
       <div
         className={cn(
-          "flex min-h-[calc(100svh-1.5rem)] min-w-0 flex-col rounded-[28px] bg-white lg:min-h-[calc(100svh-2rem)]",
+          "flex min-h-svh min-w-0 flex-col bg-white",
           wide && "mx-auto max-w-[900px] xl:mx-0 xl:max-w-none",
         )}
       >
@@ -57,16 +57,16 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
             © {new Date().getFullYear()} {brand.name}
           </p>
           <nav aria-label="Legal and help" className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link href="/legal/terms" className="hover:text-slate-900 hover:underline">
+            <Link href="/legal/terms" className="hover:text-slate-900 transition-colors">
               Terms
             </Link>
-            <Link href="/legal/privacy" className="hover:text-slate-900 hover:underline">
+            <Link href="/legal/privacy" className="hover:text-slate-900 transition-colors">
               Privacy
             </Link>
-            <Link href="/support" className="hover:text-slate-900 hover:underline">
+            <Link href="/support" className="hover:text-slate-900 transition-colors">
               Help centre
             </Link>
-            <Link href="/contact" className="hover:text-slate-900 hover:underline">
+            <Link href="/contact" className="hover:text-slate-900 transition-colors">
               Contact
             </Link>
           </nav>

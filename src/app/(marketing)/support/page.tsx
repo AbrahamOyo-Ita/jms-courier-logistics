@@ -126,9 +126,7 @@ export default async function SupportPage() {
       {/* 1. Hero with search */}
       <PageHero
         crumbs={[{ name: "Help centre", href: "/support" }]}
-        eyebrow="Help centre"
         title="How can we help you today?"
-        highlight={["help you today?"]}
         description={`Search guides and answers on shipping, tracking, payments and more. ${brand.tagline}`}
         image={{
           src: "/images/hero/warehouse-worker-scanning-package.jpg",
@@ -146,9 +144,8 @@ export default async function SupportPage() {
         <FeatureGrid
           id="categories"
           tone="white"
-          eyebrow="Browse by topic"
+          label="Browse by topic"
           title="Find answers by category."
-          highlight={["by category"]}
           columns={4}
           items={HELP_CATEGORIES.map((c) => ({
             icon: HELP_CATEGORY_ICONS[c.slug],
@@ -160,7 +157,7 @@ export default async function SupportPage() {
           footer={
             <p className="text-slate-600">
               Prefer quick answers?{" "}
-              <Link href="/faq" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link href="/faq" className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight">
                 Browse all {faqs.length} frequently asked questions
               </Link>
               .
@@ -173,9 +170,8 @@ export default async function SupportPage() {
       <Suspense>
         <BlockSection
           id="popular"
-          eyebrow="Popular articles"
+          label="Popular articles"
           title="What most people ask about."
-          highlight={["most people"]}
           description="Start here. These guides answer the questions we hear most often."
         >
           <ArticleList articles={popularArticles()} />
@@ -187,9 +183,8 @@ export default async function SupportPage() {
         <FeatureGrid
           id="tools"
           tone="dark"
-          eyebrow="Do it yourself"
+          label="Do it yourself"
           title="Most things you can sort out yourself."
-          highlight={["sort out yourself"]}
           items={TOOLS}
         />
       </Suspense>
@@ -204,12 +199,11 @@ export default async function SupportPage() {
         <BlockSection
           id="hours"
           tone="white"
-          eyebrow="Support hours"
+          label="Support hours"
           title="When we're available, and how to get help faster."
-          highlight={["get help faster"]}
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
-            <div className="flex flex-col gap-3 rounded-[24px] bg-navy-900 p-6 text-white">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 lg:grid-cols-3">
+            <div className="flex flex-col gap-3 rounded-3xl bg-navy-900 p-6 text-white">
               <Clock aria-hidden className="size-7 text-gold-400" />
               <h3 className="font-display text-xl font-bold">Office hours</h3>
               <p className="text-white/80">Phone and walk-in support hours:</p>
@@ -218,7 +212,7 @@ export default async function SupportPage() {
                 Email and the contact form are open any time. We reply in order of urgency.
               </p>
             </div>
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+            <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <ClipboardList aria-hidden className="size-7 text-blue-700" />
               <h3 className="font-display text-xl font-bold text-slate-900">Have this ready</h3>
               <ul className="flex flex-col gap-2 text-slate-700">
@@ -235,7 +229,7 @@ export default async function SupportPage() {
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+            <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <Camera aria-hidden className="size-7 text-blue-700" />
               <h3 className="font-display text-xl font-bold text-slate-900">Response times</h3>
               <p className="text-slate-700">
@@ -252,9 +246,8 @@ export default async function SupportPage() {
       <Suspense>
         <Steps
           id="claims"
-          eyebrow="Claims"
+          label="Claims"
           title="If something goes wrong, here's what happens."
-          highlight={["here's what happens"]}
           description="Claims for damage, loss or delay follow the same four steps. The full rules are in our claims policy."
           steps={CLAIM_STEPS}
           footer={
@@ -265,13 +258,16 @@ export default async function SupportPage() {
               </Callout>
               <p className="text-slate-600">
                 Read the{" "}
-                <Link href="/legal/claims-policy" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/legal/claims-policy"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   claims policy
                 </Link>{" "}
                 or{" "}
                 <Link
                   href="/support/tracking/delivery-exceptions"
-                  className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
                 >
                   what each delivery exception means
                 </Link>
@@ -287,50 +283,59 @@ export default async function SupportPage() {
         <BlockSection
           id="status"
           tone="white"
-          eyebrow="Service status"
+          label="Service status"
           title="Is something not working?"
-          highlight={["not working?"]}
-          description="Check the status page first. If there is a known problem with tracking, payments or notifications, it is posted there."
+          description={
+            status
+              ? "Check the status page first. If there is a known problem with tracking, payments or notifications, it is posted there."
+              : "Try the quick checks below. If it still doesn't work, tell us what you see and we'll look into it."
+          }
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 lg:grid-cols-3">
+            <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <AlertTriangle aria-hidden className="size-7 text-blue-700" />
-              <h3 className="font-display text-xl font-bold text-slate-900">System status</h3>
+              <h3 className="font-display text-xl font-bold text-slate-900">{status ? "System status" : "Page not loading?"}</h3>
               {status ? (
                 <a
                   href={status}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
                 >
                   View the JMS status page
                 </a>
               ) : (
-                <PlaceholderBadge>[PLACEHOLDER: status page URL]</PlaceholderBadge>
+                <p className="text-slate-700">
+                  Reload the page and check your connection. Still stuck?{" "}
+                  <Link href="/contact" className="font-medium text-blue-700 underline underline-offset-4">
+                    Tell us what happened
+                  </Link>{" "}
+                  and include your tracking ID if you have one.
+                </p>
               )}
             </div>
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+            <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <Smartphone aria-hidden className="size-7 text-blue-700" />
               <h3 className="font-display text-xl font-bold text-slate-900">No push on iPhone?</h3>
               <p className="text-slate-700">
                 Apple only sends push notifications to web apps added to the Home Screen (iOS 16.4 or later).{" "}
                 <Link
                   href="/support/account/install-the-jms-app"
-                  className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
                 >
                   How to install JMS
                 </Link>
                 .
               </p>
             </div>
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+            <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <FileSearch aria-hidden className="size-7 text-blue-700" />
               <h3 className="font-display text-xl font-bold text-slate-900">Tracking ID not found?</h3>
               <p className="text-slate-700">
                 Check the format (JMS, two letters, two letters, six digits) and the letter O against zero.{" "}
                 <Link
                   href="/support/tracking/how-to-track-a-shipment"
-                  className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
                 >
                   More tracking tips
                 </Link>
@@ -346,9 +351,8 @@ export default async function SupportPage() {
         <FaqSection
           id="support-faq"
           tone="light"
-          eyebrow="Quick answers"
+          label="Quick answers"
           title="Frequently asked questions."
-          highlight={["asked questions"]}
           jsonLd={false}
           faqs={featured.map((f) => ({ question: f.question, answer: stripPlaceholders(f.answer) }))}
         />
@@ -358,7 +362,6 @@ export default async function SupportPage() {
       <CtaBand
         id="support-cta"
         title="Still stuck? We'll sort it out."
-        highlight="We'll sort it out."
         body="Send us the details and a real person from the JMS support team will get back to you."
         actions={[
           { href: "/contact", label: "Contact support" },

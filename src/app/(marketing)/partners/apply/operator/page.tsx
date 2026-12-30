@@ -92,7 +92,7 @@ export default async function OperatorApplyPage() {
     );
   } else {
     body = (
-      <section className="rounded-[28px] border bg-card p-6 shadow-soft sm:p-8" aria-labelledby="form-title">
+      <section className="rounded-3xl border bg-card p-6 shadow-soft sm:p-8" aria-labelledby="form-title">
         <h2 id="form-title" className="text-title font-bold">
           Company details
         </h2>

@@ -110,10 +110,9 @@ export type ServiceContent = {
   /** One line for cards and menus. */
   summary: string;
   meta: { title: string; description: string };
-  hero: { eyebrow: string; title: string; highlight: string[]; description: string; image: ServiceImage };
+  hero: { title: string; description: string; image: ServiceImage };
   overview: {
     title: string;
-    highlight: string[];
     paragraphs: string[];
     /** "At a glance" facts. Use `placeholder` for anything JMS has not confirmed. */
     facts: { label: string; value: string; placeholder?: boolean }[];
@@ -141,5 +140,5 @@ export type ServiceContent = {
   restrictions: string[];
   related: ServiceSlug[];
   faqs: ServiceFaq[];
-  cta: { title: string; highlight: string; body: string };
+  cta: { title: string; body: string };
 };

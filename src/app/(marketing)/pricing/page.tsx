@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { WhenKnown } from "@/components/marketing/placeholder-values";
 import Link from "next/link";
 
 import { pageMetadata } from "@/lib/seo/page-metadata";
@@ -32,7 +33,7 @@ export const metadata = pageMetadata({
   eyebrow: "How pricing works",
   path: "/pricing",
   description:
-    "How JMS prices every shipment: base rate, chargeable weight, route rate, fuel surcharge, customs handling and service fee. Try the volumetric calculator and see sample prices.",
+    "How JMS prices every shipment: base rate, chargeable weight, route rate, fuel surcharge, customs handling and service fee. Try the volumetric calculator and see prices by route.",
 });
 
 /** Routes used for the sample table: one of each kind of route on the live network. */
@@ -57,9 +58,7 @@ export default async function PricingPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Pricing", href: "/pricing" }]}
-        eyebrow="How pricing works"
         title="Clear prices, worked out the same way for everyone."
-        highlight={["the same way for everyone."]}
         description="Every JMS price comes from one formula and the rate card for your route. You see every line before you pay: no surprises, no hidden fees."
         image={{
           src: "/images/hero/warehouse-worker-scanning-package.jpg",
@@ -76,14 +75,13 @@ export default async function PricingPage() {
         <BlockSection
           id="formula"
           tone="white"
-          eyebrow="The formula"
+          label="The formula"
           title="Six parts, in plain words."
-          highlight={["in plain words."]}
           description="Each route and service level has its own rate card. The engine applies the same steps to every shipment."
         >
-          <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {PRICING_SUMMARY.map((p, i) => (
-              <li key={p.title} className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+              <li key={p.title} className="flex flex-col gap-2 border-t border-slate-900/20 pt-6">
                 <span aria-hidden className="font-mono text-sm font-semibold text-blue-700">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -93,7 +91,7 @@ export default async function PricingPage() {
             ))}
           </ol>
           <div
-            className="overflow-x-auto rounded-[24px] bg-navy-900 p-6 text-white md:p-8"
+            className="overflow-x-auto rounded-3xl bg-navy-900 p-6 text-white md:p-8"
             tabIndex={0}
             role="region"
             aria-label="Pricing formula"
@@ -118,9 +116,8 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
       <Suspense>
         <BlockSection
           id="volumetric"
-          eyebrow="Chargeable weight"
+          label="Chargeable weight"
           title="Big, light boxes are charged for their space."
-          highlight={["for their space."]}
           description="Volumetric weight is length × width × height in centimetres, divided by the service's divisor. We charge whichever is higher: the actual weight or the volumetric weight."
         >
           <VolumetricCalculator groups={groups} />
@@ -146,13 +143,13 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
 
       {/* 4. Calculator */}
       <Suspense>
-        <Section id="calculator" labelledBy="calculator-heading" tone="white" className="scroll-mt-28">
+        <Section id="calculator" labelledBy="calculator-heading" tone="blue" className="scroll-mt-28">
           <div className="flex flex-col gap-10">
             <SectionHeading
+              tone="dark"
               headingId="calculator-heading"
-              eyebrow="Price calculator"
+              label="Price calculator"
               title="Try it on your own shipment."
-              highlight={["your own shipment."]}
               description="Only routes we serve today are listed, and every figure comes from the same engine used at checkout."
             />
             <Suspense>
@@ -166,9 +163,8 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
       <Suspense>
         <BlockSection
           id="sample-prices"
-          eyebrow="Sample prices"
+          label="Prices by route"
           title="What a 2 kg box costs on our routes."
-          highlight={["2 kg box"]}
           description={`Prices for a ${SAMPLE_PARCEL.actualKg} kg box measuring ${SAMPLE_PARCEL.lengthCm} × ${SAMPLE_PARCEL.widthCm} × ${SAMPLE_PARCEL.heightCm} cm, computed live from each route's rate card. One example of each kind of route: local, short and long domestic, and international.`}
         >
           {anyPlaceholder ? (
@@ -176,7 +172,7 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
           ) : null}
           {samples.length ? (
             <SimpleTable
-              caption="Sample prices by route and service level"
+              caption="Prices by route and service level"
               columns={["Route", "Service", "Delivery window", "Charged on", "Price"]}
               rows={samples.map((s) => ({
                 key: s.key,
@@ -199,7 +195,7 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
               }))}
             />
           ) : (
-            <p className="text-slate-600">Sample prices appear here once routes are live. Use the calculator above.</p>
+            <p className="text-slate-600">Prices appear here as routes open. Use the calculator above.</p>
           )}
           <p className="text-sm text-slate-600">
             International prices include the customs and handling fee but not duties and taxes. Prices starting in Ghana
@@ -213,18 +209,19 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
         <SplitFeature
           id="volume"
           tone="dark"
-          eyebrow="Business volume pricing"
+          label="Business volume pricing"
           title="Ship more, pay less per parcel."
-          highlight={["pay less per parcel."]}
           body={
             <>
               <p>
                 Businesses that ship regularly can apply for volume pricing on a business account. Rates are agreed per
                 account, based on your routes and monthly volume, and applied automatically to every booking.
               </p>
-              <p>
-                <PlaceholderBadge>[PLACEHOLDER: volume discount tiers and qualifying volumes]</PlaceholderBadge>
-              </p>
+              <WhenKnown token="[PLACEHOLDER: volume discount tiers and qualifying volumes]">
+                <p>
+                  <PlaceholderBadge>[PLACEHOLDER: volume discount tiers and qualifying volumes]</PlaceholderBadge>
+                </p>
+              </WhenKnown>
             </>
           }
           bullets={[
@@ -249,9 +246,8 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
         <BlockSection
           id="insurance"
           tone="white"
-          eyebrow="Insurance pricing"
+          label="Insurance pricing"
           title="Optional cover, priced on what your goods are worth."
-          highlight={["what your goods are worth."]}
           description={INSURANCE.intro}
         >
           <SimpleTable
@@ -285,7 +281,10 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
           />
           <p className="text-slate-600">
             Claims follow our{" "}
-            <Link href="/legal/claims-policy" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+            <Link
+              href="/legal/claims-policy"
+              className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+            >
               claims policy
             </Link>
             .
@@ -295,14 +294,9 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
 
       {/* 8. Duties and taxes */}
       <Suspense>
-        <BlockSection
-          id="duties"
-          eyebrow="Duties and taxes"
-          title="What our price includes, and what it doesn't."
-          highlight={["what it doesn't."]}
-        >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+        <BlockSection id="duties" label="Duties and taxes" title="What our price includes, and what it doesn't.">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2">
+            <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <h3 className="font-display text-lg font-bold text-slate-900">Included in the JMS price</h3>
               <ul className="flex flex-col gap-2 text-slate-700">
                 {[
@@ -318,7 +312,7 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+            <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <h3 className="font-display text-lg font-bold text-slate-900">Not included</h3>
               <ul className="flex flex-col gap-2 text-slate-700">
                 {[
@@ -344,21 +338,13 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
 
       {/* 9. FAQ */}
       <Suspense>
-        <FaqSection
-          tone="light"
-          id="faq"
-          eyebrow="FAQ"
-          title="Pricing questions, answered."
-          highlight={["answered."]}
-          faqs={PRICING_FAQS}
-        />
+        <FaqSection tone="light" id="faq" label="FAQ" title="Pricing questions, answered." faqs={PRICING_FAQS} />
       </Suspense>
 
       {/* 10. CTA */}
       <CtaBand
         id="pricing-cta"
         title="Know the price before you ship."
-        highlight="before you ship."
         body="Get a full quote for your route in seconds, then book when you're ready."
         actions={[
           { href: "/ship", label: "Get a quote" },

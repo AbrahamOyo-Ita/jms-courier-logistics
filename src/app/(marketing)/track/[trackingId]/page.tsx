@@ -12,7 +12,7 @@ import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, FeatureGrid } from "@/components/marketing/page/blocks";
 import { TrackSearch } from "@/components/marketing/network/track-search";
 import { TrackingNotFound, TrackingResult } from "@/components/marketing/network/tracking-result";
-import { SmsOptIn } from "@/components/marketing/network/sms-optin";
+import { ShareTracking } from "@/components/marketing/network/share-tracking";
 import {
   ExceptionExplainer,
   MilestoneExplainer,
@@ -102,7 +102,7 @@ const FAQS = [
   {
     question: "How do I share this tracking page?",
     answer:
-      "Copy the link from your browser and send it by SMS, WhatsApp or email. The person you share it with sees the same public view, with no personal details.",
+      "Use the copy or WhatsApp button on this page, or send the link by SMS, WhatsApp or email. The person you share it with sees the same public view, with no personal details.",
   },
 ];
 
@@ -125,9 +125,7 @@ export default async function TrackingResultPage({ params }: Props) {
           { name: "Track", href: "/track" },
           { name: id ?? "Result", href: `/track/${id ?? encodeURIComponent(input)}` },
         ]}
-        eyebrow="Tracking result"
         title={id ? `Tracking ${id}` : "Tracking result"}
-        highlight={id ? [id] : undefined}
         description={
           tracking
             ? "Live status, city-level timeline and estimated delivery. Personal details are only shown after sign-in."
@@ -147,18 +145,17 @@ export default async function TrackingResultPage({ params }: Props) {
       )}
 
       {/* 3. Receiver SMS opt-in, only for a real shipment */}
-      {tracking ? <SmsOptIn trackingId={tracking.trackingId} /> : null}
+      {tracking ? <ShareTracking trackingId={tracking.trackingId} /> : null}
 
       {/* 4. Track another parcel */}
       <Suspense fallback={<BelowFold />}>
         <BlockSection
           id="track-again"
-          eyebrow="Track another parcel"
+          label="Track another parcel"
           title="Have another tracking ID?"
-          highlight={["another"]}
           description="Dashes and capitals are optional. Recent IDs are remembered on this device only."
         >
-          <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-[28px] bg-white" aria-hidden />}>
+          <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-2xl bg-white" aria-hidden />}>
             <TrackSearch defaultValue={tracking ? "" : input} />
           </Suspense>
         </BlockSection>
@@ -169,9 +166,8 @@ export default async function TrackingResultPage({ params }: Props) {
         <BlockSection
           id="full-detail"
           tone="white"
-          eyebrow="Full shipment detail"
+          label="Full shipment detail"
           title="Sender, receiver or merchant? Sign in for everything."
-          highlight={["Sign in for everything."]}
           description="Addresses, the rider's contact while out for delivery and the proof of delivery photo are only shown to the people on the shipment."
         >
           <VisibilityTable />
@@ -190,32 +186,18 @@ export default async function TrackingResultPage({ params }: Props) {
 
       {/* 8. Help links */}
       <Suspense>
-        <FeatureGrid
-          id="help"
-          tone="white"
-          eyebrow="Get help"
-          title="Need a hand with this shipment?"
-          highlight={["this shipment"]}
-          items={HELP}
-        />
+        <FeatureGrid id="help" tone="white" label="Get help" title="Need a hand with this shipment?" items={HELP} />
       </Suspense>
 
       {/* 9. FAQ */}
       <Suspense>
-        <FaqSection
-          id="result-faq"
-          eyebrow="Tracking FAQ"
-          title="Common questions."
-          highlight={["questions"]}
-          faqs={FAQS}
-        />
+        <FaqSection id="result-faq" label="Tracking FAQ" title="Common questions." faqs={FAQS} />
       </Suspense>
 
       {/* 10. CTA */}
       <CtaBand
         id="result-cta"
         title="Sending something next? We'll get it there."
-        highlight="We'll get it there."
         body={brand.lines.global}
         actions={[
           { href: "/ship", label: "Get a quote" },

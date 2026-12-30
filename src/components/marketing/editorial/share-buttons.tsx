@@ -47,7 +47,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs font-semibold tracking-[0.14em] text-slate-600 uppercase">Share this guide</p>
+      <p className="text-sm font-semibold text-slate-600">Share this guide</p>
       <div className="flex flex-wrap gap-2">
         {canShare ? (
           <button type="button" onClick={nativeShare} className={pill}>

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { WhenKnown } from "@/components/marketing/placeholder-values";
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -109,9 +110,7 @@ export default async function AboutPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "About", href: "/about" }]}
-        eyebrow="About JMS"
         title="More than a delivery service. A global logistics partner."
-        highlight={["A global logistics partner."]}
         description="JMS Courier & Logistics moves goods by road, air and sea: across town, across Nigeria and across borders. One team, one tracking ID, from pickup to doorstep."
         image={{
           src: "/images/hero/golden-hour-container-port.jpg",
@@ -128,9 +127,8 @@ export default async function AboutPage() {
         <SplitFeature
           id="story"
           tone="white"
-          eyebrow="Our story"
+          label="Our story"
           title="Built to make shipping simple, wherever it's going."
-          highlight={["wherever it's going"]}
           body={
             <>
               <p>
@@ -141,11 +139,13 @@ export default async function AboutPage() {
                 Today JMS moves documents, parcels and cargo by road, air and sea, and runs its operations centrally so
                 every shipment, wherever it starts, gets the same care and the same tracking.
               </p>
-              <p>
-                <PlaceholderBadge>
-                  [PLACEHOLDER: founding year, founder story and first route, supplied by JMS]
-                </PlaceholderBadge>
-              </p>
+              <WhenKnown token="[PLACEHOLDER: founding year, founder story and first route, supplied by JMS]">
+                <p>
+                  <PlaceholderBadge>
+                    [PLACEHOLDER: founding year, founder story and first route, supplied by JMS]
+                  </PlaceholderBadge>
+                </p>
+              </WhenKnown>
             </>
           }
           image={{
@@ -161,19 +161,18 @@ export default async function AboutPage() {
           <div className="flex flex-col gap-10">
             <SectionHeading
               headingId="mission-heading"
-              eyebrow="Mission, vision and values"
+              label="Mission, vision and values"
               title="Global delivery. Local connection."
-              highlight={["Local connection."]}
             />
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-              <div className="flex flex-col gap-3 rounded-[24px] bg-navy-900 p-8 text-white">
+              <div className="flex flex-col gap-3 rounded-3xl bg-navy-900 p-8 text-white">
                 <Target aria-hidden className="size-7 text-gold-400" />
                 <h3 className="font-display text-2xl font-bold">Our mission</h3>
                 <p className="text-lg leading-relaxed text-white/80">
                   To move every package on time, safely and visibly, at a fair price that is clear before you pay.
                 </p>
               </div>
-              <div className="flex flex-col gap-3 rounded-[24px] bg-blue-700 p-8 text-white">
+              <div className="flex flex-col gap-3 rounded-3xl bg-blue-700 p-8 text-white">
                 <Compass aria-hidden className="size-7 text-gold-400" />
                 <h3 className="font-display text-2xl font-bold">Our vision</h3>
                 <p className="text-lg leading-relaxed text-white/85">
@@ -182,9 +181,9 @@ export default async function AboutPage() {
                 </p>
               </div>
             </div>
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {VALUES.map((v) => (
-                <li key={v.title} className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+                <li key={v.title} className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
                   <v.icon aria-hidden className="size-6 text-blue-700" />
                   <h3 className="font-display text-lg font-bold text-slate-900">{v.title}</h3>
                   <p className="leading-relaxed text-slate-600">{v.body}</p>
@@ -200,9 +199,8 @@ export default async function AboutPage() {
         <BlockSection
           id="network-model"
           tone="dark"
-          eyebrow="How our network works"
+          label="How our network works"
           title="We own the experience. Our partners add the reach."
-          highlight={["add the reach"]}
           description="JMS is asset-light: we run the booking, pricing, tracking and customer care ourselves, and work with approved fleets and verified riders to move goods by road, air and sea."
         >
           <ol
@@ -244,10 +242,7 @@ export default async function AboutPage() {
                 ],
               },
             ].map((layer, i) => (
-              <li
-                key={layer.title}
-                className="relative flex flex-col gap-4 rounded-[24px] border border-white/10 bg-white/5 p-6"
-              >
+              <li key={layer.title} className="relative flex flex-col gap-4 border-t-2 border-gold-500 pt-6">
                 <span className="font-mono text-sm text-gold-400">{layer.n}</span>
                 <h3 className="font-display text-2xl font-bold">{layer.title}</h3>
                 <p className="text-white/70">{layer.sub}</p>
@@ -278,9 +273,8 @@ export default async function AboutPage() {
         {milestones.length ? (
           <TimelineSection
             id="milestones"
-            eyebrow="Milestones"
+            label="Milestones"
             title="How far we've come."
-            highlight={["come"]}
             items={milestones.map((m) => ({
               label: m.label,
               title: m.title,
@@ -294,16 +288,10 @@ export default async function AboutPage() {
       {/* 6. Leadership (CMS) */}
       <Suspense>
         {team.length ? (
-          <BlockSection
-            id="team"
-            tone="white"
-            eyebrow="Leadership"
-            title="The people behind every delivery."
-            highlight={["every delivery"]}
-          >
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <BlockSection id="team" tone="white" label="Leadership" title="The people behind every delivery.">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {team.map((m) => (
-                <li key={m.id} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+                <li key={m.id} className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
                   <span
                     aria-hidden
                     className="grid size-16 place-items-center rounded-full bg-blue-700 font-display text-xl font-bold text-white"
@@ -315,7 +303,6 @@ export default async function AboutPage() {
                     <p className="text-sm font-medium text-blue-700">{m.role}</p>
                   </div>
                   <p className="text-slate-600">{m.bio}</p>
-                  {m.placeholder ? <PlaceholderBadge>[PLACEHOLDER: team profile]</PlaceholderBadge> : null}
                 </li>
               ))}
             </ul>
@@ -327,14 +314,13 @@ export default async function AboutPage() {
       <Suspense>
         <BlockSection
           id="offices"
-          eyebrow="Our offices"
+          label="Our offices"
           title="Visit us, drop off, or just say hello."
-          highlight={["say hello"]}
           description="Operations are run centrally across our network. These are the offices where you can drop off parcels and speak to the team in person."
         >
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2">
             {offices.map((o) => (
-              <li key={o.id} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
+              <li key={o.id} className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
                 <div className="flex items-center gap-3">
                   <MapPin aria-hidden className="size-6 text-blue-700" />
                   <h3 className="font-display text-xl font-bold text-slate-900">{o.name}</h3>
@@ -343,7 +329,6 @@ export default async function AboutPage() {
                 <p className="text-sm text-slate-600">
                   Opening hours: {o.hours ?? <PlaceholderBadge>[PLACEHOLDER: opening hours]</PlaceholderBadge>}
                 </p>
-                <PlaceholderBadge className="w-fit">[PLACEHOLDER: office photos]</PlaceholderBadge>
                 <div className="flex flex-wrap gap-3">
                   <Button asChild variant="primary" arrow>
                     <Link href={`/network/offices/${o.slug}`}>Office details</Link>
@@ -370,18 +355,23 @@ export default async function AboutPage() {
         <FeatureGrid
           id="safety"
           tone="white"
-          eyebrow="Safety and compliance"
+          label="Safety and compliance"
           title="Trust is checked, not assumed."
-          highlight={["checked"]}
           items={SAFETY}
           footer={
             <p className="text-slate-600">
               Read our{" "}
-              <Link href="/legal/prohibited-items" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link
+                href="/legal/prohibited-items"
+                className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+              >
                 prohibited items list
               </Link>{" "}
               and{" "}
-              <Link href="/legal/claims-policy" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link
+                href="/legal/claims-policy"
+                className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+              >
                 claims policy
               </Link>
               .
@@ -393,16 +383,13 @@ export default async function AboutPage() {
       {/* 9. Numbers (CMS) */}
       <Suspense>
         {stats.length ? (
-          <BlockSection id="numbers" eyebrow="By the numbers" title="JMS in numbers." highlight={["numbers"]}>
-            <dl className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <BlockSection id="numbers" label="By the numbers" title="JMS in numbers.">
+            <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {stats.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex flex-col-reverse gap-2 rounded-[24px] border border-slate-100 bg-white p-6"
-                >
+                <div key={s.id} className="flex flex-col-reverse gap-2 border-t border-slate-900/20 pt-6">
                   <dt className="text-slate-600">{s.label}</dt>
                   <dd className="font-display text-4xl font-extrabold text-slate-900">
-                    {s.placeholder ? <PlaceholderBadge>{s.value}</PlaceholderBadge> : s.value}
+                    {s.value}
                   </dd>
                 </div>
               ))}
@@ -416,9 +403,8 @@ export default async function AboutPage() {
         <SplitFeature
           id="careers"
           tone="dark"
-          eyebrow="Careers"
+          label="Careers"
           title="Help us deliver, anywhere in the world."
-          highlight={["anywhere in the world"]}
           body={<p>We&apos;re building a team that cares about every parcel. See open roles and how we hire.</p>}
           image={{
             src: "/images/hero/warehouse-worker-scanning-package.jpg",
@@ -435,7 +421,6 @@ export default async function AboutPage() {
       <CtaBand
         id="about-cta"
         title="Ready to send something? We'll get it there."
-        highlight="We'll get it there."
         body={brand.lines.global}
         actions={[
           { href: "/ship", label: "Get a quote" },

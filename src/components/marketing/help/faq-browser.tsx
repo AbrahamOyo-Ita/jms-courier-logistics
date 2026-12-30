@@ -113,17 +113,23 @@ export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
       {filtered.length === 0 ? (
         <section aria-labelledby="faq-empty-heading" className="pb-12">
           <div className="mx-auto w-full max-w-[1440px] px-5 md:px-10">
-            <div className="flex flex-col items-start gap-2 rounded-[24px] border border-dashed border-slate-400/60 bg-white p-8">
+            <div className="flex flex-col items-start gap-2 rounded-3xl border border-dashed border-slate-400/60 bg-white p-8">
               <h2 id="faq-empty-heading" className="font-display text-xl font-bold text-slate-900">
                 No questions match &ldquo;{deferred}&rdquo;.
               </h2>
               <p className="text-slate-600">
                 Try a different word, search the{" "}
-                <Link href="/support" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/support"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   help centre
                 </Link>
                 , or{" "}
-                <Link href="/contact" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/contact"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   contact support
                 </Link>
                 .
@@ -148,14 +154,17 @@ export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
               >
                 {g.label}
               </h2>
-              <Link href={g.helpHref} className="w-fit text-sm font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link
+                href={g.helpHref}
+                className="w-fit text-sm font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+              >
                 Related help articles
               </Link>
             </div>
-            <div className="flex flex-col divide-y divide-slate-100 rounded-[24px] border border-slate-100 bg-white px-5 md:px-8">
+            <div className="flex flex-col divide-y divide-slate-100 rounded-2xl border border-slate-900/15 bg-white px-5 md:px-8">
               {g.faqs.map((f) => (
                 <details key={f.id} id={f.anchor} className="group scroll-mt-28">
-                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-5 font-display text-lg font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl py-5 font-display text-lg font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
                     {f.question}
                     <ChevronDown
                       aria-hidden

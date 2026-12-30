@@ -64,9 +64,7 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
           { name: "Help centre", href: "/support" },
           { name: category.name, href: `/support/${category.slug}` },
         ]}
-        eyebrow="Help centre"
         title={`${category.name} help`}
-        highlight={["help"]}
         description={category.description}
         image={HELP_CATEGORY_IMAGES[category.slug]}
         actions={[
@@ -80,19 +78,21 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
         <BlockSection
           id="articles"
           tone="white"
-          eyebrow={`${articles.length} articles`}
+          label={`${articles.length} articles`}
           title={`Guides on ${category.name.toLowerCase()}.`}
-          highlight={[category.name.toLowerCase()]}
         >
           {articles.length ? (
             <ArticleList articles={articles} showCategory={false} />
           ) : (
-            <div className="flex flex-col items-start gap-2 rounded-[24px] border border-dashed border-slate-400/60 p-8">
+            <div className="flex flex-col items-start gap-2 rounded-3xl border border-dashed border-slate-400/60 p-8">
               <Icon aria-hidden className="size-7 text-blue-700" />
               <p className="font-semibold text-slate-900">No articles in this category yet.</p>
               <p className="text-slate-600">
                 Try the{" "}
-                <Link href="/faq" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/faq"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   FAQ
                 </Link>{" "}
                 or contact support.
@@ -107,9 +107,8 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
         <FaqSection
           id="category-faq"
           tone="light"
-          eyebrow="Quick answers"
+          label="Quick answers"
           title={`${category.name} questions.`}
-          highlight={["questions"]}
           jsonLd={false}
           moreHref={groupKeys[0] ? `/faq#faq-group-${groupKeys[0]}` : "/faq"}
           faqs={related.map((f) => ({ question: f.question, answer: stripPlaceholders(f.answer) }))}
@@ -121,9 +120,8 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
         <FeatureGrid
           id="tools"
           tone="dark"
-          eyebrow="Useful links"
+          label="Useful links"
           title="Pages that help with this."
-          highlight={["help with this"]}
           items={HELP_CATEGORY_LINKS[category.slug].map((l) => ({ ...l, icon: Icon }))}
         />
       </Suspense>
@@ -132,9 +130,8 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
       <Suspense>
         <ChecklistColumns
           id="before-contact"
-          eyebrow="Get help faster"
+          label="Get help faster"
           title="Before you contact us."
-          highlight={["contact us"]}
           columns={[
             {
               title: "Have these ready",
@@ -169,9 +166,8 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
         <FeatureGrid
           id="other-categories"
           tone="white"
-          eyebrow="More topics"
+          label="More topics"
           title="Browse other categories."
-          highlight={["other categories"]}
           items={others.map((c) => ({
             icon: HELP_CATEGORY_ICONS[c.slug],
             title: c.name,
@@ -190,9 +186,8 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
       <Suspense>
         <FeatureGrid
           id="our-promise"
-          eyebrow="Our promise"
+          label="Our promise"
           title="Honest answers, every time."
-          highlight={["every time"]}
           items={[
             {
               icon: LifeBuoy,
@@ -217,7 +212,6 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
       <CtaBand
         id="category-cta"
         title="Can't find what you need? Ask us."
-        highlight="Ask us."
         body="Search every article and FAQ, or send the details to our support team."
         actions={[
           { href: "/support", label: "Search the help centre" },

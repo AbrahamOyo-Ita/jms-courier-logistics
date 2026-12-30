@@ -11,16 +11,13 @@ export const airExpress: ServiceContent = {
       "Send urgent documents and parcels across borders by air with JMS Air Express. Door-to-door tracking, customs handled for you and clear prices before you pay.",
   },
   hero: {
-    eyebrow: "Air Express",
     title: "When it can't wait, send it by air.",
-    highlight: ["by air."],
     description:
       "JMS Air Express is our fastest way to move documents and parcels across borders. We collect, clear customs and deliver to the door, with one tracking ID the whole way.",
     image: SERVICE_IMAGES.airApron,
   },
   overview: {
     title: "The fastest option on every international route we serve.",
-    highlight: ["fastest option"],
     paragraphs: [
       "Air Express is built for shipments where time matters more than cost: signed contracts, passports and visa papers, samples for a buyer, spare parts that keep a business running, or a gift that has to arrive on the day.",
       "We handle the whole journey. A rider collects from your door or you drop off at a JMS office, we book the air leg with an approved partner, prepare the customs paperwork, and a verified rider delivers at the other end.",
@@ -156,7 +153,7 @@ export const airExpress: ServiceContent = {
     {
       question: "Which countries can I send to by Air Express?",
       answer:
-        "Only the routes listed on this page are open today. We add new international routes as they launch. If yours is not listed, use the notify-me form and we'll email you when it opens.",
+        "The routes listed on this page can be priced and booked online. The International map on the Network page shows every country we deliver to; for the ones that aren't online yet, ask us for a price.",
     },
     {
       question: "Are customs duties included in the price?",
@@ -181,7 +178,6 @@ export const airExpress: ServiceContent = {
   ],
   cta: {
     title: "Need it there fast? Price it by air.",
-    highlight: "Price it by air.",
     body: "Get an Air Express quote in seconds, then book and track in one place.",
   },
 };

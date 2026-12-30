@@ -31,7 +31,7 @@ export default async function PersonalSignupPage({ searchParams }: { searchParam
           Already have an account?{" "}
           <Link
             href={withNext("/login", next)}
-            className="font-semibold text-highlight underline-offset-4 hover:underline"
+            className="font-semibold text-highlight transition-colors hover:text-slate-900"
           >
             Sign in
           </Link>
@@ -39,7 +39,7 @@ export default async function PersonalSignupPage({ searchParams }: { searchParam
             Shipping for a company?{" "}
             <Link
               href={withNext("/signup/business", next)}
-              className="font-medium text-slate-900 underline-offset-4 hover:underline"
+              className="font-medium text-slate-900 transition-colors hover:text-blue-700"
             >
               Open a business account
             </Link>

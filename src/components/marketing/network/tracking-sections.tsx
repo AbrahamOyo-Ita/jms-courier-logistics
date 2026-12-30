@@ -38,9 +38,8 @@ export function MilestoneExplainer({ id = "milestones", tone }: { id?: string; t
     <BlockSection
       id={id}
       tone={tone}
-      eyebrow="What each status means"
+      label="What each status means"
       title={`${MILESTONES.length} milestones, from booking to doorstep.`}
-      highlight={["booking to doorstep"]}
       description="Every scan adds a new event to your timeline. Events are never edited or deleted: if something needs correcting, a new event explains why."
     >
       <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -51,14 +50,14 @@ export function MilestoneExplainer({ id = "milestones", tone }: { id?: string; t
             <li
               key={m}
               className={cn(
-                "flex flex-col gap-3 rounded-[24px] border p-6",
+                "flex flex-col gap-3 rounded-3xl border p-6",
                 dark ? "border-white/10 bg-white/5" : "border-slate-100 bg-white",
               )}
             >
               <div className="flex items-center justify-between gap-3">
                 <span
                   className={cn(
-                    "grid size-12 place-items-center rounded-2xl",
+                    "grid size-12 place-items-center rounded-full",
                     dark ? "bg-gold-500/15 text-gold-400" : "bg-accent text-blue-700",
                   )}
                 >
@@ -94,14 +93,13 @@ export function ExceptionExplainer({ id = "exceptions", tone }: { id?: string; t
     <BlockSection
       id={id}
       tone={tone}
-      eyebrow="When something needs attention"
+      label="When something needs attention"
       title="Exception statuses, explained."
-      highlight={["explained"]}
       description="Exceptions can happen at any stage. They pause progress without losing your place, and our team is alerted every time one is recorded."
     >
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
         {EXCEPTIONS.map((e) => (
-          <li key={e} className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+          <li key={e} className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
             <StatusPill status={e} />
             <h3 className="font-display text-lg font-bold text-slate-900">{STATUS_META[e].description}</h3>
             <p className="leading-relaxed text-slate-600">
@@ -113,11 +111,14 @@ export function ExceptionExplainer({ id = "exceptions", tone }: { id?: string; t
       </ul>
       <p className="text-slate-600">
         Something not right?{" "}
-        <Link href="/legal/claims-policy" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+        <Link
+          href="/legal/claims-policy"
+          className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+        >
           Read the claims policy
         </Link>{" "}
         or{" "}
-        <Link href="/contact" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+        <Link href="/contact" className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight">
           contact support
         </Link>
         .
@@ -135,32 +136,24 @@ export function TrackChannels({ id = "sms-whatsapp", tone = "white" }: { id?: st
     <BlockSection
       id={id}
       tone={tone}
-      eyebrow="No data? No problem"
-      title="Track by SMS, WhatsApp or phone."
-      highlight={["SMS, WhatsApp or phone"]}
-      description="Not near a browser? Reach us on the channels you already use and have your tracking ID ready."
+      label="No data? No problem"
+      title="Follow it by SMS, WhatsApp or phone."
+      description="Not near a browser? We text you as the parcel moves, and you can reach us with your tracking ID."
     >
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
-        <li className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-          <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 lg:grid-cols-3">
+        <li className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
+          <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
             <MessageSquareText aria-hidden className="size-6" />
           </span>
           <h3 className="font-display text-xl font-bold text-slate-900">SMS</h3>
-          <ol className="flex list-decimal flex-col gap-2 pl-5 text-slate-600">
-            <li>
-              Text your tracking ID, for example <span className="font-mono text-slate-900">JMS-NG-NG-000431</span>.
-            </li>
-            <li>Send it to the JMS tracking number below.</li>
-            <li>We reply with the latest status and city.</li>
-          </ol>
-          <PlaceholderBadge className="w-fit">[PLACEHOLDER: SMS tracking number or shortcode]</PlaceholderBadge>
-          <p className="text-sm text-slate-600">
-            Milestone SMS alerts are sent automatically to the phone numbers on the booking, based on notification
-            settings.
+          <p className="text-slate-600">
+            Give us a phone number when you book. We text the sender and the receiver at each milestone, so nobody needs
+            data to follow the parcel.
           </p>
+          <p className="text-sm text-slate-600">You choose which messages to get in your notification settings.</p>
         </li>
-        <li className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-          <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+        <li className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
+          <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
             <MessageCircle aria-hidden className="size-6" />
           </span>
           <h3 className="font-display text-xl font-bold text-slate-900">WhatsApp</h3>
@@ -179,8 +172,8 @@ export function TrackChannels({ id = "sms-whatsapp", tone = "white" }: { id?: st
             <PlaceholderBadge className="w-fit">[PLACEHOLDER: WhatsApp number]</PlaceholderBadge>
           )}
         </li>
-        <li className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-          <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+        <li className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
+          <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
             <Phone aria-hidden className="size-6" />
           </span>
           <h3 className="font-display text-xl font-bold text-slate-900">Phone</h3>
@@ -192,7 +185,7 @@ export function TrackChannels({ id = "sms-whatsapp", tone = "white" }: { id?: st
           ) : (
             <a
               href={tel}
-              className="w-fit font-mono text-lg font-semibold text-blue-700 underline-offset-4 hover:underline"
+              className="w-fit font-mono text-lg font-semibold text-blue-700 transition-colors hover:text-slate-900"
             >
               {phone}
             </a>
@@ -228,7 +221,7 @@ export function VisibilityTable() {
   );
   return (
     <div
-      className="relative overflow-x-auto rounded-[24px] border border-slate-100 bg-white"
+      className="relative overflow-x-auto rounded-2xl border border-slate-900/15 bg-white"
       tabIndex={0}
       role="region"
       aria-label="What each view shows"

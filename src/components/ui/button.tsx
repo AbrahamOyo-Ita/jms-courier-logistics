@@ -77,8 +77,8 @@ function Button({
     <span
       aria-hidden
       className={cn(
-        "ml-1 grid size-8 place-items-center rounded-full transition-transform duration-300 ease-out-soft group-hover/button:rotate-45",
-        size === "lg" && "size-10",
+        "ml-2 grid size-8 place-items-center rounded-full transition-transform duration-300 ease-out-soft group-hover/button:rotate-45",
+        size === "lg" && "ml-4 size-10",
         size === "sm" && "size-7",
         arrowCircle[v],
       )}

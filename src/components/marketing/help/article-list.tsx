@@ -18,21 +18,22 @@ export function ArticleList({
   columns?: 2 | 3;
 }) {
   return (
-    <ul className={cn("grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2", columns === 3 && "xl:grid-cols-3")}>
+    <ul
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2",
+        columns === 3 && "xl:grid-cols-3",
+      )}
+    >
       {articles.map((a) => (
         <li
           key={a.slug}
-          className="group relative flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6 transition-shadow hover:border-blue-500/30 hover:shadow-soft"
+          className="group relative flex flex-col gap-3 border-t border-slate-900/20 pt-6 transition-colors hover:border-blue-500"
         >
-          {showCategory ? (
-            <p className="text-xs font-semibold tracking-[0.12em] text-blue-700 uppercase">
-              {helpCategoryName(a.category)}
-            </p>
-          ) : null}
+          {showCategory ? <p className="text-sm font-semibold text-blue-700">{helpCategoryName(a.category)}</p> : null}
           <h3 className="font-display text-lg font-bold text-slate-900">
             <Link
               href={articleHref(a)}
-              className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
+              className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
             >
               {a.title}
             </Link>

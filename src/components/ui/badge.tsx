@@ -38,14 +38,13 @@ function Badge({
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  // A fact JMS still has to confirm: its real value, a plain sentence or nothing. Never the tag.
+  if (variant === "placeholder" && !asChild) {
+    const text = React.Children.toArray(props.children).join("");
+    if (text.startsWith("[PLACEHOLDER")) return <PlaceholderSlot token={text} />;
+  }
   const Comp = asChild ? Slot.Root : "span";
-  const badge = (
-    <Comp data-slot="badge" data-variant={variant} className={cn(badgeVariants({ variant }), className)} {...props} />
-  );
-  // A placeholder tag whose real value JMS has confirmed shows that value instead.
-  if (variant === "placeholder" && !asChild && typeof props.children === "string" && props.children.startsWith("[PLACEHOLDER"))
-    return <PlaceholderSlot token={props.children} fallback={badge} />;
-  return badge;
+  return <Comp data-slot="badge" data-variant={variant} className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
 export { Badge, badgeVariants };

@@ -7,9 +7,9 @@ import { PlaceholderBadge } from "@/components/marketing/page/blocks";
 export function PriceExample({ example, label }: { example: SamplePrice; label: string }) {
   const b = example.breakdown;
   return (
-    <figure className="flex flex-col gap-5 rounded-[24px] border border-slate-100 bg-white p-6 shadow-soft">
+    <figure className="flex flex-col gap-5 rounded-3xl border border-slate-900/15 bg-white p-6 shadow-soft">
       <figcaption className="flex flex-col gap-2">
-        <span className="text-sm font-semibold tracking-[0.12em] text-blue-700 uppercase">Worked example</span>
+        <span className="text-sm font-semibold text-blue-700">Worked example</span>
         <span className="font-display text-lg font-bold text-slate-900">{label}</span>
         <span className="text-sm text-slate-600">
           {example.tierLabel} · {formatTransit(example.transitDaysMin, example.transitDaysMax)}

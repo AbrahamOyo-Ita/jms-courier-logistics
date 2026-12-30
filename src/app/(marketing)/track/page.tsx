@@ -69,16 +69,14 @@ export default function TrackPage() {
       {/* 1. Hero with the tracking input */}
       <PageHero
         crumbs={[{ name: "Track", href: "/track" }]}
-        eyebrow="Track a parcel"
         title="Where's my parcel? Find out in seconds."
-        highlight={["in seconds."]}
         description="Enter your JMS tracking ID to see the latest status, the cities it has passed through and when it should arrive."
         image={{
           src: "/images/hero/golden-route-on-a-smartphone-map.jpg",
           alt: "A delivery route traced on a smartphone map",
         }}
       >
-        <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-[28px] bg-white" aria-hidden />}>
+        <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-2xl bg-white" aria-hidden />}>
           <TrackSearch />
         </Suspense>
       </PageHero>
@@ -88,9 +86,8 @@ export default function TrackPage() {
         <BlockSection
           id="tracking-id"
           tone="white"
-          eyebrow="Your tracking ID"
+          label="Your tracking ID"
           title="One ID, from pickup to doorstep."
-          highlight={["One ID"]}
           description="Every JMS shipment gets one tracking ID at booking. It never changes, whichever partner, hub or rider handles your parcel along the way."
         >
           <div className="flex flex-col gap-6">
@@ -113,7 +110,7 @@ export default function TrackPage() {
                 ["Destination country", "Where it is going. NG-NG means a domestic shipment within Nigeria."],
                 ["Sequence", "Six digits unique to your shipment."],
               ].map(([term, body]) => (
-                <div key={term} className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-slate-50 p-5">
+                <div key={term} className="flex flex-col gap-2 rounded-2xl border border-slate-900/15 bg-slate-50 p-5">
                   <dt className="font-display font-bold text-slate-900">{term}</dt>
                   <dd className="text-slate-600">{body}</dd>
                 </div>
@@ -144,9 +141,8 @@ export default function TrackPage() {
       <Suspense>
         <TableSection
           id="journeys"
-          eyebrow="Domestic and international"
+          label="Domestic and international"
           title="Which stages your shipment goes through."
-          highlight={["your shipment"]}
           description="Shipments within Nigeria skip export customs. International shipments clear customs on the way out and on arrival."
           caption="Milestones for domestic and international shipments"
           columns={["Milestone", "Within Nigeria", "International"]}
@@ -175,9 +171,8 @@ export default function TrackPage() {
       <Suspense>
         <SplitFeature
           id="install"
-          eyebrow="Install the JMS app"
+          label="Install the JMS app"
           title="Get a push the moment your parcel moves."
-          highlight={["the moment your parcel moves"]}
           body={
             <>
               <p>
@@ -215,9 +210,8 @@ export default function TrackPage() {
         <BlockSection
           id="privacy"
           tone="white"
-          eyebrow="Privacy"
+          label="Privacy"
           title="Anyone with the ID sees progress. Only you see the details."
-          highlight={["Only you see the details."]}
           description="Share your tracking link freely. Personal details stay behind sign-in for the sender, the receiver and the merchant."
         >
           <VisibilityTable />
@@ -234,20 +228,13 @@ export default function TrackPage() {
 
       {/* 9. FAQ */}
       <Suspense>
-        <FaqSection
-          id="track-faq"
-          eyebrow="Tracking FAQ"
-          title="Questions about tracking."
-          highlight={["tracking"]}
-          faqs={FAQS}
-        />
+        <FaqSection id="track-faq" label="Tracking FAQ" title="Questions about tracking." faqs={FAQS} />
       </Suspense>
 
       {/* 10. Support CTA */}
       <CtaBand
         id="track-cta"
         title="Need help with a delivery? Talk to a real person."
-        highlight="Talk to a real person."
         body={`${brand.tagline} Have your tracking ID ready and our support team will take it from there.`}
         actions={[
           { href: "/contact", label: "Contact support" },

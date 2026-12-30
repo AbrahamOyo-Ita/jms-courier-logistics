@@ -51,7 +51,7 @@ function TypeLabel({ schema }: { schema: SchemaObject }) {
     return (
       <a
         href={`#${schemaAnchor(name)}`}
-        className="font-mono text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+        className="font-mono text-sm font-semibold text-blue-700 transition-colors hover:text-slate-900"
       >
         {name}
       </a>
@@ -165,7 +165,7 @@ export function SchemaFields({ doc, schema }: { doc: OpenApiDocument; schema: Sc
 function Example({ value, label }: { value: unknown; label: string }) {
   const text = JSON.stringify(value, null, 2);
   return (
-    <div className="relative min-w-0 overflow-hidden rounded-2xl bg-navy-950">
+    <div className="relative min-w-0 overflow-hidden rounded-3xl bg-navy-950">
       <CopyButton text={text} label={`Copy ${label}`} />
       <CodeBlock language="json" code={text} className="max-h-[420px]" />
     </div>

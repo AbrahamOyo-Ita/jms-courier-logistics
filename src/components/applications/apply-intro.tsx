@@ -125,7 +125,7 @@ export function ApplyIntro({
             </li>
             <li className="flex flex-wrap items-center gap-2">
               <Clock className="size-4 shrink-0 text-gold-400" aria-hidden />
-              Typical review time:
+              Your answer:
               <Badge variant="placeholder">{REVIEW_TIME_PLACEHOLDER}</Badge>
             </li>
           </ul>

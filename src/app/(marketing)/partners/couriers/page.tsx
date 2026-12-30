@@ -103,9 +103,7 @@ export default function CouriersPage() {
           { name: "Partners", href: "/partners" },
           { name: "Courier and freight companies", href: "/partners/couriers" },
         ]}
-        eyebrow="Courier and freight partners"
         title="Your fleet. Our network. More freight on the move."
-        highlight={["More freight on the move."]}
         description="Courier, haulage and freight companies partner with JMS to carry shipments on the routes they already run, with clear contracts, scanned handovers and regular settlements."
         image={{
           src: "/images/hero/golden-sunrise-highway-big-rig.jpg",
@@ -122,9 +120,8 @@ export default function CouriersPage() {
         <FeatureGrid
           id="why"
           tone="white"
-          eyebrow="Why partner with JMS"
+          label="Why partner with JMS"
           title="Keep your trucks full and your paperwork simple."
-          highlight={["trucks full"]}
           columns={4}
           items={WHY}
         />
@@ -134,9 +131,8 @@ export default function CouriersPage() {
       <Suspense>
         <BlockSection
           id="earnings"
-          eyebrow="Contracts and settlements"
+          label="Contracts and settlements"
           title="Agreed rates, recorded jobs, regular payouts."
-          highlight={["regular payouts"]}
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             {[
@@ -159,8 +155,8 @@ export default function CouriersPage() {
                 note: null,
               },
             ].map((c) => (
-              <div key={c.title} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
-                <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+              <div key={c.title} className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
+                <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                   <c.icon aria-hidden className="size-6" />
                 </span>
                 <h3 className="font-display text-xl font-bold text-slate-900">{c.title}</h3>
@@ -177,9 +173,8 @@ export default function CouriersPage() {
         <ChecklistColumns
           id="requirements"
           tone="white"
-          eyebrow="Requirements"
+          label="Requirements"
           title="What we'll ask for when you apply."
-          highlight={["when you apply"]}
           description="We use these to confirm who you are, what you're licensed to do and that goods in your care are covered."
           columns={[
             {
@@ -221,9 +216,8 @@ export default function CouriersPage() {
       <Suspense>
         <Steps
           id="approval"
-          eyebrow="How approval works"
+          label="How approval works"
           title="JMS reviews every application."
-          highlight={["every application"]}
           description="No company carries a JMS shipment until our partner team has checked its documents and approved it."
           steps={approvalSteps("company")}
           footer={
@@ -240,9 +234,8 @@ export default function CouriersPage() {
         <SplitFeature
           id="portal"
           tone="dark"
-          eyebrow="The partner portal"
+          label="The partner portal"
           title="Run JMS work from one portal."
-          highlight={["one portal"]}
           body={<p>Works on desktop in the office and on phones in the yard. Install it to your home screen.</p>}
           bullets={[
             "Job board for trunk contracts: accept or decline",
@@ -263,9 +256,8 @@ export default function CouriersPage() {
         <FeatureGrid
           id="tools"
           tone="white"
-          eyebrow="Built for operations"
+          label="Built for operations"
           title="Tools your dispatchers will actually use."
-          highlight={["actually use"]}
           columns={4}
           items={[
             {
@@ -294,22 +286,15 @@ export default function CouriersPage() {
 
       {/* 8. Standards and trust */}
       <Suspense>
-        <FeatureGrid
-          id="conduct"
-          eyebrow="Safety and conduct"
-          title="Standards every partner keeps."
-          highlight={["every partner"]}
-          items={CONDUCT}
-        />
+        <FeatureGrid id="conduct" label="Safety and conduct" title="Standards every partner keeps." items={CONDUCT} />
       </Suspense>
 
       <Suspense>
         <FeatureGrid
           id="trust"
           tone="white"
-          eyebrow="Our side of the deal"
+          label="Our side of the deal"
           title="What you can expect from JMS."
-          highlight={["from JMS"]}
           columns={4}
           items={TRUST}
         />
@@ -319,9 +304,8 @@ export default function CouriersPage() {
       <Suspense>
         <FaqSection
           id="courier-faq"
-          eyebrow="Partner questions"
+          label="Partner questions"
           title="Questions from courier and freight companies."
-          highlight={["courier and freight companies"]}
           faqs={FAQS}
         />
       </Suspense>
@@ -330,7 +314,6 @@ export default function CouriersPage() {
       <CtaBand
         id="courier-cta"
         title="Let's move more together."
-        highlight="together."
         body="JMS reviews every application. We'll contact you about next steps."
         actions={[
           { href: COURIER_APPLY, label: "Apply as a company" },

@@ -11,16 +11,13 @@ export const roadFreight: ServiceContent = {
       "Move heavier parcels, pallets and bulk goods across West African borders by road with JMS. Good value per kilo, customs handled, tracked from pickup to delivery.",
   },
   hero: {
-    eyebrow: "Road Freight",
     title: "Heavier loads, better value, by road.",
-    highlight: ["by road."],
     description:
       "JMS Road Freight carries heavier parcels and bulk goods across borders at a lower price per kilo than air. We handle customs and track every handover.",
     image: SERVICE_IMAGES.highway,
   },
   overview: {
     title: "Good value for goods that are heavy, bulky or not urgent.",
-    highlight: ["Good value"],
     paragraphs: [
       "Road Freight suits shipments where a few extra days on the road save real money: stock for a shop, cartons of clothing, household goods, machine parts or market goods moving between countries.",
       "Approved freight partners move your goods by truck along the route. JMS books the trip, prepares the customs paperwork, scans the shipment at every handover and keeps you updated until it is delivered.",
@@ -179,7 +176,6 @@ export const roadFreight: ServiceContent = {
   ],
   cta: {
     title: "Heavy load? Send it by road.",
-    highlight: "Send it by road.",
     body: "Get a road freight quote, book online and track every border crossing.",
   },
 };

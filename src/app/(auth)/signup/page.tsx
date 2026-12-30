@@ -48,13 +48,13 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
           Already have an account?{" "}
           <Link
             href={withNext("/login", next)}
-            className="font-semibold text-highlight underline-offset-4 hover:underline"
+            className="font-semibold text-highlight transition-colors hover:text-slate-900"
           >
             Sign in
           </Link>
           <span className="mt-2 block">
             Want to deliver for JMS?{" "}
-            <Link href="/partners" className="font-medium text-slate-900 underline-offset-4 hover:underline">
+            <Link href="/partners" className="font-medium text-slate-900 transition-colors hover:text-blue-700">
               Become a rider or courier partner
             </Link>
           </span>

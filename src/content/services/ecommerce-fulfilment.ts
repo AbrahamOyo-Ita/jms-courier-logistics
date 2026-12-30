@@ -11,16 +11,13 @@ export const ecommerceFulfilment: ServiceContent = {
       "Let JMS store your stock, pick and pack your orders and deliver them to customers, with returns handled. Built for online sellers and growing brands.",
   },
   hero: {
-    eyebrow: "E-commerce Fulfilment",
     title: "You sell. We store, pack and deliver.",
-    highlight: ["store, pack and deliver."],
     description:
       "JMS E-commerce Fulfilment keeps your stock in our warehouse, packs each order as it comes in and delivers it to your customer, so you can spend your time selling.",
     image: SERVICE_IMAGES.warehouse,
   },
   overview: {
     title: "Your warehouse and delivery team, without the overhead.",
-    highlight: ["without the overhead"],
     paragraphs: [
       "Running an online store means packing orders late at night, chasing riders and answering 'where is my order?' messages. Fulfilment hands that work to JMS.",
       "You send your stock to a JMS warehouse. When a customer orders, we pick the items, pack them, print the label and hand the parcel straight into our delivery network, locally, nationwide or across borders.",
@@ -171,7 +168,6 @@ export const ecommerceFulfilment: ServiceContent = {
   ],
   cta: {
     title: "Ready to stop packing at midnight?",
-    highlight: "stop packing at midnight?",
     body: "Open a business account and register for fulfilment. We'll be in touch when space opens.",
   },
 };

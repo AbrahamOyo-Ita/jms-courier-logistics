@@ -71,7 +71,6 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
           { name: "Careers", href: "/careers" },
           { name: job.title, href: careersRoleHref(job.slug) },
         ]}
-        eyebrow={job.team}
         title={job.title}
         description={job.summary}
         image={{
@@ -83,16 +82,13 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
           <Button asChild size="lg" variant="white" arrow>
             <a href={apply}>Apply for this role</a>
           </Button>
-          {job.placeholder ? (
-            <PlaceholderBadge className="w-fit">[PLACEHOLDER: sample role, not a real opening]</PlaceholderBadge>
-          ) : null}
         </div>
       </PageHero>
 
       {/* 2. At a glance */}
       <Suspense fallback={<BelowFold />}>
-        <BlockSection id="overview" tone="white" eyebrow="At a glance" title="About this role." highlight={["role"]}>
-          <dl className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <BlockSection id="overview" tone="white" label="At a glance" title="About this role.">
+          <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: Users, label: "Team", value: job.team },
               { icon: MapPin, label: "Location", value: <RichText text={job.location} /> },
@@ -103,7 +99,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
                 value: <time dateTime={job.postedAt}>{dateFormat.format(new Date(job.postedAt))}</time>,
               },
             ].map((d) => (
-              <div key={d.label} className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+              <div key={d.label} className="flex flex-col gap-2 border-t border-slate-900/20 pt-6">
                 <dt className="flex items-center gap-2 text-sm text-slate-600">
                   <d.icon aria-hidden className="size-4 text-blue-700" />
                   {d.label}
@@ -120,9 +116,8 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
       <Suspense>
         <ChecklistColumns
           id="the-work"
-          eyebrow="The work"
+          label="The work"
           title="What you'll do, and what you'll bring."
-          highlight={["what you'll bring"]}
           columns={[
             { title: "What you'll do", items: job.responsibilities },
             { title: "What you'll bring", items: job.requirements },
@@ -135,9 +130,8 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
         <BlockSection
           id="pay"
           tone="white"
-          eyebrow="Pay and benefits"
+          label="Pay and benefits"
           title="Set out in writing."
-          highlight={["in writing"]}
           description="Pay, benefits and working hours for this role are confirmed in your written offer."
         >
           <PlaceholderBadge>[PLACEHOLDER: salary range, benefits and working hours for this role]</PlaceholderBadge>
@@ -146,9 +140,9 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
 
       {/* 5. How to apply */}
       <Suspense>
-        <BlockSection id="how-to-apply" eyebrow="How to apply" title="Apply by email." highlight={["by email"]}>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
+        <BlockSection id="how-to-apply" label="How to apply" title="Apply by email.">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
               <Mail aria-hidden className="size-7 text-blue-700" />
               <ol className="flex list-decimal flex-col gap-2 pl-5 text-slate-700 marker:font-semibold marker:text-blue-700">
                 <li>Tap Apply. It opens an email to {brand.contact.email} with the role in the subject.</li>
@@ -173,14 +167,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
 
       {/* 6. Hiring process */}
       <Suspense>
-        <Steps
-          id="hiring"
-          tone="white"
-          eyebrow="What happens next"
-          title="How we hire."
-          highlight={["hire"]}
-          steps={HIRING_STEPS}
-        />
+        <Steps id="hiring" tone="white" label="What happens next" title="How we hire." steps={HIRING_STEPS} />
       </Suspense>
 
       {/* 7. About JMS */}
@@ -188,9 +175,8 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
         <SplitFeature
           id="about-jms"
           tone="dark"
-          eyebrow="About JMS"
+          label="About JMS"
           title="More than a delivery service. A global logistics partner."
-          highlight={["A global logistics partner."]}
           body={
             <p>
               JMS moves documents, parcels and cargo by road, air and sea: locally, across Nigeria and internationally.
@@ -210,13 +196,16 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
 
       {/* 8. Other roles */}
       <Suspense>
-        <BlockSection id="other-roles" eyebrow="More roles" title="Other open roles." highlight={["open roles"]}>
+        <BlockSection id="other-roles" label="More roles" title="Other open roles.">
           {others.length ? (
             <RoleList roles={others} />
           ) : (
             <p className="text-slate-600">
               This is our only open role right now.{" "}
-              <Link href="/careers" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link
+                href="/careers"
+                className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+              >
                 Back to careers
               </Link>
               .
@@ -229,7 +218,6 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
       <CtaBand
         id="role-cta"
         title={`Sound like you? Apply today.`}
-        highlight="Apply today."
         body={`Applications for ${job.title} go to ${brand.contact.email}.`}
         actions={[
           { href: apply, label: "Apply for this role" },

@@ -40,14 +40,18 @@ export function TermsCheckbox({
         />
         <label htmlFor={id} className="text-sm leading-relaxed text-slate-600">
           I agree to the JMS{" "}
-          <Link href="/legal/terms" target="_blank" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+          <Link
+            href="/legal/terms"
+            target="_blank"
+            className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+          >
             Terms of Service
           </Link>{" "}
           and{" "}
           <Link
             href="/legal/privacy"
             target="_blank"
-            className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4"
+            className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
           >
             Privacy Policy
           </Link>

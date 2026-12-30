@@ -69,9 +69,7 @@ export default async function ServicesPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Services", href: "/services" }]}
-        eyebrow="Our services"
         title="Send. Ship. Deliver. Anywhere in the world."
-        highlight={["Anywhere in the world."]}
         description="Across town, across Nigeria or across borders: JMS moves documents, parcels and cargo by road, air and sea, with one tracking ID from pickup to doorstep."
         image={{
           src: "/images/hero/dusk-cargo-loading-operation.jpg",
@@ -88,9 +86,8 @@ export default async function ServicesPage() {
         <FeatureGrid
           id="all-services"
           tone="white"
-          eyebrow="All services"
+          label="All services"
           title="One partner for every kind of delivery."
-          highlight={["every kind of delivery."]}
           description={brand.lines.reach}
           columns={4}
           items={services
@@ -113,18 +110,13 @@ export default async function ServicesPage() {
 
       {/* 3. Choose by need */}
       <Suspense>
-        <BlockSection
-          id="by-need"
-          eyebrow="Choose by need"
-          title="Tell us what you're sending. We'll point the way."
-          highlight={["point the way."]}
-        >
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <BlockSection id="by-need" label="Choose by need" title="Tell us what you're sending. We'll point the way.">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-5">
             {NEEDS.map((n) => {
               const Icon = SERVICE_ICONS[n.icon];
               return (
-                <li key={n.title} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+                <li key={n.title} className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
+                  <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                     <Icon aria-hidden className="size-6" />
                   </span>
                   <h3 className="font-display text-xl font-bold text-slate-900">{n.title}</h3>
@@ -153,9 +145,8 @@ export default async function ServicesPage() {
         <BlockSection
           id="modes"
           tone="white"
-          eyebrow="Transit mode comparison"
+          label="Transit mode comparison"
           title="Road, air or sea: compare before you choose."
-          highlight={["compare before you choose."]}
           description="Delivery windows come from the routes that are live today and cover the fastest to the slowest route on each service level."
         >
           {anyPlaceholder ? (
@@ -198,9 +189,8 @@ export default async function ServicesPage() {
       <Suspense>
         <Steps
           id="pricing-summary"
-          eyebrow="How pricing works"
+          label="How pricing works"
           title="One clear formula for every shipment."
-          highlight={["One clear formula"]}
           description="Every price is worked out the same way by the same engine, and every line is shown before you pay."
           steps={PRICING_SUMMARY.slice(0, 4)}
           footer={
@@ -222,9 +212,8 @@ export default async function ServicesPage() {
         <FeatureGrid
           id="insurance"
           tone="dark"
-          eyebrow="Insurance options"
+          label="Insurance options"
           title="Extra cover for extra peace of mind."
-          highlight={["peace of mind."]}
           description={INSURANCE.intro}
           items={INSURANCE.cards.map((c) => ({ icon: SERVICE_ICONS[c.icon], title: c.title, body: c.body }))}
           footer={
@@ -241,13 +230,12 @@ export default async function ServicesPage() {
       <Suspense>
         <BlockSection
           id="prohibited"
-          eyebrow="Prohibited items"
+          label="Prohibited items"
           title="Checked before you pay, not after."
-          highlight={["before you pay"]}
           description="Every item description is screened against our prohibited items list at booking. Some goods are never accepted; others are allowed only on certain services or with documents."
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2">
+            <div className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
                 <Ban aria-hidden className="size-5 text-[#a51b1b]" />
                 Never accepted
@@ -261,7 +249,7 @@ export default async function ServicesPage() {
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
+            <div className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
                 <TriangleAlert aria-hidden className="size-5 text-[#8a4b00]" />
                 Restricted: check first
@@ -295,9 +283,8 @@ export default async function ServicesPage() {
         <FeatureGrid
           id="industries"
           tone="white"
-          eyebrow="Industries served"
+          label="Industries served"
           title="Built for the way you sell and send."
-          highlight={["sell and send."]}
           items={INDUSTRIES.map((i) => ({ icon: SERVICE_ICONS[i.icon], title: i.title, body: i.body }))}
           footer={
             <Button asChild variant="primary" arrow className="w-fit">
@@ -309,21 +296,13 @@ export default async function ServicesPage() {
 
       {/* 9. FAQ */}
       <Suspense>
-        <FaqSection
-          tone="light"
-          id="faq"
-          eyebrow="FAQ"
-          title="Questions about our services."
-          highlight={["our services."]}
-          faqs={SERVICES_FAQS}
-        />
+        <FaqSection tone="light" id="faq" label="FAQ" title="Questions about our services." faqs={SERVICES_FAQS} />
       </Suspense>
 
       {/* 10. CTA */}
       <CtaBand
         id="services-cta"
         title="Not sure which service? Let the quote decide."
-        highlight="Let the quote decide."
         body="Enter where it's going and how big it is. We'll show every option with its price and delivery window."
         actions={[
           { href: "/ship", label: "Get a quote" },

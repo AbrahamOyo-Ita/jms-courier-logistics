@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { WhenKnown } from "@/components/marketing/placeholder-values";
 import Link from "next/link";
 import { Briefcase, Building2, Calculator, Clock, Handshake, Headset, ShieldCheck, Truck, Users } from "lucide-react";
 
@@ -123,9 +124,7 @@ export default async function CareersPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Careers", href: "/careers" }]}
-        eyebrow="Careers at JMS"
         title="Help us deliver, anywhere in the world."
-        highlight={["anywhere in the world."]}
         description="JMS moves goods by road, air and sea: locally, across Nigeria and internationally. We're looking for people who care about every parcel."
         image={{
           src: "/images/hero/warehouse-operations-in-golden-light.jpg",
@@ -142,9 +141,8 @@ export default async function CareersPage() {
         <FeatureGrid
           id="culture"
           tone="white"
-          eyebrow="How we work"
+          label="How we work"
           title="Your package. Our priority. That starts with us."
-          highlight={["Our priority."]}
           description="These are the standards we hold ourselves to, and the ones we hire for."
           columns={4}
           items={CULTURE}
@@ -155,9 +153,8 @@ export default async function CareersPage() {
       <Suspense>
         <FeatureGrid
           id="teams"
-          eyebrow="Where you could fit"
+          label="Where you could fit"
           title="The teams that keep JMS moving."
-          highlight={["keep JMS moving"]}
           description="Not every team is hiring at any one time. Open roles are listed below."
           items={TEAMS}
         />
@@ -168,20 +165,21 @@ export default async function CareersPage() {
         <SplitFeature
           id="benefits"
           tone="dark"
-          eyebrow="Benefits"
+          label="Benefits"
           title="What you get, stated plainly."
-          highlight={["stated plainly"]}
           body={
             <>
               <p>
                 We would rather say nothing than promise perks we have not confirmed. The pay and benefits for each role
                 are set out in your written offer.
               </p>
-              <p>
-                <PlaceholderBadge>
-                  [PLACEHOLDER: employee benefits (leave, health cover, pension, training), supplied by JMS HR]
-                </PlaceholderBadge>
-              </p>
+              <WhenKnown token="[PLACEHOLDER: employee benefits (leave, health cover, pension, training), supplied by JMS HR]">
+                <p>
+                  <PlaceholderBadge>
+                    [PLACEHOLDER: employee benefits (leave, health cover, pension, training), supplied by JMS HR]
+                  </PlaceholderBadge>
+                </p>
+              </WhenKnown>
             </>
           }
           image={{
@@ -196,9 +194,8 @@ export default async function CareersPage() {
         <BlockSection
           id="open-roles"
           tone="white"
-          eyebrow="Open roles"
+          label="Open roles"
           title={roles.length ? `${roles.length} open ${roles.length === 1 ? "role" : "roles"}.` : "Open roles."}
-          highlight={["open"]}
         >
           {roles.length ? (
             <RoleList roles={roles} />
@@ -226,9 +223,8 @@ export default async function CareersPage() {
       <Suspense>
         <Steps
           id="hiring"
-          eyebrow="How we hire"
+          label="How we hire"
           title="Four steps, no surprises."
-          highlight={["no surprises"]}
           steps={HIRING_STEPS}
           footer={<PlaceholderBadge>[PLACEHOLDER: typical hiring timeline, supplied by JMS HR]</PlaceholderBadge>}
         />
@@ -239,9 +235,8 @@ export default async function CareersPage() {
         <ChecklistColumns
           id="apply"
           tone="white"
-          eyebrow="Applying"
+          label="Applying"
           title="A strong application, in three parts."
-          highlight={["three parts"]}
           columns={[
             {
               title: "Send",
@@ -286,9 +281,8 @@ export default async function CareersPage() {
       <Suspense>
         <SplitFeature
           id="riders"
-          eyebrow="Looking for delivery work?"
+          label="Looking for delivery work?"
           title="Ride with JMS as a verified partner."
-          highlight={["verified partner"]}
           body={
             <p>
               Riders work with JMS as independent partners. Apply with your ID, licence and vehicle papers. JMS reviews
@@ -311,9 +305,8 @@ export default async function CareersPage() {
       <Suspense>
         <FaqSection
           id="careers-faq"
-          eyebrow="Careers FAQ"
+          label="Careers FAQ"
           title="Questions about working at JMS."
-          highlight={["working at JMS"]}
           faqs={CAREER_FAQS}
           moreHref={null}
         />
@@ -323,7 +316,6 @@ export default async function CareersPage() {
       <CtaBand
         id="careers-cta"
         title="Don't see your role? Tell us anyway."
-        highlight="Tell us anyway."
         body={`Send your CV to ${brand.contact.email} and tell us how you would help JMS deliver.`}
         actions={[
           { href: "#open-roles", label: "See open roles" },

@@ -1,0 +1,586 @@
+/* ---------------------------------------------------------------------------
+   Public site only (imported by the marketing and auth layouts). The portals never load
+   this file, so nothing here can restyle a dashboard.
+
+   One idea runs through it: the horizon, the curve in the JMS swoosh and the edge of the
+   world goods travel over. Photographs rise over it and surfaces fill from it. Sections
+   themselves meet in a straight line. Scroll-driven motion is progressive: browsers without it, and people who
+   ask for less motion, get the finished state.
+   --------------------------------------------------------------------------- */
+
+/* Radius of a rising circle, centred just below the lower edge. */
+@property --rise {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 150%;
+}
+:root {
+  --ease-rise: cubic-bezier(0.62, 0.02, 0.18, 1);
+}
+
+/* A photograph rising over the horizon. The gold behind it shows as a thin rim. */
+.photo-rise,
+.photo-wipe {
+  background: var(--gold-400);
+  clip-path: circle(var(--rise) at 50% 118%);
+}
+.photo-rise > *,
+.photo-wipe > * {
+  clip-path: circle(calc(var(--rise) - 0.7%) at 50% 118%);
+}
+.photo-rise {
+  z-index: 2;
+  animation: photo-rise 1500ms var(--ease-rise) both;
+}
+.photo-rise img {
+  animation: photo-settle 1900ms var(--ease-rise) both;
+}
+@keyframes photo-rise {
+  from {
+    --rise: 12%;
+  }
+  to {
+    --rise: 150%;
+  }
+}
+@keyframes photo-settle {
+  from {
+    transform: scale(1.2);
+  }
+}
+/* The one it covers sinks back a little. */
+.photo-leave {
+  z-index: 1;
+  animation: photo-leave 1500ms var(--ease-rise) both;
+}
+@keyframes photo-leave {
+  to {
+    transform: translateY(-5%) scale(1.04);
+  }
+}
+/* A resting photo pushes in slowly, starting from exactly where it landed. */
+.photo-drift {
+  animation: photo-drift 9s linear both;
+}
+@keyframes photo-drift {
+  to {
+    transform: scale(1.05);
+  }
+}
+
+/* The hero's vehicle. Its journey to the next stop is the slideshow's clock. The track is
+   a size container, so positions are in its own width and height. */
+.horizon-track {
+  container-type: size;
+}
+.horizon-vehicle {
+  position: absolute;
+  inset: 0 auto auto 0;
+  translate: calc(var(--x0) * 1cqw) calc(var(--y0) * 1cqh);
+}
+.horizon-vehicle[data-moving] {
+  animation: horizon-travel var(--slide-ms, 7000ms) linear both;
+}
+@keyframes horizon-travel {
+  to {
+    translate: calc(var(--x1) * 1cqw) calc(var(--y1) * 1cqh);
+  }
+}
+/* The trail is the curve up to the last stop, which stays still, and one leg that grows
+   behind the vehicle. The curve bends so little between two stops that a straight leg
+   covers it. Only `translate` and `scale` move, so the browser never repaints for this:
+   check with a performance trace before adding an animated clip or a moving svg here. */
+.horizon-trail {
+  position: absolute;
+  inset: -20px 0;
+  clip-path: inset(0 calc(100% - var(--x0) * 1%) 0 0);
+}
+.horizon-trail > svg {
+  position: absolute;
+  inset: 20px 0;
+  width: 100%;
+  height: calc(100% - 40px);
+  overflow: visible;
+}
+.horizon-leg {
+  --dx: calc((var(--x1) - var(--x0)) * 1cqw);
+  --dy: calc((var(--y1) - var(--y0)) * 1cqh);
+  position: absolute;
+  top: calc(var(--y0) * 1cqh - 1.5px);
+  left: calc(var(--x0) * 1cqw);
+  width: hypot(var(--dx), var(--dy));
+  height: 3px;
+  background: var(--gold-500);
+  transform-origin: 0 50%;
+  rotate: atan2(var(--dy), var(--dx));
+  scale: 0 1;
+}
+.horizon-leg[data-moving] {
+  animation: horizon-leg var(--slide-ms, 7000ms) linear both;
+}
+@keyframes horizon-leg {
+  to {
+    scale: 1 1;
+  }
+}
+
+/* The plane on the example shipment. --at runs from 0 to 1 with the scroll (journey.tsx);
+   without it, or with reduced motion, the parcel has arrived. */
+.route-arc-plane {
+  position: absolute;
+  left: calc(100% * var(--at, 1));
+  top: calc(100% * (1 - 4 * var(--at, 1) * (1 - var(--at, 1))));
+  translate: -50% -50%;
+}
+.route-arc-flown {
+  clip-path: inset(-10px calc(100% * (1 - var(--at, 1))) -10px -4px);
+}
+
+/* Headline words lifting out of their own line when the slide changes. */
+.lift-word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: top;
+}
+.lift-word > span {
+  display: inline-block;
+  animation: lift-word 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 45ms + 160ms);
+}
+@keyframes lift-word {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+/* Links and rows fill with blue from below, on the same curve the photographs use. In a
+   table row the fill hangs off the first cell (.fill-rise) and spans the row
+   (.fill-rise-host, positioned): a pseudo-element on the row itself would become a cell. */
+.fill-rise::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--gutter, 0px) * -1);
+  border-radius: inherit;
+  background: var(--blue-700);
+  clip-path: circle(0% at 50% 118%);
+  transition: clip-path 650ms var(--ease-out-soft);
+}
+.fill-rise:not(th):is(:hover, :focus-within)::before,
+.fill-rise-host:is(:hover, :focus-within) > .fill-rise::before {
+  clip-path: circle(150% at 50% 118%);
+}
+
+/* An article's title fills with blue in reading order while its card (`.group`) is pointed at.
+   The background is two flat halves, twice as long as the text; across several lines an
+   inline background runs on from line to line, so the colour does too. */
+.ink-title {
+  background: linear-gradient(90deg, var(--blue-700) 50%, var(--slate-900) 50%) 100% 0 / 200% 100% no-repeat;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 700ms var(--ease-out-soft);
+}
+.group:is(:hover, :focus-within) .ink-title {
+  background-position: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-title {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .ink-title {
+    background: none;
+    color: inherit;
+  }
+}
+
+/* Prices arriving in the quote form, one after the other. */
+.price-in {
+  animation: price-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+@keyframes price-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .price-in {
+    animation: none;
+  }
+}
+
+/* The line under a service's name is the clock that moves the list on. */
+.service-clock[data-running] {
+  animation: service-clock 4200ms linear both;
+}
+@keyframes service-clock {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* The white card behind the feature in turn: one cell wide, moved by whole cells. */
+.app-features {
+  --gap: 10px;
+  --cols: 2;
+  --rows: 2;
+  --col: 0;
+  --row: 0;
+}
+.app-features[data-active="1"] {
+  --col: 1;
+}
+.app-features[data-active="2"] {
+  --row: 1;
+}
+.app-features[data-active="3"] {
+  --col: 1;
+  --row: 1;
+}
+@media (min-width: 1024px) {
+  .app-features {
+    --cols: 4;
+    --rows: 1;
+  }
+  .app-features[data-active] {
+    --row: 0;
+  }
+  .app-features[data-active="2"] {
+    --col: 2;
+  }
+  .app-features[data-active="3"] {
+    --col: 3;
+  }
+}
+.app-glider {
+  z-index: -5;
+  width: calc((100% - var(--gap) * (var(--cols) - 1)) / var(--cols));
+  height: calc((100% - var(--gap) * (var(--rows) - 1)) / var(--rows));
+  translate: calc((100% + var(--gap)) * var(--col)) calc((100% + var(--gap)) * var(--row));
+  transition: translate 520ms cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-card {
+    animation: app-card 620ms cubic-bezier(0.16, 1.2, 0.3, 1) both;
+  }
+}
+@keyframes app-card {
+  from {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.92);
+  }
+}
+
+/* A process down the page: one line with a stop for each step. */
+.route-host {
+  --rail: 2.25rem;
+  position: relative;
+  padding-left: var(--rail);
+}
+.route-host > li {
+  position: relative;
+}
+.route-host > li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: calc(var(--rail) * -1);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--route-ink, var(--blue-700));
+}
+.route-host > span {
+  position: absolute;
+  inset-block: 0.8rem;
+  left: 5.5px;
+  width: 2px;
+  background: var(--route-pale, rgb(17 24 39 / 0.12));
+}
+.route-host > .route-line {
+  transform-origin: top;
+  background: var(--route-ink, var(--blue-700));
+}
+:is([data-field="dark"], [data-field="blue"]) .route-host {
+  --route-ink: var(--gold-500);
+  --route-pale: rgb(255 255 255 / 0.22);
+}
+
+/* Photographs side by side: one wide, the rest narrow, until the pointer says otherwise. */
+@media (min-width: 1024px) {
+  .photo-panels > li {
+    flex: 1 1 0;
+    transition: flex-grow 800ms var(--ease-out-soft);
+  }
+  .photo-panels > li:first-child {
+    flex-grow: 1.9;
+  }
+  .photo-panels:is(:hover, :focus-within) > li {
+    flex-grow: 1;
+  }
+  .photo-panels > li:is(:hover, :focus-within) {
+    flex-grow: 1.9;
+  }
+}
+
+/* One idea, one screen: the section is exactly as tall as the window. Where there is room it
+   also holds still for a little while, so its text can light up in front of the reader. */
+.globe-box {
+  width: min(92vw, 56svh);
+}
+@media (min-width: 1024px) {
+  .globe-box {
+    width: min(46vw, calc(100svh - 236px), 780px);
+  }
+}
+@media (min-width: 1024px) and (min-height: 620px) {
+  .hold-stage {
+    height: 100svh;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hold {
+      height: 155svh;
+    }
+    .hold-stage {
+      position: sticky;
+      top: 0;
+    }
+  }
+}
+
+/* The menu (mobile-menu.tsx). Bands of navy fly in from the right, each at its own moment and
+   speed, with a slanted gold or blue tip, like the speed lines on the logo. Only `translate`
+   moves, so it stays smooth on a slow phone. On the way out they leave to the left. */
+.menu-band {
+  --slant: 72px;
+  --lead: 22px;
+  position: absolute;
+  left: calc((var(--slant) + var(--lead)) * -1);
+  width: calc(100% + (var(--slant) + var(--lead)) * 2);
+  background: var(--tip);
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+.menu-band[data-tip="gold"] {
+  --tip: var(--gold-400);
+}
+.menu-band[data-tip="blue"] {
+  --tip: var(--blue-500);
+}
+.menu-band::after {
+  content: "";
+  position: absolute;
+  /* A little taller than its band, or the tip's colour shows as a hairline between two. */
+  inset: -1px 0 -1px var(--lead);
+  background: var(--navy-950);
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+/* Radix keeps the menu on the page until this has ended. */
+.site-menu[data-state="closed"] {
+  animation: menu-leaving 380ms linear both;
+}
+@keyframes menu-leaving {
+  to {
+    visibility: visible;
+  }
+}
+.site-menu[data-state="closed"] .menu-body {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.site-menu[data-state="closed"] .menu-band {
+  animation: band-out calc(var(--ms) * 0.55) cubic-bezier(0.6, 0, 0.9, 0.4) calc(var(--delay) * 0.6) both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu[data-state="open"] .menu-band {
+    animation: band-in var(--ms) cubic-bezier(0.16, 0.84, 0.24, 1) var(--delay) both;
+  }
+  .site-menu[data-state="open"] .menu-body > div:first-child {
+    animation: menu-item 320ms 240ms both;
+  }
+  .site-menu[data-state="open"] .menu-item {
+    animation: menu-item 460ms cubic-bezier(0.16, 1, 0.3, 1) calc(200ms + var(--i) * 38ms) both;
+  }
+}
+@keyframes band-in {
+  from {
+    translate: 104% 0;
+  }
+}
+@keyframes band-out {
+  to {
+    translate: -104% 0;
+  }
+}
+@keyframes menu-item {
+  from {
+    opacity: 0;
+    translate: 56px 0;
+  }
+}
+
+/* A footer link steps aside for a short gold line. */
+.footer-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  font-size: 15px;
+  line-height: 1.25;
+  color: rgb(255 255 255 / 0.82);
+  outline: none;
+  transition:
+    translate 300ms var(--ease-out-soft),
+    color 200ms;
+}
+.footer-link::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  width: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold-400);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 300ms var(--ease-out-soft);
+}
+.footer-link:is(:hover, :focus-visible) {
+  color: var(--white);
+  translate: 18px 0;
+}
+.footer-link:is(:hover, :focus-visible)::before {
+  scale: 1 1;
+}
+
+/* Native disclosures open and close at their real height where the browser can. */
+.disclosure {
+  interpolate-size: allow-keywords;
+}
+.disclosure::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 320ms var(--ease-out-soft),
+    content-visibility 320ms allow-discrete;
+}
+.disclosure[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Section headings come up from behind a line, once, as they scroll into view. */
+    .rise-in {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 24%;
+    }
+
+    /* Statement text lights up as it is scrolled past. Each word has its own slice. */
+    .ink {
+      view-timeline: --ink block;
+    }
+    .ink > span {
+      animation: ink linear both;
+      animation-timeline: --ink;
+      animation-range: cover calc(14% + var(--i) * 0.95%) cover calc(22% + var(--i) * 0.95%);
+    }
+    /* Inside a held section the text stays put, so the section's own travel lights it. */
+    .hold {
+      view-timeline: --hold block;
+    }
+    @media (min-width: 1024px) and (min-height: 620px) {
+      .hold .ink > span {
+        animation-timeline: --hold;
+        animation-range: cover calc(24% + var(--i) * 1%) cover calc(31% + var(--i) * 1%);
+      }
+    }
+
+    /* A route that is drawn as its section is scrolled. */
+    .route-host {
+      view-timeline: --route block;
+    }
+    .route-line {
+      animation: route-line linear both;
+      animation-timeline: --route;
+      animation-range: cover 22% cover 62%;
+    }
+
+    /* Oversized words that slide against the scroll. */
+    .drift-left {
+      animation: drift-left linear both;
+      animation-timeline: view();
+    }
+
+    /* Photographs that settle into their frame. */
+    .frame-photo > img {
+      animation: frame-photo linear both;
+      animation-timeline: view();
+    }
+
+    /* The printed label feeds out of the slot above it. */
+    .print-host {
+      view-timeline: --print block;
+    }
+    .print-label {
+      animation: print-label linear both;
+      animation-timeline: --print;
+      animation-range: cover 24% cover 56%;
+    }
+  }
+}
+@keyframes rise-in {
+  from {
+    clip-path: inset(-0.1em -0.1em 100% -0.1em);
+    translate: 0 0.7em;
+  }
+  to {
+    clip-path: inset(-0.1em -0.1em -0.25em -0.1em);
+    translate: 0;
+  }
+}
+@keyframes ink {
+  from {
+    color: var(--ink-pale, #7c889f);
+  }
+}
+@keyframes route-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes drift-left {
+  from {
+    transform: translateX(6%);
+  }
+  to {
+    transform: translateX(-14%);
+  }
+}
+@keyframes frame-photo {
+  from {
+    transform: scale(1.18);
+  }
+}
+@keyframes print-label {
+  from {
+    transform: translateY(-101%);
+  }
+}
+
+/* The home page is long. Sections far below the screen are not laid out until they come near,
+   which roughly halves the work before the page answers a tap on a phone. Only where the
+   browser keeps the scroll position steady while their real heights replace the guess.
+   The scroll-driven journey needs its true height, so it is left out. */
+@supports (overflow-anchor: auto) {
+  .home-page > #quote ~ section > div:not([data-journey]) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 820px;
+    overflow-clip-margin: 240px;
+  }
+}

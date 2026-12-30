@@ -65,7 +65,7 @@ export function TrackSearch({ defaultValue = "", autoFocus = false }: { defaultV
   }, [queryId, track]);
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-4 rounded-[28px] bg-white p-4 text-slate-900 shadow-lift md:p-5">
+    <div className="flex w-full max-w-3xl flex-col gap-4 rounded-2xl bg-white p-4 text-slate-900 shadow-lift md:p-5">
       <form
         noValidate
         role="search"

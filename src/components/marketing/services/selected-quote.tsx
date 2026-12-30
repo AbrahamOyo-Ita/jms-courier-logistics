@@ -49,10 +49,10 @@ export function SelectedQuote({ cityNames }: { cityNames: Record<string, string>
       id="your-quote"
       tabIndex={-1}
       aria-live="polite"
-      className="flex scroll-mt-28 flex-col gap-5 rounded-[24px] border-2 border-blue-500/30 bg-accent p-6 outline-none md:p-8"
+      className="flex scroll-mt-28 flex-col gap-5 rounded-3xl border-2 border-blue-500/30 bg-accent p-6 outline-none md:p-8"
     >
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold tracking-[0.12em] text-blue-700 uppercase">Your quote</p>
+        <p className="text-sm font-semibold text-blue-700">Your quote</p>
         <h3 className="font-display text-2xl font-bold text-slate-900">{route}</h3>
         <p className="text-slate-600">
           {PARCEL_TYPE_LABELS[quote.request.parcelType]} · {quote.request.weightKg} kg · {quote.request.lengthCm} ×{" "}

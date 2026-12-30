@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { BlogPostCard } from "@/lib/content/schema";
-import { Badge } from "@/components/ui/badge";
 import { formatPostDate } from "./post-date";
+import { ReadBadge } from "./read-badge";
 
 /** Blog card. The whole card is clickable through the title link's ::after overlay. */
 export function PostCard({
@@ -22,7 +22,7 @@ export function PostCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full overflow-hidden rounded-[28px] border border-slate-100 bg-white transition-shadow hover:shadow-soft",
+        "group relative flex h-full overflow-hidden rounded-3xl border border-slate-900/15 bg-white transition-shadow hover:shadow-soft",
         featured ? "flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "flex-col",
       )}
     >
@@ -43,14 +43,10 @@ export function PostCard({
           }
           className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
-        {post.placeholder ? (
-          <Badge variant="placeholder" className="absolute top-3 left-3">
-            [PLACEHOLDER: draft article, JMS review]
-          </Badge>
-        ) : null}
+        <ReadBadge />
       </div>
       <div className={cn("flex flex-1 flex-col gap-3", featured ? "p-6 md:p-10" : "p-6")}>
-        <p className="text-xs font-semibold tracking-[0.12em] text-blue-700 uppercase">{post.category}</p>
+        <p className="text-sm font-semibold text-blue-700">{post.category}</p>
         <Heading
           className={cn(
             "font-display font-bold text-balance text-slate-900",
@@ -59,13 +55,13 @@ export function PostCard({
         >
           <Link
             href={`/blog/${post.slug}`}
-            className="outline-none after:absolute after:inset-0 after:rounded-[28px] focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
+            className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
           >
-            {post.title}
+            <span className="ink-title">{post.title}</span>
           </Link>
         </Heading>
         <p className={cn("text-slate-600", featured && "text-lg leading-relaxed")}>{post.excerpt}</p>
-        <p className="mt-auto flex items-center justify-between gap-3 pt-2 text-sm text-slate-600">
+        <p className="mt-auto pt-2 text-sm text-slate-600">
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
             <span className="inline-flex items-center gap-1">
@@ -73,10 +69,6 @@ export function PostCard({
               {post.readMinutes} min read
             </span>
           </span>
-          <ArrowUpRight
-            aria-hidden
-            className="size-5 shrink-0 text-blue-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
         </p>
       </div>
     </article>

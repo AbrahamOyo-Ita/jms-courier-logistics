@@ -48,9 +48,7 @@ export default async function FaqPage() {
       <PageHero
         size="compact"
         crumbs={[{ name: "FAQ", href: "/faq" }]}
-        eyebrow="FAQ"
         title="Questions? We've got straight answers."
-        highlight={["straight answers."]}
         description="Everything people ask us about sending, tracking and paying, in one place. Search below or jump to a topic."
         image={{
           src: "/images/hero/golden-route-on-a-smartphone-map.jpg",
@@ -66,20 +64,14 @@ export default async function FaqPage() {
       {groups.length ? (
         <FaqBrowser groups={groups} />
       ) : (
-        <BlockSection id="faq-empty" title="No questions published yet." eyebrow="FAQ">
+        <BlockSection id="faq-empty" title="No questions published yet." label="FAQ">
           <p className="text-slate-600">Our team is adding answers. In the meantime, contact support.</p>
         </BlockSection>
       )}
 
       {/* 3. Popular guides */}
       <Suspense fallback={<BelowFold />}>
-        <BlockSection
-          id="guides"
-          tone="white"
-          eyebrow="Step-by-step guides"
-          title="Need more detail? Read the guides."
-          highlight={["Read the guides."]}
-        >
+        <BlockSection id="guides" tone="white" label="Step-by-step guides" title="Need more detail? Read the guides.">
           <ArticleList articles={popularArticles().slice(0, 6)} />
         </BlockSection>
       </Suspense>
@@ -88,9 +80,8 @@ export default async function FaqPage() {
       <Suspense>
         <FeatureGrid
           id="help-topics"
-          eyebrow="Help centre"
+          label="Help centre"
           title="Browse help by topic."
-          highlight={["by topic"]}
           columns={4}
           items={HELP_CATEGORIES.map((c) => ({
             icon: HELP_CATEGORY_ICONS[c.slug],
@@ -110,7 +101,6 @@ export default async function FaqPage() {
       <CtaBand
         id="faq-cta"
         title="Ready to send? See your price first."
-        highlight="See your price first."
         body="Every service on your route, with an itemised price and transit time, before you pay."
         actions={[
           { href: "/ship", label: "Get a quote" },

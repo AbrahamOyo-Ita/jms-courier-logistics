@@ -20,12 +20,12 @@ export default function ForgotPasswordPage() {
       footer={
         <p>
           Remembered it?{" "}
-          <Link href="/login" className="font-semibold text-highlight underline-offset-4 hover:underline">
+          <Link href="/login" className="font-semibold text-highlight transition-colors hover:text-slate-900">
             Back to sign in
           </Link>
           <span className="mt-2 block">
             Signed up with your phone only? Use “Use phone instead” on the{" "}
-            <Link href="/login" className="font-medium text-slate-900 underline-offset-4 hover:underline">
+            <Link href="/login" className="font-medium text-slate-900 transition-colors hover:text-blue-700">
               sign-in page
             </Link>
             .

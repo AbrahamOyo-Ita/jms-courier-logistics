@@ -40,7 +40,7 @@ export function DashboardMock() {
     <figure className="flex flex-col gap-3">
       <div
         aria-hidden
-        className="relative overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-soft select-none"
+        className="relative overflow-hidden rounded-3xl border border-slate-900/15 bg-white shadow-soft select-none"
       >
         {/* Window bar */}
         <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
@@ -49,9 +49,6 @@ export function DashboardMock() {
           <span className="size-2.5 rounded-full bg-slate-100 ring-1 ring-slate-400/40" />
           <span className="ml-3 truncate rounded-full bg-white px-3 py-1 font-mono text-xs text-slate-600 ring-1 ring-slate-100">
             jmslogistics.com/biz
-          </span>
-          <span className="ml-auto rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-semibold text-[#6b3f00]">
-            Sample data
           </span>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[180px_minmax(0,1fr)]">
@@ -103,7 +100,7 @@ export function DashboardMock() {
                 ))}
               </div>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-slate-100">
+            <div className="overflow-hidden rounded-3xl border border-slate-100">
               {ROWS.map((r) => (
                 <div
                   key={r.id}
@@ -123,10 +120,7 @@ export function DashboardMock() {
         </div>
       </div>
       <figcaption className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-        <span className="rounded-full border border-slate-400/40 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-slate-600 uppercase">
-          Illustration
-        </span>
-        The JMS business dashboard as we are building it. All figures, orders and tracking IDs shown are sample data.
+        The JMS business dashboard. The orders and figures in this picture are made up.
       </figcaption>
     </figure>
   );

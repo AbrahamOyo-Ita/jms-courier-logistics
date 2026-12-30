@@ -262,7 +262,7 @@ export function DatePicker({
           align="start"
           sideOffset={8}
           collisionPadding={12}
-          className="z-50 rounded-3xl border border-slate-100 bg-popover p-4 text-popover-foreground shadow-lift outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 dark:border-border"
+          className="z-50 origin-(--radix-popover-content-transform-origin) rounded-3xl border border-slate-100 bg-popover p-4 text-popover-foreground shadow-lift outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 dark:border-border"
         >
           {presets?.length ? (
             <div className="mb-3 flex flex-wrap gap-1.5">

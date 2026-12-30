@@ -56,7 +56,7 @@ export function RouteInterestForm({
       noValidate
       aria-label={service ? `Notify me when ${service} opens on my route` : "Notify me when a route opens"}
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)] gap-4 rounded-[24px] border border-slate-100 bg-white p-6 md:grid-cols-[1fr_1fr_1.3fr_auto] md:items-start",
+        "grid grid-cols-[minmax(0,1fr)] gap-4 rounded-3xl border border-slate-900/15 bg-white p-6 md:grid-cols-[1fr_1fr_1.3fr_auto] md:items-start",
         className,
       )}
     >

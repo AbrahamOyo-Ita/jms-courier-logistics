@@ -33,11 +33,7 @@ export function AuthCard({
             {icon}
           </span>
         ) : null}
-        {eyebrow ? (
-          <span className="w-fit rounded-full border border-slate-400/50 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-slate-600 uppercase">
-            {eyebrow}
-          </span>
-        ) : null}
+        {eyebrow ? <p className="text-[15px] font-medium text-slate-600">{eyebrow}</p> : null}
         <h1 className="font-display text-[1.875rem] leading-[1.1] font-bold tracking-[-0.02em] text-navy-950 sm:text-4xl">
           {title}
         </h1>

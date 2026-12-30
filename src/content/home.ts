@@ -156,11 +156,32 @@ export const PILLARS: { title: string; body: string; icon: LucideIcon }[] = [
   },
 ];
 
+/** `card` is the message the app section shows beside the phone for that feature. */
 export const APP_FEATURES = [
-  { title: "Push updates", body: "A notification at every milestone, even with the app closed.", icon: Bell },
-  { title: "Scan to track", body: "Point your camera at a label's QR code to open its timeline.", icon: ScanLine },
-  { title: "Saved addresses", body: "Book repeat deliveries in a few taps.", icon: MapPinned },
-  { title: "Works offline", body: "Your recent shipments stay readable with no signal.", icon: WifiOff },
+  {
+    title: "Push updates",
+    body: "A notification at every milestone, even with the app closed.",
+    icon: Bell,
+    card: { title: "Out for delivery", body: "JMS-NG-NG-000431 is on its way to you." },
+  },
+  {
+    title: "Scan to track",
+    body: "Point your camera at a label's QR code to open its timeline.",
+    icon: ScanLine,
+    card: { title: "Label scanned", body: "JMS-NG-NG-000431 is on the road." },
+  },
+  {
+    title: "Saved addresses",
+    body: "Book repeat deliveries in a few taps.",
+    icon: MapPinned,
+    card: { title: "Send to Mum again?", body: "Her address is saved. Choose a size and pay." },
+  },
+  {
+    title: "Works offline",
+    body: "Your recent shipments stay readable with no signal.",
+    icon: WifiOff,
+    card: { title: "You're offline", body: "Your recent shipments are still here to read." },
+  },
 ] as const;
 
 export const BUY_AND_SHIP_STEPS = [

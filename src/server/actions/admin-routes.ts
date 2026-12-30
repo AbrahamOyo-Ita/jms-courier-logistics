@@ -10,6 +10,9 @@ import { recordAudit } from "@/server/security/audit";
 const roles = ["super_admin", "country_admin", "operations_manager"] as const;
 const fail = (message: string) => ({ ok: false as const, message });
 
+/** The public map, quote form and route tables are static pages: drop them so a change shows on the next visit. */
+const refreshPublicNetwork = () => revalidatePath("/", "layout");
+
 async function permittedOrigin(originCityId: string) {
   const scope = await getAdminScope();
   return scope.available && (scope.originCities === null || scope.originCities.includes(originCityId));
@@ -61,6 +64,7 @@ export async function updateAdminRoute(input: unknown) {
   await recordAudit({ actorId: access.actor.id, actorRoles: access.actor.roles, action: "route_updated",
     entityType: "route", entityId: before.id, before, after });
   revalidatePath("/admin/routes"); revalidatePath(`/admin/routes/${before.id}`);
+  refreshPublicNetwork();
   return { ok: true as const };
 }
 
@@ -121,5 +125,6 @@ export async function publishRateDraft(id: string) {
   await recordAudit({ actorId: access.actor.id, actorRoles: access.actor.roles, action: "rate_published",
     entityType: "rate_card", entityId: id, before, after: { is_published: true } });
   revalidatePath(`/admin/routes/${before.route_id}`);
+  refreshPublicNetwork();
   return { ok: true as const };
 }

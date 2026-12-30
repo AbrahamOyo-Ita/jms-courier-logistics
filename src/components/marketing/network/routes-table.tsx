@@ -43,7 +43,7 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
       <div
         role="group"
         aria-label="Filter routes"
-        className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-[24px] border border-slate-100 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
+        className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border border-slate-900/15 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
       >
         <FilterField label="Origin country">
           {(id) => (
@@ -118,7 +118,7 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-[24px] border border-dashed border-slate-400/40 bg-white p-8">
+        <div className="flex flex-col items-start gap-3 rounded-3xl border border-dashed border-slate-400/40 bg-white p-8">
           <p className="font-display text-lg font-bold text-slate-900">No active route matches those filters.</p>
           <p className="text-slate-600">
             We only take bookings on active routes. Tell us where you need to ship and we&apos;ll email you when it
@@ -130,14 +130,14 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
         </div>
       ) : (
         <div
-          className="relative overflow-x-auto rounded-[24px] border border-slate-100 bg-white"
+          className="relative overflow-x-auto rounded-2xl border border-slate-900/15 bg-white"
           tabIndex={0}
           role="region"
           aria-label="Active JMS routes"
         >
           <table className="w-full min-w-[760px] border-collapse text-left text-sm md:text-base">
             <caption className="sr-only">
-              Active JMS routes with service, typical transit time and a sample price for a 1 kg parcel
+              Active JMS routes with service, typical transit time and the price for a 1 kg parcel
             </caption>
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50">
@@ -151,7 +151,7 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
                   Typical transit
                 </th>
                 <th scope="col" className="px-5 py-4 font-semibold text-slate-900">
-                  1 kg sample price
+                  Price for 1 kg
                 </th>
                 <th scope="col" className="px-5 py-4 font-semibold text-slate-900">
                   <span className="sr-only">Actions</span>
@@ -197,7 +197,7 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
                     <td className="px-5 py-4 text-right align-top">
                       <Link
                         href={`/ship?${q}`}
-                        className="inline-flex min-h-10 items-center rounded-full px-3 font-medium text-blue-700 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-blue-500"
+                        className="inline-flex min-h-10 items-center rounded-full px-3 font-medium text-blue-700 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors hover:text-slate-900"
                       >
                         Quote
                         <span className="sr-only">
@@ -224,8 +224,8 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
         </Button>
       ) : null}
       <p className={cn("text-xs text-slate-600")}>
-        Sample prices are for one parcel of 1 kg measuring 20 × 20 × 10 cm, before duties and taxes. Your exact price
-        depends on weight, size and service, and is confirmed when the parcel is weighed at the hub.
+        Prices are for one parcel of 1 kg measuring 20 × 20 × 10 cm, before duties and taxes. Your exact price depends
+        on weight, size and service, and is confirmed when the parcel is weighed at the hub.
       </p>
     </div>
   );

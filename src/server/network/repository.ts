@@ -1,46 +1,123 @@
 import "server-only";
 
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { showPlaceholders } from "@/lib/content/visibility";
 import { supabaseEnv } from "@/lib/supabase/env";
-import { CITIES, COUNTRIES, CORRIDORS, OFFICES, ROUTES } from "@/lib/network/seed";
+import { CITIES, COUNTRIES, OFFICES, ROUTES } from "@/lib/network/seed";
+import {
+  buildLiveMap,
+  corridorsFrom,
+  DEFAULT_LIVE_MAP,
+  liveMapConfigSchema,
+  type LiveMapConfig,
+  type LiveMapModel,
+  type MapNetwork,
+} from "@/lib/network/live-map";
 import type { NetworkSnapshot } from "@/lib/network/serviceability";
 import type { Corridor, Office, Route } from "@/lib/network/types";
 
+type Loaded = { net: NetworkSnapshot; map: MapNetwork };
+
 /**
- * Network data access. Until Phase 3 creates the routes/rate_cards tables, this
- * serves the typed seed. Callers must not import the seed directly.
+ * The network from the database: countries, cities, active routes and their published
+ * rate cards. Without a database it is the typed seed.
+ *
+ * `net` holds only routes with an approved price: those can be quoted and booked. `map`
+ * holds every active route. In local and preview builds (showPlaceholders) a route with no
+ * approved price borrows the seed's sample rate, so the quote form can be tried before
+ * JMS has signed its rates off. Production never does.
  */
-export async function getNetwork(): Promise<NetworkSnapshot> {
+const loadNetwork = cache(async (): Promise<Loaded> => {
   const env = supabaseEnv();
-  if (!env) return { countries: COUNTRIES, cities: CITIES, routes: ROUTES };
+  const seed = { countries: COUNTRIES, cities: CITIES, routes: ROUTES };
+  if (!env) return { net: seed, map: seed };
   const db = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const [countriesResult, citiesResult, routesResult, ratesResult] = await Promise.all([
     db.from("countries").select("code,name,currency"),
-    db.from("cities").select("id,name,country_code,region_id,lat,lng"),
-    db.from("routes").select("id,origin_city_id,destination_city_id,service_tier,is_active,transit_days_min,transit_days_max,requires_customs").eq("is_active",true),
-    db.from("rate_cards").select("*").eq("is_published",true).eq("placeholder",false)
-      .lte("effective_from",new Date().toISOString()).order("version",{ascending:false}),
+    db.from("cities").select("id,name,country_code,region_id,lat,lng,regions(name)"),
+    db
+      .from("routes")
+      .select(
+        "id,origin_city_id,destination_city_id,service_tier,is_active,transit_days_min,transit_days_max,requires_customs",
+      )
+      .eq("is_active", true),
+    db
+      .from("rate_cards")
+      .select("*")
+      .eq("is_published", true)
+      .eq("placeholder", false)
+      .lte("effective_from", new Date().toISOString())
+      .order("version", { ascending: false }),
   ]);
-  if (countriesResult.error || citiesResult.error || routesResult.error || ratesResult.error)
-    return { countries: COUNTRIES, cities: CITIES, routes: ROUTES };
-  const countries = (countriesResult.data ?? []).map(c=>({ code: c.code, name: c.name, currency: c.currency })) as NetworkSnapshot["countries"];
-  const cities = (citiesResult.data ?? []).map(c=>({ id:c.id,name:c.name,countryCode:c.country_code,
-    regionIso:c.region_id ?? "",region:c.region_id ?? "",lat:c.lat ?? 0,lng:c.lng ?? 0 })) as NetworkSnapshot["cities"];
-  const rates = new Map<string, (typeof ratesResult.data)[number]>();
-  for (const rate of ratesResult.data ?? []) if (!rates.has(rate.route_id) && (!rate.effective_to || new Date(rate.effective_to)>new Date())) rates.set(rate.route_id,rate);
-  const routes: Route[] = (routesResult.data ?? []).flatMap(r=>{
+  const failed = countriesResult.error ?? citiesResult.error ?? routesResult.error ?? ratesResult.error;
+  if (failed) {
+    console.error(JSON.stringify({ level: "error", msg: "network_unreachable", err: failed.message }));
+    // Sample rates must never reach the public: with the database down there is nothing to sell.
+    const routes = showPlaceholders() ? ROUTES : [];
+    return { net: { countries: COUNTRIES, cities: CITIES, routes }, map: { cities: CITIES, routes } };
+  }
+  const countries = (countriesResult.data ?? []).map((c) => ({
+    code: c.code,
+    name: c.name,
+    currency: c.currency,
+  })) as NetworkSnapshot["countries"];
+  const cities = (citiesResult.data ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    countryCode: c.country_code,
+    regionIso: c.region_id ?? "",
+    region: (c.regions as unknown as { name: string } | null)?.name ?? "",
+    lat: c.lat ?? 0,
+    lng: c.lng ?? 0,
+  })) as NetworkSnapshot["cities"];
+  const rates = new Map<string, NonNullable<typeof ratesResult.data>[number]>();
+  for (const rate of ratesResult.data ?? [])
+    if (!rates.has(rate.route_id) && (!rate.effective_to || new Date(rate.effective_to) > new Date()))
+      rates.set(rate.route_id, rate);
+  const samples = showPlaceholders() ? new Map(ROUTES.map((r) => [r.id, r.rateCard])) : null;
+
+  const routes: Route[] = [];
+  const active: MapNetwork["routes"] = [];
+  for (const r of routesResult.data ?? []) {
     const rate = rates.get(r.id);
-    if (!rate) return [];
-    return [{ id:r.id,originCityId:r.origin_city_id,destinationCityId:r.destination_city_id,
-      tier:r.service_tier,isActive:r.is_active,transitDaysMin:r.transit_days_min,transitDaysMax:r.transit_days_max,
-      requiresCustoms:r.requires_customs,placeholder:false,
-      rateCard:{ currency:rate.currency,basis:rate.basis,baseRate:Number(rate.base_rate),
-        perUnitRate:Number(rate.per_unit_rate),routeRateMultiplierBps:rate.route_rate_multiplier_bps,
-        volumetricDivisor:rate.volumetric_divisor,fuelSurchargeBps:rate.fuel_surcharge_bps,
-        customsHandlingFee:Number(rate.customs_handling_fee),marginBps:rate.margin_bps,minCharge:Number(rate.min_charge) } } as Route];
-  });
-  return { countries,cities,routes };
-}
+    const rateCard: Route["rateCard"] | undefined = rate
+      ? {
+          currency: rate.currency,
+          basis: rate.basis,
+          baseRate: Number(rate.base_rate),
+          perUnitRate: Number(rate.per_unit_rate),
+          routeRateMultiplierBps: rate.route_rate_multiplier_bps,
+          volumetricDivisor: rate.volumetric_divisor,
+          fuelSurchargeBps: rate.fuel_surcharge_bps,
+          customsHandlingFee: Number(rate.customs_handling_fee),
+          marginBps: rate.margin_bps,
+          minCharge: Number(rate.min_charge),
+        }
+      : samples?.get(r.id);
+    const base = {
+      originCityId: r.origin_city_id as string,
+      destinationCityId: r.destination_city_id as string,
+      tier: r.service_tier as Route["tier"],
+      isActive: r.is_active as boolean,
+    };
+    active.push({ ...base, priced: Boolean(rateCard) });
+    if (rateCard)
+      routes.push({
+        ...base,
+        id: r.id,
+        transitDaysMin: r.transit_days_min,
+        transitDaysMax: r.transit_days_max,
+        requiresCustoms: r.requires_customs,
+        placeholder: !rate,
+        rateCard,
+      });
+  }
+  return { net: { countries, cities, routes }, map: { cities, routes: active } };
+});
+
+/** Routes that can be quoted and booked. Callers must not import the seed directly. */
+export const getNetwork = async (): Promise<NetworkSnapshot> => (await loadNetwork()).net;
 
 /**
  * Active offices, as staff maintain them in /admin/settings/offices. Falls back to the
@@ -70,6 +147,31 @@ export async function getOffices(): Promise<Office[]> {
   })) as Office[];
 }
 
+/** What staff have saved at /admin/live-map, or the built-in map until they do. */
+export const getLiveMapConfig = cache(async (): Promise<LiveMapConfig> => {
+  const env = supabaseEnv();
+  if (!env) return DEFAULT_LIVE_MAP;
+  const db = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await db.from("live_map_settings").select("config").eq("id", "site").maybeSingle();
+  // No row yet, or a database without the live map migration.
+  if (error || !data) return DEFAULT_LIVE_MAP;
+  const parsed = liveMapConfigSchema.safeParse(data.config);
+  if (parsed.success) return parsed.data;
+  console.error(
+    JSON.stringify({ level: "error", msg: "live_map_config_invalid", issues: parsed.error.issues.slice(0, 3) }),
+  );
+  return DEFAULT_LIVE_MAP;
+});
+
+/** Every active route, priced or not: what staff arrange at /admin/live-map. */
+export const getMapNetwork = async (): Promise<MapNetwork> => (await loadNetwork()).map;
+
+/** The map on the public site: bookable routes plus what staff added. */
+export const getLiveMap = cache(async (): Promise<LiveMapModel> => {
+  const [{ map }, config] = await Promise.all([loadNetwork(), getLiveMapConfig()]);
+  return buildLiveMap(map, config);
+});
+
 export async function getCorridors(): Promise<Corridor[]> {
-  return CORRIDORS;
+  return corridorsFrom(await getLiveMap());
 }

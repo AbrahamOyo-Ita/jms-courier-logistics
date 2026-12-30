@@ -1,11 +1,10 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { Eyebrow } from "@/components/ui/eyebrow";
 
 /**
- * Splits `text` so that any phrase in `highlight` is wrapped in a <mark>-like span.
- * Matching is case-sensitive and phrase-based, so "on time" highlights only that phrase.
+ * Splits `text` so that any phrase in `highlight` can be styled on its own.
+ * Matching is case-sensitive and phrase-based, so "on time" matches only that phrase.
  */
 export function highlightPhrases(text: string, highlight: readonly string[] = []) {
   const phrases = highlight.filter(Boolean);
@@ -19,71 +18,55 @@ export function highlightPhrases(text: string, highlight: readonly string[] = []
 }
 
 type SectionHeadingProps = {
-  eyebrow?: string;
+  /** What the section is, in a word or two. Sits above the title. */
+  label?: string;
   title: string;
-  /** Phrases inside `title` to colour in the highlight blue. */
-  highlight?: readonly string[];
   description?: React.ReactNode;
-  align?: "left" | "center";
   tone?: "light" | "dark";
+  /** `wide` spans the page; `stack` is for a narrow column beside other content. */
+  layout?: "wide" | "stack";
   as?: "h1" | "h2" | "h3";
   /** id for the heading element, so a section can point aria-labelledby at it. */
   headingId?: string;
-  size?: "display" | "title";
   className?: string;
+  /** Sits under the text (buttons, a badge). */
   actions?: React.ReactNode;
 };
 
+/**
+ * Section heading of the public site. Everything in it starts on the page's left edge: the
+ * title, which has room to stay on two lines on a large screen, then the text, then the
+ * buttons. `tone="dark"` is for any field with white text.
+ */
 function SectionHeading({
-  eyebrow,
+  label,
   title,
-  highlight,
   description,
-  align = "left",
   tone = "light",
+  layout = "wide",
   as: Heading = "h2",
   headingId,
-  size = "display",
   className,
   actions,
 }: SectionHeadingProps) {
-  const parts = highlightPhrases(title, highlight);
+  const quiet = tone === "dark" ? "text-white/80" : "text-slate-600";
   return (
-    <div
-      data-slot="section-heading"
-      className={cn("flex flex-col gap-4", align === "center" && "items-center text-center", className)}
-    >
-      {eyebrow ? <Eyebrow tone={tone === "dark" ? "dark" : "light"}>{eyebrow}</Eyebrow> : null}
+    <div data-slot="section-heading" className={cn("flex flex-col items-start gap-5", className)}>
+      {label ? <p className={cn("text-[15px] font-medium", quiet)}>{label}</p> : null}
       <Heading
         id={headingId}
         className={cn(
-          "max-w-[22ch] font-bold text-balance",
-          size === "display" ? "text-display" : "text-title",
-          tone === "dark" ? "text-white" : "text-foreground",
-          align === "center" && "mx-auto",
+          "rise-in font-extrabold text-balance",
+          layout === "wide" ? "max-w-[30ch] text-headline" : "text-column",
+          tone === "dark" ? "text-white" : "text-slate-900",
         )}
       >
-        {parts.map((p, i) =>
-          p.highlighted ? (
-            <span key={i} className={tone === "dark" ? "text-gold-400" : "text-highlight"}>
-              {p.text}
-            </span>
-          ) : (
-            <React.Fragment key={i}>{p.text}</React.Fragment>
-          ),
-        )}
+        {title}
       </Heading>
       {description ? (
-        <div
-          className={cn(
-            "max-w-2xl text-base leading-relaxed md:text-lg",
-            tone === "dark" ? "text-white/75" : "text-muted-foreground",
-          )}
-        >
-          {description}
-        </div>
+        <div className={cn("max-w-[62ch] text-base leading-relaxed md:text-lg", quiet)}>{description}</div>
       ) : null}
-      {actions ? <div className="mt-2 flex flex-wrap gap-3">{actions}</div> : null}
+      {actions ? <div className="mt-2">{actions}</div> : null}
     </div>
   );
 }

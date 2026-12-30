@@ -23,6 +23,7 @@ import { getNetwork, getOffices } from "@/server/network/repository";
 import { BelowFold } from "@/components/marketing/page/below-fold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
+import { WhenKnown } from "@/components/marketing/placeholder-values";
 import {
   BlockSection,
   ChecklistColumns,
@@ -143,9 +144,7 @@ export default async function OfficePage({ params }: Props) {
           { name: "Network", href: "/network" },
           { name: office.name, href: `/network/offices/${office.slug}` },
         ]}
-        eyebrow="JMS office"
         title={office.name}
-        highlight={city ? [city.name] : undefined}
         description="One of the places to meet the JMS team in person. Our operations are run centrally, so you get the same service and tracking here as anywhere on the network."
         image={{
           src: "/images/hero/warehouse-operations-in-golden-light.jpg",
@@ -159,19 +158,20 @@ export default async function OfficePage({ params }: Props) {
         <SplitFeature
           id="visit"
           tone="white"
-          eyebrow="Visit us"
+          label="Visit us"
           title="Address, hours and directions."
-          highlight={["directions"]}
           body={
             <>
               <p>
                 Bring your parcel, your booking or your tracking ID. Use the directions link to open the route in Google
                 Maps on your phone.
               </p>
-              <p className="text-base">
-                Landmarks and parking:{" "}
-                <PlaceholderBadge>[PLACEHOLDER: nearby landmark and parking notes]</PlaceholderBadge>
-              </p>
+              <WhenKnown token="[PLACEHOLDER: nearby landmark and parking notes]">
+                <p className="text-base">
+                  Landmarks and parking:{" "}
+                  <PlaceholderBadge>[PLACEHOLDER: nearby landmark and parking notes]</PlaceholderBadge>
+                </p>
+              </WhenKnown>
             </>
           }
           aside={
@@ -190,9 +190,8 @@ export default async function OfficePage({ params }: Props) {
       <Suspense>
         <BlockSection
           id="hours"
-          eyebrow="Opening hours"
+          label="Opening hours"
           title="When the office is open."
-          highlight={["open"]}
           description="Hours are confirmed by JMS before they are published. Call ahead on public holidays."
         >
           <SimpleTable
@@ -211,9 +210,8 @@ export default async function OfficePage({ params }: Props) {
         <FeatureGrid
           id="services"
           tone="white"
-          eyebrow="Services here"
+          label="Services here"
           title="What you can do at this office."
-          highlight={["at this office"]}
           items={SERVICES}
           footer={
             placeholders ? (
@@ -229,15 +227,14 @@ export default async function OfficePage({ params }: Props) {
       <Suspense>
         <BlockSection
           id="routes"
-          eyebrow="Routes from here"
+          label="Routes from here"
           title={`Where you can send from ${cityName}.`}
-          highlight={[cityName]}
-          description="Active routes only. Sample prices are for a 1 kg parcel and are confirmed when the parcel is weighed."
+          description="Active routes only. Prices are for a parcel of 1 kg and are confirmed when the parcel is weighed."
         >
           {outbound.length ? (
             <SimpleTable
               caption={`Active routes from ${cityName}`}
-              columns={["Destination", "Service", "Typical transit", "1 kg sample price"]}
+              columns={["Destination", "Service", "Typical transit", "Price for 1 kg"]}
               rows={outbound.map((r) => ({
                 key: r.id,
                 cells: [
@@ -255,7 +252,7 @@ export default async function OfficePage({ params }: Props) {
               }))}
             />
           ) : (
-            <p className="rounded-[24px] bg-white p-6 text-slate-600">No routes start from {cityName} yet.</p>
+            <p className="rounded-3xl bg-white p-6 text-slate-600">No routes start from {cityName} yet.</p>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild variant="primary" arrow>
@@ -276,9 +273,8 @@ export default async function OfficePage({ params }: Props) {
         <ChecklistColumns
           id="before-you-come"
           tone="white"
-          eyebrow="Before you come"
+          label="Before you come"
           title="Make your drop-off quick."
-          highlight={["quick"]}
           columns={[
             {
               title: "Bring",
@@ -303,7 +299,10 @@ export default async function OfficePage({ params }: Props) {
           footer={
             <p className="text-slate-600">
               Check the{" "}
-              <Link href="/legal/prohibited-items" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link
+                href="/legal/prohibited-items"
+                className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+              >
                 prohibited items list
               </Link>{" "}
               before you pack.
@@ -314,14 +313,9 @@ export default async function OfficePage({ params }: Props) {
 
       {/* 7. Contact */}
       <Suspense>
-        <BlockSection
-          id="contact"
-          eyebrow="Contact"
-          title="Questions before you visit?"
-          highlight={["before you visit"]}
-        >
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
-            <li className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-white p-6">
+        <BlockSection id="contact" label="Contact" title="Questions before you visit?">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-3">
+            <li className="flex flex-col gap-2 border-t border-slate-900/20 pt-6">
               <Phone aria-hidden className="size-6 text-blue-700" />
               <h3 className="font-display text-lg font-bold text-slate-900">Call</h3>
               {isPlaceholder(phone) ? (
@@ -329,26 +323,26 @@ export default async function OfficePage({ params }: Props) {
               ) : (
                 <a
                   href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                  className="font-mono text-blue-700 underline-offset-4 hover:underline"
+                  className="font-mono text-blue-700 transition-colors hover:text-slate-900"
                 >
                   {phone}
                 </a>
               )}
             </li>
-            <li className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-white p-6">
+            <li className="flex flex-col gap-2 border-t border-slate-900/20 pt-6">
               <Mail aria-hidden className="size-6 text-blue-700" />
               <h3 className="font-display text-lg font-bold text-slate-900">Email</h3>
               <a
                 href={`mailto:${brand.contact.email}`}
-                className="break-all text-blue-700 underline-offset-4 hover:underline"
+                className="break-all text-blue-700 transition-colors hover:text-slate-900"
               >
                 {brand.contact.email}
               </a>
             </li>
-            <li className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-white p-6">
+            <li className="flex flex-col gap-2 border-t border-slate-900/20 pt-6">
               <Headphones aria-hidden className="size-6 text-blue-700" />
               <h3 className="font-display text-lg font-bold text-slate-900">Message</h3>
-              <Link href="/contact#contact-form" className="text-blue-700 underline-offset-4 hover:underline">
+              <Link href="/contact#contact-form" className="text-blue-700 transition-colors hover:text-slate-900">
                 Use the contact form
               </Link>
             </li>
@@ -358,21 +352,13 @@ export default async function OfficePage({ params }: Props) {
 
       {/* 8. FAQ */}
       <Suspense>
-        <FaqSection
-          id="office-faq"
-          tone="white"
-          eyebrow="Office FAQ"
-          title="Visiting the office."
-          highlight={["office"]}
-          faqs={faqs}
-        />
+        <FaqSection id="office-faq" tone="white" label="Office FAQ" title="Visiting the office." faqs={faqs} />
       </Suspense>
 
       {/* 9. CTA */}
       <CtaBand
         id="office-cta"
         title="Book online, drop off in minutes."
-        highlight="drop off in minutes."
         body={brand.tagline}
         actions={[
           { href: "/ship", label: "Get a quote" },

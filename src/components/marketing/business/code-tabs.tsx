@@ -11,7 +11,7 @@ export type CodeTab = { id: string; label: string; language: string; code: strin
 /** Code samples in accessible tabs (Radix: arrow keys move between languages). */
 export function CodeTabs({ samples, label }: { samples: CodeTab[]; label: string }) {
   return (
-    <Tabs defaultValue={samples[0]?.id} className="min-w-0 gap-0 overflow-hidden rounded-[24px] bg-navy-950">
+    <Tabs defaultValue={samples[0]?.id} className="min-w-0 gap-0 overflow-hidden rounded-3xl bg-navy-950">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2">
         <TabsList aria-label={label} variant="line" className="h-auto flex-wrap justify-start gap-1 bg-transparent p-0">
           {samples.map((s) => (

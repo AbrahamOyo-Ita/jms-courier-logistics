@@ -31,7 +31,7 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
   const empty = deferred.trim() === "";
 
   return (
-    <div className="flex flex-col gap-5 rounded-[28px] border border-slate-100 bg-white p-6 md:p-8">
+    <div className="flex flex-col gap-5 rounded-3xl border border-slate-900/15 bg-white p-6 md:p-8">
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-input`} className="font-display text-xl font-bold text-slate-900">
           Check an item
@@ -64,9 +64,9 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
       </div>
       <div id={`${id}-result`} aria-live="polite" aria-atomic="true">
         {empty ? (
-          <p className="rounded-[20px] bg-slate-50 p-5 text-slate-600">Your result will appear here as you type.</p>
+          <p className="rounded-2xl bg-slate-50 p-5 text-slate-600">Your result will appear here as you type.</p>
         ) : outcome === "clear" ? (
-          <div className="flex gap-3 rounded-[20px] border border-success/30 bg-success/5 p-5">
+          <div className="flex gap-3 rounded-2xl border border-success/30 bg-success/5 p-5">
             <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-[#0f6b32]" />
             <div className="flex flex-col gap-1">
               <p className="font-semibold text-slate-900">No match on our list</p>
@@ -79,7 +79,7 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
         ) : (
           <div
             className={cn(
-              "flex gap-3 rounded-[20px] border p-5",
+              "flex gap-3 rounded-2xl border p-5",
               outcome === "prohibited" ? "border-danger/30 bg-danger/5" : "border-warning/30 bg-gold-100",
             )}
           >
@@ -188,7 +188,7 @@ export function ProhibitedTable({ items }: { items: ProhibitedItem[] }) {
           }))}
         />
       ) : (
-        <div className="rounded-[24px] border border-dashed border-slate-400/60 bg-white p-8 text-center text-slate-600">
+        <div className="rounded-3xl border border-dashed border-slate-400/60 bg-white p-8 text-center text-slate-600">
           <p className="font-semibold text-slate-900">No categories match &ldquo;{query}&rdquo;.</p>
           <p className="mt-1">Try another word, or use the checker above to test a full description.</p>
         </div>

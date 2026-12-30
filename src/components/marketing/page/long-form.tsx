@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 import type { ProseBlock, ProseSection } from "@/lib/content/prose";
+import { WhenKnown } from "@/components/marketing/placeholder-values";
 import { PlaceholderBadge } from "./blocks";
 
 function Block({ block }: { block: ProseBlock }) {
@@ -24,15 +25,17 @@ function Block({ block }: { block: ProseBlock }) {
     );
   if ("note" in block)
     return (
-      <div role="note" className="rounded-[20px] border border-blue-500/20 bg-accent p-5 text-slate-700">
+      <div role="note" className="rounded-2xl border border-blue-500/20 bg-accent p-5 text-slate-700">
         {block.title ? <p className="font-semibold text-slate-900">{block.title}</p> : null}
         <p>{block.note}</p>
       </div>
     );
   return (
-    <p>
-      <PlaceholderBadge>{block.placeholder}</PlaceholderBadge>
-    </p>
+    <WhenKnown token={block.placeholder}>
+      <p>
+        <PlaceholderBadge>{block.placeholder}</PlaceholderBadge>
+      </p>
+    </WhenKnown>
   );
 }
 
@@ -77,14 +80,14 @@ export function LongForm({
       )}
     >
       <aside className="lg:sticky lg:top-28 lg:self-start">
-        <details className="group rounded-[20px] border border-slate-100 bg-white p-2 lg:hidden">
+        <details className="group rounded-2xl border border-slate-900/15 bg-white p-2 lg:hidden">
           <summary className="cursor-pointer list-none px-3 py-2 font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
             On this page
           </summary>
           <nav aria-label="On this page (mobile)">{toc}</nav>
         </details>
         <nav aria-label="On this page" className="hidden flex-col gap-3 lg:flex">
-          <p className="px-3 text-xs font-semibold tracking-[0.14em] text-slate-600 uppercase">On this page</p>
+          <p className="px-3 text-sm font-semibold text-slate-600">On this page</p>
           {toc}
         </nav>
         {aside ? <div className="mt-6 flex flex-col gap-4">{aside}</div> : null}

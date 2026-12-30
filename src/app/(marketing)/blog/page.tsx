@@ -80,9 +80,7 @@ export default async function BlogPage() {
       <PageHero
         size="compact"
         crumbs={[{ name: "Blog", href: "/blog" }]}
-        eyebrow="JMS blog"
         title="Shipping guides that save you time and money."
-        highlight={["save you time and money."]}
         description="Plain-language guides to packing, pricing, tracking and customs, for people and businesses sending across Nigeria, West Africa and beyond."
         image={{
           src: "/images/hero/golden-hour-delivery-ride.jpg",
@@ -101,9 +99,8 @@ export default async function BlogPage() {
             <div className="flex flex-col gap-10">
               <SectionHeading
                 headingId="featured-heading"
-                eyebrow="Featured guide"
+                label="Featured guide"
                 title="Start with the one most people need."
-                highlight={["most people need"]}
               />
               <PostCard post={featured} featured as="h3" />
             </div>
@@ -111,9 +108,8 @@ export default async function BlogPage() {
         ) : (
           <BlockSection
             id="featured"
-            eyebrow="Coming soon"
+            label="Coming soon"
             title="Our first guides are on the way."
-            highlight={["on the way"]}
             description="We are finishing a set of practical guides on packing, pricing, tracking and customs. Subscribe below and we will tell you when they are live."
           >
             <div className="flex flex-wrap gap-3">
@@ -131,13 +127,7 @@ export default async function BlogPage() {
       {/* 3. All articles: search, categories, pagination */}
       <Suspense>
         {posts.length ? (
-          <BlockSection
-            id="articles"
-            tone="white"
-            eyebrow="All guides"
-            title="Find the answer you need."
-            highlight={["answer"]}
-          >
+          <BlockSection id="articles" tone="white" label="All guides" title="Find the answer you need.">
             <BlogBrowser
               posts={posts}
               categories={categories}
@@ -153,12 +143,11 @@ export default async function BlogPage() {
         {categories.length ? (
           <BlockSection
             id="categories"
-            eyebrow="Topics"
+            label="Topics"
             title="Browse by topic."
-            highlight={["topic"]}
             description="Every guide sits in one topic. Pick one to filter the list."
           >
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-3">
               {categories.map((c) => {
                 const info = CATEGORY_INFO[c.name] ?? { icon: BookOpen, body: `Guides about ${c.name.toLowerCase()}.` };
                 return (
@@ -166,10 +155,10 @@ export default async function BlogPage() {
                     <CategoryLink
                       slug={c.slug}
                       sectionId="articles"
-                      className="group flex h-full flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6 transition-shadow outline-none hover:border-blue-500/30 hover:shadow-soft focus-visible:ring-2 focus-visible:ring-blue-500"
+                      className="group flex h-full flex-col gap-4 border-t border-slate-900/20 pt-6 transition-colors outline-none hover:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500"
                     >
                       <span className="flex items-start justify-between gap-3">
-                        <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+                        <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                           <info.icon aria-hidden className="size-6" />
                         </span>
                         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
@@ -194,10 +183,10 @@ export default async function BlogPage() {
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16">
               <SectionHeading
                 headingId="start-here-heading"
+                layout="stack"
                 tone="dark"
-                eyebrow="Start here"
+                label="Start here"
                 title="New to shipping? Read these in order."
-                highlight={["in order"]}
                 description="From packing your first box to selling online, each guide builds on the last."
               />
               <ol className="flex flex-col divide-y divide-white/10 border-y border-white/10">
@@ -230,9 +219,8 @@ export default async function BlogPage() {
         <FeatureGrid
           id="tools"
           tone="white"
-          eyebrow="Put the guides to work"
+          label="Put the guides to work"
           title="Tools that go with the reading."
-          highlight={["go with the reading"]}
           columns={4}
           items={[
             {
@@ -267,9 +255,8 @@ export default async function BlogPage() {
       <Suspense>
         <SplitFeature
           id="how-we-write"
-          eyebrow="How we write our guides"
+          label="How we write our guides"
           title="Accurate to the platform. Honest about the rest."
-          highlight={["Honest about the rest."]}
           body={
             <p>
               Our guides use the same numbers the JMS platform uses when you book and track. Where something depends on
@@ -298,14 +285,13 @@ export default async function BlogPage() {
 
       {/* 9. FAQ */}
       <Suspense>
-        <FaqSection id="blog-faq" eyebrow="Questions" title="About our guides." highlight={["guides"]} faqs={FAQS} />
+        <FaqSection id="blog-faq" label="Questions" title="About our guides." faqs={FAQS} />
       </Suspense>
 
       {/* 10. CTA */}
       <CtaBand
         id="blog-cta"
         title="Read enough? Let's get it moving."
-        highlight="Let's get it moving."
         body={
           <span className="inline-flex items-center gap-2">
             <ShieldCheck aria-hidden className="size-5 text-gold-400" />

@@ -25,9 +25,9 @@ export function OfficeCard({
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <div className={cn("flex flex-col gap-5 rounded-[24px] border border-slate-100 bg-white p-6 md:p-8", className)}>
+    <div className={cn("flex flex-col gap-5 rounded-3xl border border-slate-900/15 bg-white p-6 md:p-8", className)}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+        <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
           <MapPin aria-hidden className="size-6" />
         </span>
         <div className="flex min-w-0 flex-col">

@@ -84,7 +84,6 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
           { name: category.name, href: `/support/${category.slug}` },
           { name: article.title, href: articleHref(article) },
         ]}
-        eyebrow={category.name}
         title={article.title}
         description={article.excerpt}
         image={image}
@@ -105,15 +104,18 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
       <LongForm
         sections={article.sections}
         aside={
-          <div className="flex flex-col gap-2 rounded-[20px] border border-slate-100 bg-white p-5 text-sm">
+          <div className="flex flex-col gap-2 rounded-2xl border border-slate-900/15 bg-white p-5 text-sm">
             <p className="font-semibold text-slate-900">Need more help?</p>
             <p className="text-slate-600">Our support team can see your shipment&apos;s full history.</p>
-            <Link href="/contact" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+            <Link
+              href="/contact"
+              className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+            >
               Contact support
             </Link>
             <Link
               href={`/support/${category.slug}`}
-              className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4"
+              className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
             >
               More {category.name.toLowerCase()} articles
             </Link>
@@ -124,13 +126,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
       {/* 3. Related articles */}
       <Suspense fallback={<BelowFold />}>
         {related.length ? (
-          <BlockSection
-            id="related"
-            tone="white"
-            eyebrow="Related articles"
-            title="Keep reading."
-            highlight={["reading"]}
-          >
+          <BlockSection id="related" tone="white" label="Related articles" title="Keep reading.">
             <ArticleList articles={related} />
           </BlockSection>
         ) : null}
@@ -140,9 +136,8 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
       <Suspense>
         <FeatureGrid
           id="categories"
-          eyebrow="Help centre"
+          label="Help centre"
           title="Browse help by topic."
-          highlight={["by topic"]}
           columns={4}
           items={HELP_CATEGORIES.map((c) => ({
             icon: HELP_CATEGORY_ICONS[c.slug],
@@ -162,7 +157,6 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
       <CtaBand
         id="article-cta"
         title="Ready to send something? We'll get it there."
-        highlight="We'll get it there."
         body="Get an itemised quote for your route before you book."
         actions={[
           { href: "/ship", label: "Get a quote" },

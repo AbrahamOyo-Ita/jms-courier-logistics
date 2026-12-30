@@ -95,7 +95,6 @@ export type Office = {
 export type Corridor = {
   id: string;
   label: string;
-  status: "active" | "coming_soon";
-  /** Direction off the map edge for corridors outside the frame. */
-  bearing?: "north" | "east" | "south";
+  /** `on_request`: JMS delivers there, but the team prices it. It cannot be booked online. */
+  status: "active" | "on_request" | "coming_soon";
 };

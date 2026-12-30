@@ -30,14 +30,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
             New to JMS?{" "}
             <Link
               href={withNext("/signup", next)}
-              className="font-semibold text-highlight underline-offset-4 hover:underline"
+              className="font-semibold text-highlight transition-colors hover:text-slate-900"
             >
               Create an account
             </Link>
           </p>
           <p>
             Riding or running a courier company?{" "}
-            <Link href="/partners" className="font-medium text-slate-900 underline-offset-4 hover:underline">
+            <Link href="/partners" className="font-medium text-slate-900 transition-colors hover:text-blue-700">
               Partner with JMS
             </Link>
           </p>

@@ -73,7 +73,7 @@ export default async function PendingApprovalPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p>
             Questions?{" "}
-            <Link href="/contact" className="font-medium text-blue-700 underline-offset-4 hover:underline">
+            <Link href="/contact" className="font-medium text-blue-700 transition-colors hover:text-slate-900">
               Contact JMS
             </Link>{" "}
             or call{" "}

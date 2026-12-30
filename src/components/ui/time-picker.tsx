@@ -124,7 +124,7 @@ export function TimePicker({
             e.preventDefault();
             if (focusable) requestAnimationFrame(() => focusTime(focusable));
           }}
-          className="z-50 w-[min(340px,calc(100vw-24px))] rounded-3xl border border-slate-100 bg-popover p-4 text-popover-foreground shadow-lift outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 dark:border-border"
+          className="z-50 w-[min(340px,calc(100vw-24px))] origin-(--radix-popover-content-transform-origin) rounded-3xl border border-slate-100 bg-popover p-4 text-popover-foreground shadow-lift outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 dark:border-border"
         >
           <div
             ref={listRef}

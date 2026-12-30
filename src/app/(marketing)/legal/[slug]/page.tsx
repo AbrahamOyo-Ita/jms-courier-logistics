@@ -36,9 +36,8 @@ export default async function LegalDocPage({ params }: { params: Promise<{ slug:
       {doc.slug === "cookies" ? (
         <BlockSection
           id="storage-list"
-          eyebrow="At a glance"
+          label="At a glance"
           title="Every cookie and storage item we use."
-          highlight={["Every cookie"]}
           description="Taken from the app's code. Items marked planned are not active yet and are listed so you know what is coming."
         >
           <SimpleTable

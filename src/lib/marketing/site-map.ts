@@ -1,19 +1,26 @@
 import {
+  BadgeInfo,
+  Ban,
   BarChart3,
   Bike,
   Boxes,
   Building2,
+  Briefcase,
   Bus,
+  CircleHelp,
   Code,
   DoorOpen,
   Globe,
   Handshake,
   LifeBuoy,
   MapPin,
+  Newspaper,
   Package,
   PackageSearch,
   Plane,
   Receipt,
+  ScrollText,
+  ShieldCheck,
   Ship,
   ShoppingBag,
   Store,
@@ -107,11 +114,57 @@ export const BUSINESS_PAGES: NavLink[] = [
   },
 ];
 
+/** The company itself: who JMS is, where it works and who works with it. */
+export const COMPANY_PAGES: NavLink[] = [
+  { href: "/about", label: "About JMS", description: "Who we are and how we work.", icon: BadgeInfo },
+  {
+    href: "/network",
+    label: "Network and offices",
+    description: "Every city, route and office we serve.",
+    icon: Globe,
+  },
+  { href: "/partners", label: "Partner with JMS", description: "Ways to work with our network.", icon: Handshake },
+  { href: "/partners/riders", label: "Become a rider", description: "Dispatch work in your own city.", icon: Bike },
+  {
+    href: "/partners/couriers",
+    label: "Courier and freight partners",
+    description: "Carry JMS shipments on your routes.",
+    icon: Truck,
+  },
+  { href: "/careers", label: "Careers", description: "Open roles at JMS.", icon: Briefcase },
+  { href: "/blog", label: "Blog", description: "Shipping guides and JMS news.", icon: Newspaper },
+  { href: "/contact", label: "Contact", description: "Phone, email, WhatsApp and our office.", icon: LifeBuoy },
+];
+
+export const SUPPORT_PAGES: NavLink[] = [
+  { href: "/support", label: "Help centre", description: "Guides for every step of a delivery.", icon: LifeBuoy },
+  { href: "/faq", label: "FAQ", description: "Short answers to common questions.", icon: CircleHelp },
+  { href: "/pricing", label: "How pricing works", description: "Weight, size and what you pay.", icon: Receipt },
+  {
+    href: "/legal/prohibited-items",
+    label: "Prohibited items",
+    description: "Check what we can't carry.",
+    icon: Ban,
+  },
+  {
+    href: "/legal/claims-policy",
+    label: "Claims policy",
+    description: "If something is lost or damaged.",
+    icon: ShieldCheck,
+  },
+  {
+    href: "/legal/shipping-policy",
+    label: "Shipping policy",
+    description: "Collection, delivery and returns.",
+    icon: ScrollText,
+  },
+];
+
 export type MainNavItem =
   | { kind: "link"; href: string; label: string }
   | {
       kind: "mega";
-      id: "services" | "business";
+      id: "services" | "business" | "about" | "support";
       label: string;
       href: string;
       items: NavLink[];
@@ -138,7 +191,7 @@ export const MAIN_NAV: MainNavItem[] = [
   {
     kind: "mega",
     id: "business",
-    label: "Business Solutions",
+    label: "Business",
     href: "/business",
     items: BUSINESS_PAGES,
     featured: {
@@ -148,9 +201,47 @@ export const MAIN_NAV: MainNavItem[] = [
       cta: "Open an account",
     },
   },
-  { kind: "link", href: "/network", label: "Network" },
-  { kind: "link", href: "/support", label: "Support" },
+  {
+    kind: "mega",
+    id: "about",
+    label: "About",
+    href: "/about",
+    items: COMPANY_PAGES,
+    featured: {
+      title: "Global delivery. Local connection.",
+      body: "We move goods by road, air and sea: across town, across Nigeria and around the world.",
+      href: "/about",
+      cta: "Know about us",
+    },
+  },
+  {
+    kind: "mega",
+    id: "support",
+    label: "Support",
+    href: "/support",
+    items: SUPPORT_PAGES,
+    featured: {
+      title: "Need a person?",
+      body: "Call, email or message our team. Have your tracking ID ready and we can see where your parcel is.",
+      href: "/contact",
+      cta: "Contact us",
+    },
+  },
 ];
+
+/** The menu entry a path belongs to. The closest address wins, then the menu that lists it. */
+export function currentSection(pathname: string): string | null {
+  const under = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
+  let best: { href: string; length: number } | null = null;
+  for (const item of MAIN_NAV) {
+    // A menu's own address counts for a little more than the same address listed in another.
+    const own = under(item.href) ? item.href.length + 0.5 : 0;
+    const listed = item.kind === "mega" ? item.items.filter((l) => under(l.href)).map((l) => l.href.length) : [];
+    const length = Math.max(own, ...listed);
+    if (length > (best?.length ?? 0)) best = { href: item.href, length };
+  }
+  return best?.href ?? null;
+}
 
 export const PRIMARY_CTA = { href: "/ship", label: "Book a Delivery" } as const;
 

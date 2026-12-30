@@ -56,7 +56,7 @@ export function BusinessLeadForm() {
       onSubmit={onSubmit}
       noValidate
       aria-label="Talk to the JMS business team"
-      className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-[28px] border border-slate-100 bg-white p-6 shadow-soft md:grid-cols-2 md:p-8"
+      className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-3xl border border-slate-900/15 bg-white p-6 shadow-soft md:grid-cols-2 md:p-8"
     >
       <Field label="Company name" error={err("company")} required>
         {(p) => <Input {...p} {...register("company")} autoComplete="organization" />}

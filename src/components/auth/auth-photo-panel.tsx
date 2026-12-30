@@ -8,8 +8,9 @@ import { ArrowLeft, Clock3, Handshake, Headset, ShieldCheck } from "lucide-react
 import { brand } from "@/lib/config/brand";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
+import { HorizonGround } from "@/components/marketing/horizon/arc";
 
-type Scene = { src: string; alt: string; eyebrow: string; line: string };
+type Scene = { src: string; alt: string; line: string };
 
 const SCENES: { match: (p: string) => boolean; scene: Scene }[] = [
   {
@@ -17,7 +18,6 @@ const SCENES: { match: (p: string) => boolean; scene: Scene }[] = [
     scene: {
       src: "/images/hero/warehouse-operations-in-golden-light.jpg",
       alt: "Warehouse team sorting parcels in a busy fulfilment hub",
-      eyebrow: "Business accounts",
       line: brand.lines.partner,
     },
   },
@@ -26,7 +26,6 @@ const SCENES: { match: (p: string) => boolean; scene: Scene }[] = [
     scene: {
       src: "/images/hero/golden-hour-container-port.jpg",
       alt: "Shipping containers stacked at a port at golden hour",
-      eyebrow: "Road · Air · Sea",
       line: brand.lines.global,
     },
   },
@@ -35,7 +34,6 @@ const SCENES: { match: (p: string) => boolean; scene: Scene }[] = [
     scene: {
       src: "/images/hero/golden-route-on-a-smartphone-map.jpg",
       alt: "A delivery route shown on a smartphone map",
-      eyebrow: "Live tracking",
       line: brand.lines.reach,
     },
   },
@@ -44,7 +42,6 @@ const SCENES: { match: (p: string) => boolean; scene: Scene }[] = [
     scene: {
       src: "/images/hero/warehouse-worker-scanning-package.jpg",
       alt: "Warehouse worker scanning a parcel barcode",
-      eyebrow: "Safe & Secure",
       line: brand.lines.pillars,
     },
   },
@@ -53,7 +50,6 @@ const SCENES: { match: (p: string) => boolean; scene: Scene }[] = [
 const DEFAULT_SCENE: Scene = {
   src: "/images/hero/golden-hour-package-handoff.jpg",
   alt: "A JMS courier handing a parcel to a customer",
-  eyebrow: "Local · Nationwide · International",
   line: brand.lines.connection,
 };
 
@@ -73,25 +69,24 @@ export function AuthPhotoPanel({ wide = false }: { wide?: boolean }) {
     <aside
       aria-label={`${brand.name}`}
       className={cn(
-        "relative hidden self-start overflow-hidden rounded-[28px] bg-navy-950",
-        wide
-          ? "xl:sticky xl:top-4 xl:flex xl:h-[calc(100svh-2rem)] xl:flex-col"
-          : "lg:sticky lg:top-4 lg:flex lg:h-[calc(100svh-2rem)] lg:flex-col",
+        "relative isolate hidden self-start overflow-hidden bg-navy-950",
+        wide ? "xl:sticky xl:top-0 xl:flex xl:h-svh xl:flex-col" : "lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col",
       )}
     >
-      <Image
-        key={scene.src}
-        src={scene.src}
-        alt={scene.alt}
-        fill
-        priority
-        sizes="(min-width: 1024px) 48vw, 1px"
-        className="object-cover motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,18,46,0.45)_0%,rgba(6,18,46,0)_30%,rgba(6,18,46,0.25)_55%,rgba(6,18,46,0.92)_100%)]"
-      />
+      {/* The photo ends on the horizon, like the hero on a phone. */}
+      <div key={scene.src} className="absolute inset-x-0 top-0 h-[60%] overflow-hidden">
+        <Image
+          src={scene.src}
+          alt={scene.alt}
+          fill
+          priority
+          quality={72}
+          sizes="(min-width: 1024px) 50vw, 1px"
+          className="photo-drift object-cover"
+        />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-navy-950/70 to-transparent" />
+        <HorizonGround className="h-[clamp(48px,6vw,96px)]" />
+      </div>
       <div className="relative flex items-center justify-between gap-4 p-7">
         <Link href="/" className="rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-white/40">
           <Logo tone="white" className="h-11" />
@@ -105,19 +100,14 @@ export function AuthPhotoPanel({ wide = false }: { wide?: boolean }) {
         </Link>
       </div>
       <div className="relative mt-auto flex flex-col gap-5 p-8 xl:p-10">
-        <span className="w-fit rounded-full border border-white/30 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-white/90 uppercase backdrop-blur-sm">
-          {scene.eyebrow}
-        </span>
-        <p className="max-w-[16ch] font-display text-[clamp(2.25rem,3.6vw,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em] text-white">
-          {lead} <span className="block text-gold-400">{rest.join(" ")}</span>
+        <p className="font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-[0.95] font-extrabold tracking-[-0.045em] text-gold-400">
+          {lead} <span className="block">{rest.join(" ")}</span>
         </p>
         <p className="max-w-md text-base text-white/80">{scene.line}</p>
         <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/15 pt-5 xl:grid-cols-4">
           {PILLARS.map((p) => (
             <li key={p.label} className="flex items-center gap-2 text-sm text-white/85">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-gold-400">
-                <p.icon className="size-4" aria-hidden />
-              </span>
+              <p.icon className="size-5 shrink-0 text-gold-400" aria-hidden />
               {p.label}
             </li>
           ))}

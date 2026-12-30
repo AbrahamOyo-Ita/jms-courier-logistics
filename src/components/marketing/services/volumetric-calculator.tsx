@@ -47,7 +47,7 @@ export function VolumetricCalculator({ groups }: { groups: DivisorGroup[] }) {
     : Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message]));
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-[24px] border border-slate-100 bg-white p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:p-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-3xl border border-slate-900/15 bg-white p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:p-8">
       <form
         noValidate
         aria-label="Volumetric weight calculator"

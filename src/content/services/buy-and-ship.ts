@@ -11,16 +11,13 @@ export const buyAndShip: ServiceContent = {
       "Shop from overseas online stores that don't ship to you. JMS Buy & Ship can buy on your behalf, receive your orders, consolidate them and deliver to your door, tracked all the way.",
   },
   hero: {
-    eyebrow: "Buy & Ship",
     title: "Shop from stores abroad. We'll bring it home.",
-    highlight: ["bring it home."],
     description:
       "Found something online that won't ship to you? With JMS Buy & Ship we buy it for you or receive your order, combine your parcels and deliver them to your door.",
     image: SERVICE_IMAGES.handoff,
   },
   overview: {
     title: "Overseas shopping without the stress of foreign cards and shipping.",
-    highlight: ["without the stress"],
     paragraphs: [
       "Many international stores do not accept Nigerian or Ghanaian cards, or will not ship to West Africa. Buy & Ship solves both. Send us the product link and we can buy it for you, or shop yourself and send the order to a JMS receiving address.",
       "We check each order when it arrives, combine several orders into one shipment to save on cost, handle export and import paperwork, and deliver to your door or a JMS office.",
@@ -169,7 +166,6 @@ export const buyAndShip: ServiceContent = {
   ],
   cta: {
     title: "Want to shop abroad? Be first in line.",
-    highlight: "Be first in line.",
     body: "Register your interest and we'll tell you as soon as Buy & Ship opens.",
   },
 };

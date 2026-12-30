@@ -67,7 +67,7 @@ export function ContactForm() {
       noValidate
       onSubmit={onSubmit}
       aria-label="Contact JMS"
-      className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-[28px] border border-slate-100 bg-white p-6 md:grid-cols-2 md:p-8"
+      className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-3xl border border-slate-900/15 bg-white p-6 md:grid-cols-2 md:p-8"
     >
       <Field
         label="What is it about?"
@@ -134,7 +134,10 @@ export function ContactForm() {
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between">
         <p className="text-xs text-slate-600">
           We use your details only to reply. See our{" "}
-          <Link href="/legal/privacy" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+          <Link
+            href="/legal/privacy"
+            className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+          >
             privacy policy
           </Link>
           .

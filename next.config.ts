@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_BUILD_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   reactStrictMode: true,
   poweredByHeader: false,
+  // Printed labels read the logo from disk (server/documents/labels.tsx).
+  outputFileTracingIncludes: { "/api/**/*": ["./public/brand/jms-logo.png"] },
   experimental: {
     // `radix-ui` is a barrel of every primitive; without this, one <Slot> pulls them all
     // into the client bundle.

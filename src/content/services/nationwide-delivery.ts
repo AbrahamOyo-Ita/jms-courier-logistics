@@ -11,16 +11,13 @@ export const nationwideDelivery: ServiceContent = {
       "Send parcels between cities across Nigeria with JMS Nationwide Delivery. Express or Standard, door to door, with one tracking ID and proof of delivery.",
   },
   hero: {
-    eyebrow: "Nationwide Delivery",
     title: "From one city to another, door to door across Nigeria.",
-    highlight: ["across Nigeria."],
     description:
       "JMS Nationwide Delivery moves documents and parcels between Nigerian cities. Pick Express or Standard, then track every hub scan until it reaches the door.",
     image: SERVICE_IMAGES.vanCourier,
   },
   overview: {
     title: "One booking, one tracking ID, any city on our network.",
-    highlight: ["one tracking ID"],
     paragraphs: [
       "Nationwide Delivery connects the Nigerian cities on our network. A rider collects from the sender, the parcel is sorted at a hub, travels by road or air with an approved partner, and a rider delivers at the other end.",
       "Express gives priority handling on the fastest available service. Standard moves by road and is the most economical choice for everyday parcels.",
@@ -153,7 +150,7 @@ export const nationwideDelivery: ServiceContent = {
     {
       question: "Which cities can I send to?",
       answer:
-        "Every Nigerian city listed on this page can send to every other. See the network page for the full map. If your city is missing, register your interest.",
+        "Any city or town in Nigeria: we deliver in all 36 states and Abuja. The cities listed on this page can be priced and booked online. For anywhere else, ask us and we'll price it for you.",
     },
     {
       question: "What is the difference between Express and Standard?",
@@ -172,7 +169,6 @@ export const nationwideDelivery: ServiceContent = {
   ],
   cta: {
     title: "Sending to another state? We'll get it there.",
-    highlight: "We'll get it there.",
     body: "Compare Express and Standard for your route, then book in minutes.",
   },
 };

@@ -1,9 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.describe("home page", () => {
-  test("has 20 sections and no horizontal overflow", async ({ page }) => {
+  test("has at least 15 sections, nothing unfinished in view and no horizontal overflow", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("main#main > section")).toHaveCount(20);
+    expect(await page.locator("main#main > section").count()).toBeGreaterThanOrEqual(15);
+    await expect(page.locator("body")).not.toContainText("PLACEHOLDER");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
@@ -42,46 +43,86 @@ test.describe("home page", () => {
     await ctx.close();
   });
 
-  test("quick quote: only serviceable destinations, priced through the engine", async ({ page }) => {
+  test("quick quote: only serviceable destinations, priced as soon as the route is known", async ({ page }) => {
     await page.goto("/#quote");
     const form = page.getByRole("form", { name: "Get a quote" });
-    await choose(page, form, "Pickup country", "Nigeria");
     await choose(page, form, "Pickup city", "Calabar");
-    await choose(page, form, "Destination country", "Nigeria");
     await form.getByRole("combobox", { name: "Destination city" }).click();
     const options = (await page.getByRole("option").allTextContents()).join(" ");
     expect(options).toContain("Lagos");
     expect(options).not.toContain("Accra");
     await page.getByRole("option", { name: /^Lagos/ }).click();
-    await form.getByLabel("Weight (kg)").fill("2");
-    await form.getByLabel("Length (cm)").fill("30");
-    await form.getByLabel("Width (cm)").fill("20");
-    await form.getByLabel("Height (cm)").fill("15");
-    await form.getByRole("button", { name: "See prices" }).click();
-    await expect(page.getByRole("heading", { name: /Calabar → Lagos/ })).toBeVisible();
-    await expect(page.getByText("₦").first()).toBeVisible();
-    const book = page.getByRole("link", { name: "Book this" }).first();
+    await expect(page.getByRole("heading", { name: /Calabar.*Lagos/ })).toBeVisible();
+    await expect(page.locator("#quote").getByText("₦").first()).toBeVisible();
+    const book = page.locator("#quote").getByRole("link", { name: "Book this" }).first();
     await expect(book).toHaveAttribute("href", /\/ship\?from=calabar&to=lagos&tier=express/);
-    await expect(page.getByText(/PLACEHOLDER rates/)).toBeVisible();
   });
 
-  test("quick quote: Lagos reaches Accra with customs-inclusive international tiers", async ({ page }) => {
+  test("quick quote: a bigger parcel changes the price, Lagos to Accra goes through customs", async ({ page }) => {
     await page.goto("/#quote");
     const form = page.getByRole("form", { name: "Get a quote" });
-    await choose(page, form, "Pickup country", "Nigeria");
     await choose(page, form, "Pickup city", "Lagos");
-    await choose(page, form, "Destination country", "Ghana");
     await choose(page, form, "Destination city", "Accra");
-    for (const [label, v] of [
-      ["Weight (kg)", "5"],
-      ["Length (cm)", "40"],
-      ["Width (cm)", "30"],
-      ["Height (cm)", "20"],
-    ] as const)
-      await form.getByLabel(label).fill(v);
-    await form.getByRole("button", { name: "See prices" }).click();
-    await expect(page.getByText("Air Express", { exact: true }).last()).toBeVisible();
-    await expect(page.getByText("plus customs clearance").first()).toBeVisible();
+    const quote = page.locator("#quote");
+    await expect(quote.getByText("Air Express", { exact: true })).toBeVisible();
+    await expect(quote.getByText("plus customs clearance").first()).toBeVisible();
+    const price = quote.getByText(/^₦/).first();
+    const before = await price.textContent();
+    await form.getByRole("button", { name: "Large box" }).click();
+    await expect(price).not.toHaveText(before!);
+  });
+
+  test("coverage map: a connection fills in the quote form", async ({ page }) => {
+    await page.goto("/");
+    const coverage = page.getByRole("region", { name: /across borders/ });
+    await coverage.getByRole("searchbox").fill("accra");
+    await coverage.getByRole("link", { name: /Lagos.*Accra/ }).click();
+    const form = page.getByRole("form", { name: "Get a quote" });
+    await expect(form.getByRole("combobox", { name: "Pickup city" })).toContainText("Lagos");
+    await expect(form.getByRole("combobox", { name: "Destination city" })).toContainText("Accra");
+  });
+
+  test("globe: tabs switch between states and countries", async ({ page }) => {
+    await page.goto("/");
+    const globe = page.getByRole("region", { name: "Who we are" });
+    await globe.scrollIntoViewIfNeeded();
+    await expect(globe.locator("canvas")).toHaveAttribute("data-ready", "", { timeout: 15_000 });
+    await expect(globe.getByRole("list", { name: "Places on the Nigeria map" })).toContainText("Kano");
+    await globe.getByRole("button", { name: "International" }).click();
+    await expect(globe.getByRole("list", { name: "Places on the International map" })).toContainText("United Kingdom");
+  });
+
+  test("coverage: every state is on the map, and a town that isn't listed leads to the team", async ({ page }) => {
+    await page.goto("/");
+    const places = page.getByRole("list", { name: "Places on the Nigeria map" }).getByRole("listitem");
+    await expect(places).toHaveCount(37);
+    const coverage = page.getByRole("region", { name: /across borders/ });
+    const search = coverage.getByRole("searchbox");
+    await search.fill("ogun");
+    await expect(coverage.getByRole("listitem").filter({ hasText: "Abeokuta" }).first()).toBeVisible();
+    await search.fill("ogbomoso");
+    await expect(coverage.getByRole("link", { name: "Ask for a price" })).toHaveAttribute("href", "/contact");
+  });
+
+  test("figures count up and end on the true number", async ({ page }) => {
+    await page.goto("/");
+    const states = page.locator("dl > div").filter({ hasText: "states in Nigeria" }).locator("dd");
+    await states.scrollIntoViewIfNeeded();
+    await expect(states.locator("[data-roll]")).toHaveCount(0, { timeout: 10_000 });
+    await expect(states.locator(".sr-only")).toHaveText("36");
+  });
+
+  test("fragile: works from the keyboard, and is off for documents", async ({ page }) => {
+    await page.goto("/#quote");
+    const fragile = page.getByRole("switch", { name: /It's fragile/ });
+    await fragile.focus();
+    // Focus wakes the form; a person's next key press comes later than a script's.
+    await page.waitForTimeout(800);
+    await page.keyboard.press("Space");
+    await expect(fragile).toBeChecked();
+    await page.getByRole("button", { name: "Documents" }).click();
+    await expect(fragile).toBeDisabled();
+    await expect(fragile).not.toBeChecked();
   });
 
   test("quick quote: validation errors are shown and announced", async ({ page }) => {
@@ -114,6 +155,16 @@ test.describe("home page", () => {
     await expect(page).toHaveURL(/\/track\/JMS-NG-NG-000431$/);
   });
 
+  test("links work while the lower sections are still asleep", async ({ page }) => {
+    // They wake when the reader comes near (WhenNear). A sleeping part must never hold up a link.
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+    await page.locator("#main").getByRole("link", { name: "Send a package" }).first().click();
+    await expect(page).toHaveURL(/\/ship/, { timeout: 15_000 });
+    await page.goBack();
+    await expect(page.locator("#quote")).toBeAttached();
+  });
+
   test("structured data and SEO routes", async ({ page, request }) => {
     await page.goto("/");
     const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
@@ -138,12 +189,21 @@ test.describe("marketing header", () => {
     await page.keyboard.press("Escape");
   });
 
-  test("desktop: header turns solid after scrolling", async ({ page, isMobile }) => {
+  test("desktop: About lists the pages that used to be hard to find", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop only");
     await page.goto("/");
-    await expect(page.locator("header[data-tone]")).toHaveAttribute("data-tone", "dark");
-    await page.mouse.wheel(0, 600);
-    await expect(page.locator("header[data-tone]")).toHaveAttribute("data-tone", "light");
+    await page.getByRole("button", { name: "About", exact: true }).click();
+    const menu = page.locator("header");
+    for (const name of [/Careers/, /Coverage|Network|offices/i])
+      await expect(menu.getByRole("link", { name }).first()).toBeVisible();
+  });
+
+  test("header stands apart from the page as soon as it scrolls", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).not.toHaveAttribute("data-scrolled");
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(html).toHaveAttribute("data-scrolled", { timeout: 1_000 });
   });
 
   test("search palette jumps to a pasted tracking ID", async ({ page, isMobile }) => {

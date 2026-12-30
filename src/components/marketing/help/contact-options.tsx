@@ -69,15 +69,14 @@ export function ContactOptions({
     <BlockSection
       id={id}
       tone={tone}
-      eyebrow="Contact support"
+      label="Contact support"
       title={title}
-      highlight={["real person"]}
       description="Can't find the answer? Reach the JMS support team the way that suits you. Have your tracking ID ready so we can help faster."
     >
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 xl:grid-cols-5">
         {contactOptions().map((o) => (
-          <li key={o.title} className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
-            <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+          <li key={o.title} className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
+            <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
               <o.icon aria-hidden className="size-6" />
             </span>
             <h3 className="font-display text-lg font-bold text-slate-900">{o.title}</h3>

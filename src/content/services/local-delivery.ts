@@ -11,16 +11,13 @@ export const localDelivery: ServiceContent = {
       "Send parcels and documents across town with JMS Local Delivery. Verified dispatch riders, live tracking while your rider is on the move and proof of delivery on every drop.",
   },
   hero: {
-    eyebrow: "Local Delivery",
     title: "Across town, on time, every time.",
-    highlight: ["on time"],
     description:
       "JMS Local Delivery sends documents and parcels within the same city using verified dispatch riders. Book in minutes, follow your rider on the map and get proof of delivery.",
     image: SERVICE_IMAGES.rider,
   },
   overview: {
     title: "A dispatch rider you can trust, booked in minutes.",
-    highlight: ["you can trust"],
     paragraphs: [
       "Local Delivery is for anything that needs to get across town: an order for a customer, documents for the bank, a spare key, lunch for the office or goods from the market to your shop.",
       "Every rider is approved by JMS staff after checks on their ID, licence and vehicle papers. You see your rider's progress on the map while they are on the job, and the receiver confirms delivery with a one-time code.",
@@ -173,7 +170,6 @@ export const localDelivery: ServiceContent = {
   ],
   cta: {
     title: "Sending across town? A rider is ready.",
-    highlight: "A rider is ready.",
     body: "Get a local delivery price, book and follow your rider on the map.",
   },
 };
