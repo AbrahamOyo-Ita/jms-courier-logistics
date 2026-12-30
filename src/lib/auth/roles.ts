@@ -56,6 +56,16 @@ export const TRANSPORT_STAFF_ROLES = [
   "air_transport_manager",
 ] as const satisfies readonly Role[];
 
+/** Staff who handle parcels, and so print shipping tickets (/admin/labels). */
+export const LABEL_ROLES = [
+  "super_admin",
+  "country_admin",
+  "office_manager",
+  "operations_manager",
+  "logistics_manager",
+  "dispatch_officer",
+] as const satisfies readonly Role[];
+
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export type PortalId = "app" | "biz" | "rider" | "partner" | "driver" | "operator" | "admin";

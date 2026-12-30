@@ -103,6 +103,10 @@ export async function dataReadiness(): Promise<DataCheck[]> {
       const n = await count("compliance_settings", ["is_placeholder", true]);
       return { ok: n === 0, detail: n ? `${plural(n, "currency", "currencies")} still on the placeholder threshold.` : "Confirmed." };
     }),
+    check({ id: "counter-payments", label: "Counter payment methods confirmed", href: "/admin/settings/compliance" }, async () => {
+      const n = await count("counter_payment_methods", ["is_placeholder", true]);
+      return { ok: n === 0, detail: n ? "Counters accept cash, transfer and POS until a super admin confirms which ones JMS allows." : "Confirmed." };
+    }),
     check({ id: "prohibited", label: "Prohibited items list reviewed", href: "/admin/settings/prohibited-items" }, async () => {
       const n = await count("prohibited_items", ["placeholder", true]);
       return { ok: n === 0, detail: n ? `${plural(n, "category", "categories")} still marked draft.` : "Reviewed." };

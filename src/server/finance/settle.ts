@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isCounterMethod } from "@/lib/payments/counter";
 import { adminDb } from "@/server/db";
 import { createProviderRefund, fetchProviderRefund } from "@/server/payments/refunds";
 
@@ -24,9 +25,11 @@ export async function executeRefund(refundId: string): Promise<SettleResult> {
   if (refund.status !== "requested") return { ok: false, message: `This refund is already ${refund.status}.` };
   const { data: payment } = await db.from("payments")
     .select("provider,reference,provider_transaction_id,status").eq("id", refund.payment_id).single();
+  if (payment && payment.status !== "verified") return { ok: false, message: "The original payment is not in a refundable state." };
+  // Taken by hand at a counter, so handed back by hand: approving records that it was.
+  if (isCounterMethod(payment?.provider)) return applyRefundState(refund.id, "", "completed");
   if (!payment || (payment.provider !== "paystack" && payment.provider !== "flutterwave"))
     return { ok: false, message: "This payment was not made by card or bank, so it must be settled manually." };
-  if (payment.status !== "verified") return { ok: false, message: "The original payment is not in a refundable state." };
 
   // Claim it. If another request got here first, nothing is updated and we stop.
   const { data: claimed } = await db.from("refunds").update({ status: "processing", updated_at: new Date().toISOString() })

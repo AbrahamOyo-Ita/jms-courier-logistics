@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
 import { formatMoney } from "@/lib/pricing/engine";
+import { isRefundable } from "@/lib/payments/counter";
 import { createRefund } from "@/server/actions/admin-finance";
 
 type Currency = "NGN" | "GHS";
@@ -16,7 +17,7 @@ export function ShipmentRefund({ shipmentId, availableMinor, currency, provider 
   const router = useRouter();
   const [pending, start] = React.useTransition();
   const [message, setMessage] = React.useState<{ ok: boolean; text: string } | null>(null);
-  const card = provider === "paystack" || provider === "flutterwave";
+  const refundable = isRefundable(provider);
 
   function submit(form: FormData) {
     const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(form.get("amount") ?? "").replace(/,/g, "").trim());
@@ -38,7 +39,7 @@ export function ShipmentRefund({ shipmentId, availableMinor, currency, provider 
           <p className="text-sm text-muted-foreground">Left to refund: <strong className="font-mono">{formatMoney(availableMinor, currency)}</strong>. To cancel the shipment, record a “cancelled” event with the reason, then refund here.</p>
         </div>
       </div>
-      {!card ? <p className="mt-4 text-sm text-muted-foreground">This booking was not paid by card or bank transfer, so it is settled outside the provider.</p>
+      {!refundable ? <p className="mt-4 text-sm text-muted-foreground">This booking was not paid by card or bank transfer, so it is settled outside the provider.</p>
         : availableMinor <= 0 ? <p className="mt-4 text-sm text-muted-foreground">The payment has been fully refunded.</p>
         : <form action={submit} className="mt-4 grid gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
             <label className="text-sm font-medium">Amount ({currency})

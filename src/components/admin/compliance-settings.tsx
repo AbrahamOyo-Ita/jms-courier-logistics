@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { COUNTER_METHOD_META, COUNTER_METHODS, type CounterMethod } from "@/lib/payments/counter";
+import { updateCounterMethods } from "@/server/actions/admin-walk-in";
 import { updateBuyShipFeeRule, updateKycThreshold } from "@/server/actions/admin-buy-ship";
 
 const control = "mt-1 h-10 w-full rounded-xl border bg-background px-3 text-sm";
@@ -55,6 +57,23 @@ export function ThresholdForm({ currency, thresholdMinor, placeholder }: { curre
       <label className="block text-sm font-medium">Identity check above declared value ({currency})<input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className={control} /></label>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-4" />Confirmed by JMS compliance</label>
       <button disabled={pending} className="h-10 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white disabled:opacity-60">Save {currency} threshold</button>
+      {msg ? <p role="status" className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p> : null}
+    </form>
+  );
+}
+
+export function CounterMethodsForm({ accepted }: { accepted: CounterMethod[] }) {
+  const { pending, msg, save } = useSave();
+  const [chosen, setChosen] = React.useState(accepted);
+  return (
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(() => updateCounterMethods(chosen)); }}>
+      {COUNTER_METHODS.map((m) => (
+        <label key={m} className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={chosen.includes(m)} onChange={(e) => setChosen(e.target.checked ? [...chosen, m] : chosen.filter((x) => x !== m))} className="size-4" />
+          {COUNTER_METHOD_META[m].label}
+        </label>
+      ))}
+      <button disabled={pending} className="h-10 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white disabled:opacity-60">Save counter payments</button>
       {msg ? <p role="status" className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p> : null}
     </form>
   );

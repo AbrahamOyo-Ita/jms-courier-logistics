@@ -73,7 +73,7 @@ export async function notify(eventId: string): Promise<{ complete: boolean; atte
     .in("id", [s.origin_city_id, s.destination_city_id]);
   const city = (id: unknown) => cities?.find((c) => c.id === id)?.name as string | undefined;
   const [from, to] = [city(s.origin_city_id), city(s.destination_city_id)];
-  const email = (guest: boolean) =>
+  const email = (guest?: "sender" | "receiver") =>
     trackingEmail({
       status,
       title,
@@ -130,7 +130,7 @@ export async function notify(eventId: string): Promise<{ complete: boolean; atte
     }
     if (preference.shipment_updates.email && userEmail && !sent.has(`email:${userEmail}`)) {
       attempts++;
-      if (await sendEmail(userEmail, email(false), `track/${eventId}/${userEmail}`)) await record("email", userEmail);
+      if (await sendEmail(userEmail, email(), `track/${eventId}/${userEmail}`)) await record("email", userEmail);
       else failures++;
     }
     if (preference.shipment_updates.push) {
@@ -162,18 +162,20 @@ export async function notify(eventId: string): Promise<{ complete: boolean; atte
     }
   }
 
-  // Receivers without an account still receive the public tracking link.
-  if (!s.receiver_user_id) {
-    const receiverPhone = phone(s.receiver_phone);
-    const receiverEmail = emailAddress(s.receiver_email);
-    if (receiverPhone && !sent.has(`sms:${receiverPhone}`)) {
+  // Receivers, and senders who booked at a counter, may have no account. They still receive
+  // the public tracking link.
+  for (const guest of ["receiver", "sender"] as const) {
+    if (s[`${guest}_user_id`]) continue;
+    const guestPhone = phone(s[`${guest}_phone`]);
+    const guestEmail = emailAddress(s[`${guest}_email`]);
+    if (guestPhone && !sent.has(`sms:${guestPhone}`)) {
       attempts++;
-      if ((await sendSms(receiverPhone, message)).ok) await record("sms", receiverPhone);
+      if ((await sendSms(guestPhone, message)).ok) await record("sms", guestPhone);
       else failures++;
     }
-    if (receiverEmail && !sent.has(`email:${receiverEmail}`)) {
+    if (guestEmail && !sent.has(`email:${guestEmail}`)) {
       attempts++;
-      if (await sendEmail(receiverEmail, email(true), `track/${eventId}/${receiverEmail}`)) await record("email", receiverEmail);
+      if (await sendEmail(guestEmail, email(guest), `track/${eventId}/${guestEmail}`)) await record("email", guestEmail);
       else failures++;
     }
   }

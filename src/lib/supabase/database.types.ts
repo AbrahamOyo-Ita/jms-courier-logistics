@@ -445,6 +445,7 @@ export type Database = {
         Row: {
           amount_minor: number
           checkout_url: string | null
+          collected_by: string | null
           created_at: string
           currency: string
           id: string
@@ -456,12 +457,13 @@ export type Database = {
           shipment_id: string
           status: string
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
           amount_minor: number
           checkout_url?: string | null
+          collected_by?: string | null
           created_at?: string
           currency: string
           id?: string
@@ -473,11 +475,12 @@ export type Database = {
           shipment_id: string
           status?: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           amount_minor?: number
           checkout_url?: string | null
+          collected_by?: string | null
           created_at?: string
           currency?: string
           id?: string
@@ -489,7 +492,7 @@ export type Database = {
           shipment_id?: string
           status?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -1193,6 +1196,31 @@ export type Database = {
           routed_to?: string
           topic?: string
           tracking_id?: string | null
+        }
+        Relationships: []
+      }
+      counter_payment_methods: {
+        Row: {
+          is_enabled: boolean
+          is_placeholder: boolean
+          method: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          is_enabled?: boolean
+          is_placeholder?: boolean
+          method: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          is_enabled?: boolean
+          is_placeholder?: boolean
+          method?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -1969,6 +1997,28 @@ export type Database = {
           id?: string
           kind?: string
           reference?: string
+        }
+        Relationships: []
+      }
+      live_map_settings: {
+        Row: {
+          config: NonNullable<Json>
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          config: NonNullable<Json>
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          config?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -3036,6 +3086,7 @@ export type Database = {
       payments: {
         Row: {
           amount_minor: number
+          collected_by: string | null
           created_at: string
           credit_invoice_id: string | null
           currency: string
@@ -3048,12 +3099,13 @@ export type Database = {
           shipment_id: string | null
           status: string
           updated_at: string
-          user_id: string
+          user_id: string | null
           verified_at: string | null
         }
         ComputedFields: never
         Insert: {
           amount_minor: number
+          collected_by?: string | null
           created_at?: string
           credit_invoice_id?: string | null
           currency: string
@@ -3066,11 +3118,12 @@ export type Database = {
           shipment_id?: string | null
           status?: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
           verified_at?: string | null
         }
         Update: {
           amount_minor?: number
+          collected_by?: string | null
           created_at?: string
           credit_invoice_id?: string | null
           currency?: string
@@ -3083,7 +3136,7 @@ export type Database = {
           shipment_id?: string | null
           status?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
           verified_at?: string | null
         }
         Relationships: [
@@ -3359,7 +3412,8 @@ export type Database = {
           organization_id: string | null
           rate_card_id: string
           route_id: string
-          user_id: string
+          staff_id: string | null
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -3373,7 +3427,8 @@ export type Database = {
           organization_id?: string | null
           rate_card_id: string
           route_id: string
-          user_id: string
+          staff_id?: string | null
+          user_id?: string | null
         }
         Update: {
           amount_minor?: number
@@ -3386,7 +3441,8 @@ export type Database = {
           organization_id?: string | null
           rate_card_id?: string
           route_id?: string
-          user_id?: string
+          staff_id?: string | null
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -4239,7 +4295,9 @@ export type Database = {
           receiver_phone: string | null
           receiver_user_id: string | null
           route_id: string | null
-          sender_user_id: string
+          sender_email: string | null
+          sender_phone: string | null
+          sender_user_id: string | null
           status: string
           tracking_id: string
           updated_at: string
@@ -4269,7 +4327,9 @@ export type Database = {
           receiver_phone?: string | null
           receiver_user_id?: string | null
           route_id?: string | null
-          sender_user_id: string
+          sender_email?: string | null
+          sender_phone?: string | null
+          sender_user_id?: string | null
           status?: string
           tracking_id: string
           updated_at?: string
@@ -4298,7 +4358,9 @@ export type Database = {
           receiver_phone?: string | null
           receiver_user_id?: string | null
           route_id?: string | null
-          sender_user_id?: string
+          sender_email?: string | null
+          sender_phone?: string | null
+          sender_user_id?: string | null
           status?: string
           tracking_id?: string
           updated_at?: string
@@ -6560,6 +6622,16 @@ export type Database = {
         Args: { p_actor: string; p_reference: string; p_trip: string }
         Returns: Json
       }
+      book_quote_at_counter: {
+        Args: {
+          p_method: string
+          p_quote_id: string
+          p_receipt: string
+          p_request_id: string
+          p_staff: string
+        }
+        Returns: string
+      }
       book_quotes_on_account: {
         Args: {
           p_batch_id: string
@@ -6598,6 +6670,15 @@ export type Database = {
       cancellation_fee_bps: {
         Args: { p_hours_left: number; p_policy: Json }
         Returns: number
+      }
+      collect_balance_at_counter: {
+        Args: {
+          p_charge_id: string
+          p_method: string
+          p_receipt: string
+          p_staff: string
+        }
+        Returns: boolean
       }
       complete_refund: {
         Args: { p_provider_refund_id: string; p_refund_id: string }

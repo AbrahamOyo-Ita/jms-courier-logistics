@@ -47,7 +47,7 @@ export function HubChecks({ shipmentId, parcels }: { shipmentId: string; parcels
 function settlementMessage(r:{settlement:"charge"|"refund"|"manual"|"none"|"failed";settlementAmountMinor:number;currency:"NGN"|"GHS"}){
   const amount=formatMoney(r.settlementAmountMinor,r.currency);
   switch(r.settlement){
-    case "charge": return `Measurement recorded. The customer now owes ${amount}; a balance payment request is on their shipment page.`;
+    case "charge": return `Measurement recorded. The customer now owes ${amount}; a balance payment request is on their shipment page. If they booked at the counter, finance records the payment under Refunds.`;
     case "refund": return `Measurement recorded. A refund of ${amount} is waiting for finance approval.`;
     case "manual": return `Measurement recorded. ${amount} is owed back to the customer; finance must settle it manually (no card payment to refund).`;
     case "none": return "Measurement recorded. Nothing further to pay or refund.";

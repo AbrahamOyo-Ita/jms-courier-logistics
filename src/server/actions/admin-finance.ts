@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { parseProviderExport, reconcile, exportPeriod, type JmsRecord, type ReconcileIssue } from "@/lib/finance/reconcile";
+import { COUNTER_METHODS, isRefundable, MAX_RECEIPT } from "@/lib/payments/counter";
 import { requireStaffActor } from "@/lib/security/server/staff-guard";
 import { adminDb } from "@/server/db";
 import { executeRefund, refreshRefund } from "@/server/finance/settle";
+import { counterProblem } from "@/server/payments/counter";
 import { recordAudit } from "@/server/security/audit";
 
 /**
@@ -131,6 +133,27 @@ export async function waiveBalanceCharge(input: unknown): Promise<Result> {
   return { ok: true, message: "Balance waived." };
 }
 
+/** A walk-in customer has no account to pay from, so staff take the balance and record it. */
+export async function collectBalanceCharge(input: unknown): Promise<Result> {
+  const parsed = z.object({ chargeId: z.uuid(), method: z.enum(COUNTER_METHODS), receipt: z.string().trim().max(MAX_RECEIPT) }).safeParse(input);
+  if (!parsed.success) return fail("Choose how the customer paid.");
+  const access = await requireStaffActor(FINANCE);
+  if (!access.ok) return fail("Finance access required.");
+  const db = adminDb();
+  const { chargeId, method, receipt } = parsed.data;
+  const { data: before } = await db.from("balance_charges").select("*").eq("id", chargeId).maybeSingle();
+  if (!before || before.user_id) return fail("This customer pays the balance from their JMS account.");
+  const { data: paid, error } = await db.rpc("collect_balance_at_counter", {
+    p_charge_id: chargeId, p_method: method, p_receipt: receipt, p_staff: access.actor.id });
+  if (error) return fail(counterProblem(error));
+  if (!paid) return fail("Only an unpaid balance can be collected.");
+  const { data: after } = await db.from("balance_charges").select("*").eq("id", chargeId).maybeSingle();
+  await recordAudit({ actorId: access.actor.id, actorRoles: access.actor.roles, action: "balance_charge_collected",
+    entityType: "balance_charge", entityId: chargeId, before, after });
+  refresh();
+  return { ok: true, message: "Payment recorded." };
+}
+
 // ---------------------------------------------------------------------------------------
 // Claim payouts
 // ---------------------------------------------------------------------------------------
@@ -159,7 +182,7 @@ export async function payClaim(input: unknown): Promise<Result> {
     const { data: payment } = await db.from("payments").select("id").eq("shipment_id", claim.shipment_id).maybeSingle();
     if (!payment) return fail("The shipment has no card or bank payment. Pay the claim to the customer's wallet instead.");
     const state = await refundable(payment.id);
-    if (!state || state.payment.status !== "verified" || !["paystack", "flutterwave"].includes(state.payment.provider))
+    if (!state || state.payment.status !== "verified" || !isRefundable(state.payment.provider))
       return fail("The original payment cannot be refunded. Pay to the wallet instead.");
     if (state.payment.currency !== claim.currency) return fail("The claim currency differs from the payment currency.");
     if (amount > state.available) return fail("The approved amount is more than what is left on the original payment. Pay to the wallet instead.");
