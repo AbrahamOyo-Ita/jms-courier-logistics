@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { brand, siteUrl } from "@/lib/config/brand";
-import { socialLinks } from "@/lib/marketing/site-map";
 import { transitWindowByTier, type NetworkSnapshot } from "@/lib/network/serviceability";
 import { quoteFormOptions } from "@/lib/quotes/form-options";
-import { localBusinessJsonLd, organizationJsonLd } from "@/lib/seo/json-ld";
+import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
 import {
   getFaqs,
   getHeroSlides,
@@ -17,6 +16,7 @@ import {
 import { getLiveMap, getNetwork, getOffices } from "@/server/network/repository";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Section } from "@/components/marketing/section";
+import { Part } from "@/components/marketing/page/part";
 import { WhenNear } from "@/components/marketing/when-near";
 import { CoverageSection } from "@/components/marketing/home/coverage-section";
 import { HeroSlideshow } from "@/components/marketing/home/hero/hero-slideshow";
@@ -33,25 +33,33 @@ import {
   Testimonials,
   WhyJms,
 } from "@/components/marketing/home/trust-sections";
+import { seoText, withText } from "@/server/content/page-text";
+import { getSocialLinks } from "@/server/content/settings";
 
 /** CMS content is refreshed at most every 5 minutes; the page itself is static. */
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: { absolute: `${brand.name} | ${brand.tagline}` },
-  description:
-    "Global logistics by road, air and sea: local delivery, nationwide parcel delivery across Nigeria, and international shipping. Get an instant quote and track every step.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: "/",
-    title: `${brand.name}: ${brand.tagline}`,
-    description: brand.lines.reach,
-    siteName: brand.name,
-    locale: "en_NG",
-  },
-  twitter: { card: "summary_large_image" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = await seoText("home", {
+    title: `${brand.name}: delivery in Nigeria and abroad`,
+    description:
+      "Send parcels and cargo by road, air and sea: across town, across Nigeria and abroad. Get an instant quote, book online and track every step.",
+  });
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      url: "/",
+      title: `${brand.name}: ${brand.tagline}`,
+      description: brand.lines.reach,
+      siteName: brand.name,
+      locale: "en_NG",
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 /** Local delivery window: routes that start and end in the same city. */
 function localWindow(net: NetworkSnapshot): TierWindow {
@@ -64,8 +72,8 @@ function localWindow(net: NetworkSnapshot): TierWindow {
   };
 }
 
-export default async function HomePage() {
-  const [slides, logos, stats, testimonials, faqs, posts, net, offices, map] = await Promise.all([
+async function HomePage() {
+  const [slides, logos, stats, testimonials, faqs, posts, net, offices, map, socials] = await Promise.all([
     getHeroSlides(),
     getPartnerLogos(),
     getStats(),
@@ -75,6 +83,7 @@ export default async function HomePage() {
     getNetwork(),
     getOffices(),
     getLiveMap(),
+    getSocialLinks(),
   ]);
   const windows = transitWindowByTier(net);
   const url = siteUrl();
@@ -85,9 +94,10 @@ export default async function HomePage() {
         data={[
           organizationJsonLd(
             url,
-            socialLinks().map((s) => s.href),
+            socials.map((s) => s.href),
           ),
           localBusinessJsonLd(url),
+          webSiteJsonLd(url),
         ]}
       />
 
@@ -98,17 +108,17 @@ export default async function HomePage() {
       {/* 1 */}
       <HeroSlideshow slides={slides} />
       {/* 2 */}
-      <Suspense>
+      <Part first>
         <Statement model={map} />
-      </Suspense>
+      </Part>
       {/* 3 */}
-      <Suspense>
+      <Part>
         <LogoMarquee logos={logos} />
-      </Suspense>
+      </Part>
       {/* 4 */}
-      <Suspense>
+      <Part>
         <ThreeWays stat={stats[0]} model={map} />
-      </Suspense>
+      </Part>
       {/* 5 */}
       <WhenNear section="quote">
         <Section id="quote" labelledBy="quote-heading" tone="blue" className="scroll-mt-14 md:py-24 lg:pt-28">
@@ -130,16 +140,12 @@ export default async function HomePage() {
         </Section>
       </WhenNear>
       {/* 6 */}
-      <Suspense>
+      <Part>
         <PromiseBand />
-      </Suspense>
+      </Part>
       {/* 7 */}
       <WhenNear section="services-heading">
-        <Section
-          labelledBy="services-heading"
-          tone="dark"
-          className="overflow-x-clip md:py-24 lg:pt-28 lg:pb-20"
-        >
+        <Section labelledBy="services-heading" tone="dark" className="overflow-x-clip md:py-24 lg:pt-28 lg:pb-20">
           <Suspense>
             <ServicesIndex
               heading={
@@ -214,3 +220,5 @@ export default async function HomePage() {
     </main>
   );
 }
+
+export default withText("home", HomePage);

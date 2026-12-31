@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   BarChart3,
@@ -21,13 +20,12 @@ import {
 } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { formatKg, formatMoney } from "@/lib/pricing/engine";
 import { formatTransit, routesBetween } from "@/lib/network/serviceability";
 import { TIER_META } from "@/lib/network/types";
 import { getNetwork } from "@/server/network/repository";
 import { quoteShipment } from "@/server/quotes/quote-service";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -43,16 +41,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { BusinessLeadForm } from "@/components/marketing/business/lead-form";
 import { DashboardMock } from "@/components/marketing/business/dashboard-mock";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Business shipping",
-  eyebrow: "JMS for business",
-  path: "/business",
-  description:
-    "Shipping for online stores, SMEs and enterprises: bulk booking, a business wallet and credit, analytics, an API and a dedicated account manager. Road, air and sea, across Nigeria and abroad.",
-});
+export const generateMetadata = () =>
+  pageSeo("business", {
+    title: "Business shipping: bulk delivery for companies",
+    eyebrow: "JMS for business",
+    path: "/business",
+    description:
+      "Shipping for online stores, SMEs and enterprises: bulk booking, a business wallet and credit, analytics and an API. By road, air and sea.",
+  });
 
 const PROBLEMS = [
   {
@@ -224,7 +224,7 @@ const SCENARIO_PARCEL = {
   parcelType: "parcel",
 } as const;
 
-export default async function BusinessPage() {
+async function BusinessPage() {
   const net = await getNetwork();
   const routes = routesBetween(net, "accra", "lagos");
   const quote = routes.length
@@ -251,7 +251,7 @@ export default async function BusinessPage() {
       />
 
       {/* 2. Problems we solve */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="problems"
           tone="white"
@@ -261,10 +261,10 @@ export default async function BusinessPage() {
           columns={4}
           items={PROBLEMS}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Solutions */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="solutions"
           label="What you get"
@@ -277,10 +277,10 @@ export default async function BusinessPage() {
             </Callout>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 4. Example scenario */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="scenario"
           tone="white"
@@ -371,10 +371,10 @@ export default async function BusinessPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Dashboard */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="dashboard"
           label="Your dashboard"
@@ -393,10 +393,10 @@ export default async function BusinessPage() {
           ]}
           aside={<DashboardMock />}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Integrations */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="integrations"
           tone="dark"
@@ -414,10 +414,10 @@ export default async function BusinessPage() {
             </div>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Pricing tiers */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="pricing"
           label="Business pricing"
@@ -491,10 +491,10 @@ export default async function BusinessPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. KYB onboarding */}
-      <Suspense>
+      <Part>
         <Steps
           id="onboarding"
           tone="white"
@@ -508,15 +508,15 @@ export default async function BusinessPage() {
             </Button>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection id="business-faq" label="Questions" title="Business shipping questions." faqs={FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 10. Lead form */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="talk-to-sales"
           label="Talk to sales"
@@ -558,7 +558,7 @@ export default async function BusinessPage() {
             <BusinessLeadForm />
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 11. CTA */}
       <CtaBand
@@ -573,3 +573,5 @@ export default async function BusinessPage() {
     </main>
   );
 }
+
+export default withText("business", BusinessPage);

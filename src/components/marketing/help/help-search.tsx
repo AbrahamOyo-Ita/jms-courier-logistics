@@ -6,6 +6,7 @@ import { ArrowUpRight, FileText, HelpCircle, Search, X } from "lucide-react";
 
 import { searchHelp, type HelpSearchEntry } from "@/lib/help/search";
 import { Input } from "@/components/ui/input";
+import { useWords } from "@/components/marketing/words";
 
 /**
  * Help-centre search (hero). The index (articles and FAQs) is built on the server; this
@@ -13,6 +14,7 @@ import { Input } from "@/components/ui/input";
  * reader users get a normal list, and the count is announced politely.
  */
 export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry[]; suggestions?: string[] }) {
+  const t = useWords();
   const [query, setQuery] = React.useState("");
   const deferred = React.useDeferredValue(query);
   const results = React.useMemo(() => searchHelp(index, deferred, 8), [index, deferred]);
@@ -23,7 +25,7 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
     <div className="flex w-full max-w-2xl flex-col gap-3">
       <form role="search" aria-label="Help centre" onSubmit={(e) => e.preventDefault()} className="relative">
         <label htmlFor="help-search" className="sr-only">
-          Search help articles and FAQs
+          {t("Search help articles and FAQs")}
         </label>
         <Search
           aria-hidden
@@ -35,7 +37,7 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
           type="search"
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Search: tracking ID, volumetric weight, customs…"
+          placeholder={t("Search: tracking ID, volumetric weight, customs…")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-controls="help-search-results"
@@ -51,14 +53,14 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
             className="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none"
           >
             <X aria-hidden className="size-5" />
-            <span className="sr-only">Clear search</span>
+            <span className="sr-only">{t("Clear search")}</span>
           </button>
         ) : null}
       </form>
 
       {suggestions.length && !searching ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-white/80">
-          <span>Popular:</span>
+          <span>{t("Popular:")}</span>
           {suggestions.map((s) => (
             <button
               key={s}
@@ -96,7 +98,7 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
                         <span className="font-semibold">{r.title}</span>
                         <span className="line-clamp-2 text-sm text-slate-600">{r.excerpt}</span>
                         <span className="text-sm font-semibold text-blue-700">
-                          {r.kind === "article" ? "Article" : "FAQ"} · {r.category}
+                          {r.kind === "article" ? t("Article") : t("FAQ")} · {r.category}
                         </span>
                       </span>
                       <ArrowUpRight
@@ -112,12 +114,12 @@ export function HelpSearch({ index, suggestions = [] }: { index: HelpSearchEntry
             <div className="rounded-2xl bg-white p-5 text-slate-700 shadow-soft">
               <p className="font-semibold text-slate-900">No matches for &ldquo;{deferred}&rdquo;.</p>
               <p className="mt-1 text-sm">
-                Try fewer or different words, browse the categories below, or{" "}
+                {t("Try fewer or different words, browse the categories below, or")}{" "}
                 <Link
                   href="/contact"
                   className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
                 >
-                  contact support
+                  {t("contact support")}
                 </Link>
                 .
               </p>

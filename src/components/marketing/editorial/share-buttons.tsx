@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, Link2, Mail, MessageCircle, Share2 } from "lucide-react";
 
 import { shareLinks } from "./share";
+import { useWords } from "@/components/marketing/words";
 
 const ICONS = { whatsapp: MessageCircle, email: Mail } as const;
 
@@ -12,6 +13,7 @@ const ICONS = { whatsapp: MessageCircle, email: Mail } as const;
  * copy link, and plain share URLs that work without JavaScript.
  */
 export function ShareButtons({ url, title }: { url: string; title: string }) {
+  const t = useWords();
   const [canShare, setCanShare] = React.useState(false);
   const [copied, setCopied] = React.useState<"ok" | "error" | null>(null);
 
@@ -21,8 +23,8 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
 
   React.useEffect(() => {
     if (!copied) return;
-    const t = window.setTimeout(() => setCopied(null), 2500);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setCopied(null), 2500);
+    return () => window.clearTimeout(timer);
   }, [copied]);
 
   const copy = async () => {
@@ -47,12 +49,12 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm font-semibold text-slate-600">Share this guide</p>
+      <p className="text-sm font-semibold text-slate-600">{t("Share this guide")}</p>
       <div className="flex flex-wrap gap-2">
         {canShare ? (
           <button type="button" onClick={nativeShare} className={pill}>
             <Share2 aria-hidden className="size-4" />
-            Share
+            {t("Share")}
           </button>
         ) : null}
         <button type="button" onClick={copy} className={pill}>
@@ -61,7 +63,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
           ) : (
             <Link2 aria-hidden className="size-4" />
           )}
-          Copy link
+          {t("Copy link")}
         </button>
         {shareLinks(url, title).map((l) => {
           const Icon = l.id in ICONS ? ICONS[l.id as keyof typeof ICONS] : null;
@@ -82,9 +84,9 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
       </div>
       <p aria-live="polite" className="min-h-5 text-sm text-slate-600">
         {copied === "ok"
-          ? "Link copied."
+          ? t("Link copied.")
           : copied === "error"
-            ? "Could not copy. Copy the address from your browser."
+            ? t("Could not copy. Copy the address from your browser.")
             : ""}
       </p>
     </div>

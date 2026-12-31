@@ -2,13 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Bike, Building2, Check, MapPin, Navigation } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { quoteFormOptions } from "@/lib/quotes/form-options";
 import { formatTransit, transitWindowByTier } from "@/lib/network/serviceability";
 import { SERVICE_TIERS, TIER_META } from "@/lib/network/types";
 import { getNetwork, getOffices } from "@/server/network/repository";
 import { BEFORE_BOOKING, CUSTOMS_POINTS, INSURANCE, PACKAGING_TIPS, SHIP_FAQS } from "@/content/services/pages";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
 import {
   BlockSection,
@@ -25,18 +24,20 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { SERVICE_ICONS } from "@/components/marketing/services/icons";
 import { SelectedQuote, SignInToBook } from "@/components/marketing/services/selected-quote";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Get a quote and ship",
-  eyebrow: "Ship goods",
-  path: "/ship",
-  description:
-    "Get an instant JMS quote for local, nationwide and international delivery. Compare every service on your route, see the full price breakdown, then sign in to book.",
-});
+export const generateMetadata = () =>
+  pageSeo("ship", {
+    title: "Get a courier quote and book a delivery",
+    eyebrow: "Ship goods",
+    path: "/ship",
+    description:
+      "Get an instant quote for local, nationwide and international delivery. Compare every service on your route, see the full price, then book and pay online.",
+  });
 
-export default async function ShipPage() {
+async function ShipPage() {
   const [net, offices] = await Promise.all([getNetwork(), getOffices()]);
   const windows = transitWindowByTier(net);
   const cityNames = Object.fromEntries(net.cities.map((c) => [c.id, c.name]));
@@ -60,7 +61,7 @@ export default async function ShipPage() {
       />
 
       {/* 2. Quote calculator */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <Section id="calculator" labelledBy="calculator-heading" tone="blue" className="scroll-mt-28">
           <div className="flex flex-col gap-10">
             <SectionHeading
@@ -78,10 +79,10 @@ export default async function ShipPage() {
             </Suspense>
           </div>
         </Section>
-      </Suspense>
+      </Part>
 
       {/* 3. Service tiers explained */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="tiers"
           label="Service tiers"
@@ -112,10 +113,10 @@ export default async function ShipPage() {
             })}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. What you need before booking */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="before-booking"
           tone="white"
@@ -129,10 +130,10 @@ export default async function ShipPage() {
             </Callout>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Packaging tips */}
-      <Suspense>
+      <Part>
         <Steps
           id="packaging"
           label="Packaging tips"
@@ -151,10 +152,10 @@ export default async function ShipPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Customs and duties */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="customs"
           tone="dark"
@@ -174,10 +175,10 @@ export default async function ShipPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 7. Drop-off vs pickup, with offices */}
-      <Suspense>
+      <Part>
         <BlockSection id="handover" label="Drop-off or pickup" title="Hand it over the way that suits you.">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             {[
@@ -265,10 +266,10 @@ export default async function ShipPage() {
             </p>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. Insurance */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="insurance"
           tone="white"
@@ -296,12 +297,12 @@ export default async function ShipPage() {
             </div>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection tone="light" id="faq" label="FAQ" title="Before you ship." faqs={SHIP_FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 10. Sign in to book */}
       <section id="ship-cta" aria-labelledby="ship-cta-heading" className="mx-3 my-3 md:mx-4 md:my-4">
@@ -336,3 +337,5 @@ export default async function ShipPage() {
     </main>
   );
 }
+
+export default withText("ship", ShipPage);

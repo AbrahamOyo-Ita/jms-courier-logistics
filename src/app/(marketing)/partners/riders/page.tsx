@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import {
   Bell,
   Bike,
@@ -12,8 +11,7 @@ import {
   WifiOff,
 } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -27,14 +25,16 @@ import {
   Steps,
 } from "@/components/marketing/page/blocks";
 import { approvalSteps, CONDUCT, PARTNER_FAQS_COMMON, RIDER_APPLY } from "@/components/marketing/partners/content";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Become a JMS rider",
-  eyebrow: "Partners · Riders",
-  path: "/partners/riders",
-  description:
-    "Deliver with JMS on your own schedule. Earn a commission on every completed delivery, paid into your JMS wallet. See requirements, how approval works and the rider app.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners/riders", {
+    title: "Become a dispatch rider with JMS",
+    eyebrow: "Partners · Riders",
+    path: "/partners/riders",
+    description:
+      "Deliver with JMS on your own schedule and earn a commission on every completed delivery. See the requirements, how approval works and the rider app.",
+  });
 
 const WHY = [
   {
@@ -87,7 +87,7 @@ const FAQS = [
   ...PARTNER_FAQS_COMMON,
 ];
 
-export default function RidersPage() {
+function RidersPage() {
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       {/* 1. Hero */}
@@ -109,7 +109,7 @@ export default function RidersPage() {
       />
 
       {/* 2. Why ride with JMS */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="why"
           tone="white"
@@ -118,10 +118,10 @@ export default function RidersPage() {
           columns={4}
           items={WHY}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Earnings and benefits */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="earnings"
           label="Earnings and benefits"
@@ -163,10 +163,10 @@ export default function RidersPage() {
             how many jobs you take and where.
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Requirements */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="requirements"
           tone="white"
@@ -207,10 +207,10 @@ export default function RidersPage() {
             </PlaceholderBadge>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 5. How approval works */}
-      <Suspense>
+      <Part>
         <Steps
           id="approval"
           label="How approval works"
@@ -224,10 +224,10 @@ export default function RidersPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 6. App features */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="app"
           tone="dark"
@@ -252,10 +252,10 @@ export default function RidersPage() {
             alt: "A courier in blue and gold checking a delivery on a phone",
           }}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Honest limits */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="good-to-know"
           tone="white"
@@ -285,10 +285,10 @@ export default function RidersPage() {
           ]}
           columns={4}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Safety and conduct */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="conduct"
           label="Safety and conduct"
@@ -296,12 +296,12 @@ export default function RidersPage() {
           description="Customers trust JMS with their goods because every rider keeps these standards."
           items={CONDUCT}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection id="rider-faq" label="Rider questions" title="Questions from riders." faqs={FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 10. Apply CTA */}
       <CtaBand
@@ -316,3 +316,5 @@ export default function RidersPage() {
     </main>
   );
 }
+
+export default withText("partners/riders", RidersPage);

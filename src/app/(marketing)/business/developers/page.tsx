@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -12,7 +11,6 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { formatMoney } from "@/lib/pricing/engine";
 import {
   API_BASE_URL,
@@ -28,7 +26,7 @@ import {
 } from "@/lib/developers/openapi";
 import { QUOTE_AND_TRACK_SAMPLES, WEBHOOK_VERIFY_SAMPLE } from "@/lib/developers/samples";
 import { getNetwork } from "@/server/network/repository";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -42,16 +40,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { CodeBlock, CodeTabs, CopyButton } from "@/components/marketing/business/code-tabs";
 import { MethodBadge } from "@/components/marketing/business/method-badge";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Developers and API",
-  eyebrow: "JMS API",
-  path: "/business/developers",
-  description:
-    "Build JMS shipping into your store or system: quotes, shipments, labels, tracking and webhooks over a REST API with test and live keys. Create sandbox keys in your business account.",
-});
+export const generateMetadata = () =>
+  pageSeo("business/developers", {
+    title: "Shipping API and integrations",
+    eyebrow: "JMS API",
+    path: "/business/developers",
+    description:
+      "Add JMS shipping to your store or system: quotes, shipments, labels, tracking and webhooks over a REST API, with test and live keys.",
+  });
 
 const FAQS = [
   {
@@ -86,7 +86,7 @@ const FAQS = [
   },
 ];
 
-export default async function DevelopersPage() {
+async function DevelopersPage() {
   const doc = buildOpenApiDocument(await getNetwork());
   const ops = listOperations(doc);
   const errorSample = JSON.stringify(
@@ -123,7 +123,7 @@ export default async function DevelopersPage() {
       />
 
       {/* 2. Overview */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
           id="overview"
           tone="white"
@@ -207,10 +207,10 @@ export default async function DevelopersPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 3. Authentication */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="authentication"
           label="Authentication"
@@ -249,10 +249,10 @@ export default async function DevelopersPage() {
             <CodeBlock language="http" code={`Authorization: Bearer ${API_KEY_PREFIX.test}xxxxxxxxxxxxxxxx`} />
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Core endpoints */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="endpoints"
           tone="white"
@@ -268,7 +268,7 @@ export default async function DevelopersPage() {
                 <Link
                   key="e"
                   href={`/business/developers/reference#${operationAnchor(op.operationId)}`}
-                  className="flex flex-wrap items-center gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors hover:text-blue-700"
+                  className="flex flex-wrap items-center gap-2 rounded-sm transition-colors outline-none hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <MethodBadge method={method} />
                   <code className="font-mono text-sm break-all">{path}</code>
@@ -279,10 +279,10 @@ export default async function DevelopersPage() {
             }))}
           />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Code samples */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="code-samples"
           label="Code samples"
@@ -291,10 +291,10 @@ export default async function DevelopersPage() {
         >
           <CodeTabs samples={QUOTE_AND_TRACK_SAMPLES} label="Programming language" />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 6. Webhooks */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="webhooks"
           tone="dark"
@@ -330,10 +330,10 @@ export default async function DevelopersPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 7. Rate limits and errors */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="errors"
           label="Rate limits and errors"
@@ -376,10 +376,10 @@ export default async function DevelopersPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. SDK and plugin roadmap */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="roadmap"
           tone="white"
@@ -414,15 +414,15 @@ export default async function DevelopersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection id="developer-faq" label="Developer questions" title="Before you start building." faqs={FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 10. Docs links */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="docs"
           label="Documentation"
@@ -448,7 +448,7 @@ export default async function DevelopersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 11. Sandbox CTA */}
       <CtaBand
@@ -463,3 +463,5 @@ export default async function DevelopersPage() {
     </main>
   );
 }
+
+export default withText("business/developers", DevelopersPage);

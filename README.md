@@ -28,8 +28,11 @@ Next.js 15 (App Router) · TypeScript strict · Tailwind CSS v4 · shadcn/ui (Ra
 ```bash
 pnpm install
 # .env lists every key, empty; fill in what you have (the app runs without Supabase in dev)
-pnpm dev                         # http://localhost:3000
+pnpm dev                         # http://localhost:3000, for changing code
+pnpm site                        # http://localhost:3200, the finished site at full speed
 ```
+
+**To look at the site or show it to someone, use `pnpm site`.** It builds once (a few minutes, and only after a change), and then pages open in milliseconds, as they do for visitors. `pnpm dev` builds each page at the moment someone opens it, so the first click on every page is slow there.
 
 Useful pages in development:
 
@@ -45,6 +48,7 @@ Useful pages in development:
 | Command                                             | Does                                                                            |
 | --------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `pnpm dev`                                          | Dev server (Turbopack). The service worker is disabled in dev.                  |
+| `pnpm site`                                         | Finished build on port 3200, built again only when something changed.           |
 | `pnpm build` / `pnpm start`                         | Production build (webpack, needed by Serwist) and server.                       |
 | `pnpm check`                                        | Type check, lint, unit and database tests, secrets audit.                       |
 | `pnpm audit:secrets`                                | Fails if anything key-like is committed.                                        |

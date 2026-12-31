@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Download } from "lucide-react";
+import { useWords } from "@/components/marketing/words";
 
 const InstallAppButton = dynamic(() => import("@/components/pwa/install-prompt").then((m) => m.InstallAppButton), {
   ssr: false,
@@ -19,10 +20,11 @@ const InstallAppButton = dynamic(() => import("@/components/pwa/install-prompt")
 
 /** Triggers the PWA install flow (iOS: the Add to Home Screen guide). Hidden once installed. */
 export function InstallCta() {
+  const t = useWords();
   return (
     <InstallAppButton size="lg" variant="gold">
       <Download aria-hidden />
-      Install app
+      {t("Install app")}
     </InstallAppButton>
   );
 }

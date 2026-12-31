@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Bike, Building2, Globe2, Handshake, Layers, ShieldCheck } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -25,14 +23,16 @@ import {
   RIDER_APPLY,
   TRUST,
 } from "@/components/marketing/partners/content";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Partner with JMS",
-  eyebrow: "Partners",
-  path: "/partners",
-  description:
-    "Grow with JMS as an independent rider or as a courier or freight company. How partnering works, what we ask for, how approval works and how you get paid.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners", {
+    title: "Partner with JMS: riders, couriers and freight",
+    eyebrow: "Partners",
+    path: "/partners",
+    description:
+      "Grow with JMS as an independent rider or as a courier or freight company. How partnering works, what we ask for, how approval works and how you get paid.",
+  });
 
 const PATHS = [
   {
@@ -80,7 +80,7 @@ const FAQS = [
   ...PARTNER_FAQS_COMMON,
 ];
 
-export default function PartnersPage() {
+function PartnersPage() {
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       {/* 1. Hero */}
@@ -99,7 +99,7 @@ export default function PartnersPage() {
       />
 
       {/* 2. Why partner */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="why"
           tone="white"
@@ -129,10 +129,10 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Choose your path */}
-      <Suspense>
+      <Part>
         <BlockSection id="paths" label="Two ways to partner" title="Choose the partnership that fits you.">
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
             {PATHS.map((p) => (
@@ -175,10 +175,10 @@ export default function PartnersPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Comparison */}
-      <Suspense>
+      <Part>
         <TableSection
           id="compare"
           tone="white"
@@ -241,10 +241,10 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Earnings and benefits */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="earnings"
           label="Earnings and benefits"
@@ -274,10 +274,10 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Requirements */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="requirements"
           tone="white"
@@ -305,10 +305,10 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Approval */}
-      <Suspense>
+      <Part>
         <Steps
           id="approval"
           label="How approval works"
@@ -327,10 +327,10 @@ export default function PartnersPage() {
             { title: "Start working", body: "Once approved, your account is switched on and jobs start appearing." },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. App features */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="app"
           tone="dark"
@@ -358,15 +358,15 @@ export default function PartnersPage() {
             { href: "/partners/couriers#portal", label: "The partner portal" },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. Safety and conduct */}
-      <Suspense>
+      <Part>
         <FeatureGrid id="conduct" label="Safety and conduct" title="Standards every partner keeps." items={CONDUCT} />
-      </Suspense>
+      </Part>
 
       {/* 10. Our commitments */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="trust"
           tone="white"
@@ -375,12 +375,12 @@ export default function PartnersPage() {
           columns={4}
           items={TRUST}
         />
-      </Suspense>
+      </Part>
 
       {/* 11. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection id="partner-faq" label="Questions" title="Partnering with JMS." faqs={FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 12. CTA */}
       <CtaBand
@@ -395,3 +395,5 @@ export default function PartnersPage() {
     </main>
   );
 }
+
+export default withText("partners", PartnersPage);

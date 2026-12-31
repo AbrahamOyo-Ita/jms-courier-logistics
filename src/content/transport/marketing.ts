@@ -1,3 +1,5 @@
+import type { ServiceStep } from "@/content/services/types";
+
 /**
  * Copy for /services/passenger-transport (JMS Logistics & Transport, client decisions
  * 15 Dec 2026). Describes how the service works as built; no routes, fares, partner
@@ -37,7 +39,7 @@ export const TRANSPORT_FEATURES = [
     body: "Operators, vehicles, vessels, crews and routes are checked against their licences and permits before a single ticket is sold.",
   },
   {
-    icon: "scan-line",
+    icon: "ticket",
     title: "QR ticket on your phone",
     body: "Your ticket lives in the JMS app. The driver or crew scans it at boarding, even without signal.",
   },
@@ -50,6 +52,7 @@ export const TRANSPORT_FEATURES = [
     icon: "bell",
     title: "Alerts that reach you",
     body: "Departure reminders, delays and arrival notices by app notification, SMS and email, as you choose.",
+    alert: { title: "Boarding soon", body: "Have your ticket ready." },
   },
   {
     icon: "heart",
@@ -58,20 +61,28 @@ export const TRANSPORT_FEATURES = [
   },
 ] as const;
 
-export const TRANSPORT_STEPS = [
+export const TRANSPORT_STEPS: ServiceStep[] = [
   {
+    icon: "search",
+    where: "In the app",
     title: "Search",
     body: "Choose road, sea or air, where you're leaving from, where you're going and the date. Only trips you can actually book are listed.",
   },
   {
+    icon: "armchair",
+    where: "The seat map",
     title: "Choose your seat",
     body: "Pick seats on the seat map for road and sea trips, or the number of passengers for flights. Seats are held for you while you pay.",
   },
   {
+    icon: "wallet",
+    where: "At checkout",
     title: "Check the terms, then pay",
     body: "See the fare, any service charge, your luggage allowance and the cancellation policy before you pay from your wallet.",
   },
   {
+    icon: "ticket",
+    where: "At boarding",
     title: "Board and travel",
     body: "Show the QR ticket at boarding. Follow the trip in the app, then rate it when you arrive.",
   },

@@ -480,6 +480,48 @@ One idea on every public and sign-in page: **the horizon**, the curve in the JMS
 - Sample figures (1,007 parcels delivered) and sample rates appear only in local and preview builds (`showPlaceholders()`), without a label. Production leaves them out until staff enter real ones in Admin → Content → Stats and Admin → Routes & rates.
 - Type checking: run `pnpm typecheck` from the project root. A tsconfig elsewhere that cannot resolve `@serwist/next/typings` stops before checking any code and looks clean.
 
+### Speed and service pages (30 Dec 2026)
+
+- **Judge speed on a finished build, never on `pnpm dev`.** The dev server builds each page when it is asked for: the same click took 2.4 s there and 0.04 s on a build.
+- `pnpm site` checks the types, builds only when something changed, and serves the finished site on port 3200. The build is made in `.next-site-build` and replaces the served one (`.next-site`) only when it is complete, so a mistake in the code leaves the last good site open. It uses `tsconfig.site.json`: generated route types from two build folders contradict each other once a page is added. Keep finished builds off port 3000: their service worker stays in the browser and asks the dev server for pages nobody opened (`/~offline` cost 48 s). `PwaProvider` now removes such a leftover in dev.
+- A press on a link shows a thin gold line at the top after 0.12 s if the page is not there yet (`navigation-progress.tsx`, `lib/navigation/progress.ts`). A page already in the browser opens before the line can show.
+- The network (cities, routes, prices shown on pages, offices, live map) is read through `lib/supabase/public.ts`. In dev only, it keeps answers for five minutes, because each one takes about 0.6 s from Nigeria. Saving in the admin or a hard refresh clears them. Never put the time in such a query: it makes every request different, so nothing is reused. Page text and settings use `server/content/public-db.ts` instead, which keeps nothing: they are cached by tag, and an answer kept underneath would survive a save.
+- In dev, `next.config.ts` leaves out the Sentry and Serwist wrappers.
+- `Part` (`marketing/page/part.tsx`) wraps every section below a hero. On a click inside the site the hero is shown at once and the sections follow, one per frame. New public pages must use it: without it React builds the whole page before showing anything. Going back, and links to a place on a page, get the whole page at once.
+- Photos show a tiny blurred preview until they arrive. Run `node scripts/photo-previews.mjs` after adding or replacing one in `public/images/hero`.
+- A box that keeps its text in React state must read what is already in it when it starts (`coverage-board.tsx`): someone may type before the page is ready.
+- Service pages have their own sections in `marketing/services`: `AudiencePanels` (who it's for), `FeatureBoard` (what you get), `StepPath` (how it works, from the user's reference), `PackGuide` (do and don't), `Restrictions` (the X-ray). The drawings are SVG from `iso.tsx` and `scenes.tsx` and need no script.
+- A new audience or feature icon needs a drawing in `iso.tsx` (`OBJECTS`) or `feature-board.tsx` (`Picture`), otherwise it shows a stand-in.
+
+## Website content, prices, jobs and Google from the dashboard (30 Dec 2026)
+
+Staff change the public site in the dashboard. Migration `20261230210000_site_content.sql` was applied to the live database on 31 Dec 2026. On any other database, apply it before running this version of the site; until then every screen opens as a preview.
+
+Dashboards open in light mode (31 Dec 2026). Dark, or matching the device, is each person's choice from the sun button in the header and is remembered on that device.
+
+| Screen               | What it does                                                                                                                                        | Who can publish                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `/admin/cms`         | Every public page, section by section: headings, text, buttons, photos, Google title and description. Search finds a sentence anywhere on the site. | super admin, country admin          |
+| `/admin/cms/lists`   | FAQs, articles, offices, testimonials, team, prohibited items and the other lists                                                                   | as before                           |
+| `/admin/cms/contact` | Phone, email, WhatsApp, hours, social links: changed once, used on every page and in emails                                                         | super admin, country admin          |
+| `/admin/cms/search`  | Codes for Google Search Console and Bing, setup steps, and pages whose Google title needs work                                                      | super admin, country admin          |
+| `/admin/pricing`     | The price list on the site (routes and sample box) and each route's price                                                                           | operations manager too for the list |
+| `/admin/careers`     | Jobs: place, pay, benefits, closing date, where to apply                                                                                            | as before                           |
+
+- **How editing works.** The original wording stays in the code. `page_texts` stores only what staff changed, looked up by the original words per page. `withText(key, Page)` (`server/content/page-text.tsx`) swaps the words while the page is built, and does nothing when a page has no changes. Saving clears the cache of that page, so the change shows on the next visit.
+- **New pages** must end with `export default withText("key", Page)` and use `pageSeo("key", …)`.
+- **Wording inside interactive parts** (forms, search boxes, the menu): `const t = useWords()` and then `t("Words")` (`components/marketing/words.tsx`). Only changed words are sent to the browser.
+- **A sentence with a live value**: `fill(t("What a {kg} kg box costs"), { kg })`. The editor refuses a change that drops a `{name}`.
+- **Run `pnpm content:scan` after changing any wording in the code.** It rewrites the list the editor shows; a unit test fails while it is out of date. A changed sentence in the code loses the staff's edit of the old one.
+- **Coverage**, measured on 28 built pages: 83% of all letters can be changed in the dashboard, about 90% without the API reference, which is made from the API itself. Route names, prices and dates come from the network and the rate cards.
+- Prices on the site always come from each route's published rate card through the pricing engine. Staff choose which routes to list and never type a price into the page.
+- A job disappears from the site by itself after its closing date, and is marked up for Google's job search.
+- The site map lists live jobs and articles with the date they changed. Page titles say what people search for.
+- `edit-tree.ts` must leave Radix's `Slottable` alone (buttons around links), or a page breaks as soon as it has one edit. There is a test.
+- `Part` now also finds a place on another page when its section arrives late (`landOn` in `page/part.tsx`).
+- **Typing or pressing before the page has started is kept** (`lib/forms/early-input.ts`, a small script in the root layout). Without it, pressing "See prices" or "Send message" on a slow phone reloaded the page and lost the text.
+- `WhenNear` and `Part` hand React the same element on every render. When they did not, about one visit in seven built the quote section some 18 times over before showing it.
+
 ## Walk-in bookings at the counter (30 Dec 2026)
 
 `/admin/labels` → "Book a walk-in". Staff book a customer who has no JMS account, take the money by hand and print the real ticket, with its tracking ID, barcode and QR code.

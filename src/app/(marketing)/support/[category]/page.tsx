@@ -1,16 +1,14 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClipboardList, LifeBuoy, ShieldCheck } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getFaqs } from "@/server/content/repository";
 import { articlesInCategory, HELP_CATEGORIES } from "@/lib/help/articles";
 import { faqGroupFor, FAQ_GROUPS } from "@/lib/help/faq-groups";
 import type { HelpCategory } from "@/lib/help/types";
 import { getHelpCategory } from "@/content/help";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, ChecklistColumns, CtaBand, FaqSection, FeatureGrid } from "@/components/marketing/page/blocks";
 import { ArticleList } from "@/components/marketing/help/article-list";
@@ -18,6 +16,8 @@ import { ContactOptions } from "@/components/marketing/help/contact-options";
 import { HELP_CATEGORY_ICONS } from "@/components/marketing/help/category-icons";
 import { HELP_CATEGORY_IMAGES, HELP_CATEGORY_LINKS } from "@/components/marketing/help/category-media";
 import { stripPlaceholders } from "@/components/marketing/help/rich-text";
+import { fill } from "@/lib/cms/fill";
+import { pageSeo, pageText, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { category } = await params;
   const c = getHelpCategory(category);
   if (!c) return {};
-  return pageMetadata({
+  return pageSeo(`support/${c.slug}`, {
     title: `${c.name} help`,
     eyebrow: "Help centre",
     path: `/support/${c.slug}`,
@@ -46,9 +46,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-export default async function HelpCategoryPage({ params }: { params: Promise<Params> }) {
+async function HelpCategoryPage({ params }: { params: Promise<Params> }) {
   const category = load((await params).category);
-  const faqs = await getFaqs();
+  const [faqs, t] = await Promise.all([getFaqs(), pageText("support/category")]);
   const articles = articlesInCategory(category.slug);
   const groupKeys = FAQ_GROUPS.filter((g) => g.helpCategory === category.slug).map((g) => g.key);
   const related = faqs.filter((f) => groupKeys.includes(faqGroupFor(f.category).key)).slice(0, 6);
@@ -64,7 +64,7 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
           { name: "Help centre", href: "/support" },
           { name: category.name, href: `/support/${category.slug}` },
         ]}
-        title={`${category.name} help`}
+        title={fill(t("{topic} help"), { topic: category.name })}
         description={category.description}
         image={HELP_CATEGORY_IMAGES[category.slug]}
         actions={[
@@ -74,12 +74,12 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
       />
 
       {/* 2. Articles */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
           id="articles"
           tone="white"
           label={`${articles.length} articles`}
-          title={`Guides on ${category.name.toLowerCase()}.`}
+          title={fill(t("Guides on {topic}."), { topic: category.name.toLowerCase() })}
         >
           {articles.length ? (
             <ArticleList articles={articles} showCategory={false} />
@@ -100,23 +100,23 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
             </div>
           )}
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 3. Quick answers */}
-      <Suspense>
+      <Part>
         <FaqSection
           id="category-faq"
           tone="light"
           label="Quick answers"
-          title={`${category.name} questions.`}
+          title={fill(t("{topic} questions."), { topic: category.name })}
           jsonLd={false}
           moreHref={groupKeys[0] ? `/faq#faq-group-${groupKeys[0]}` : "/faq"}
           faqs={related.map((f) => ({ question: f.question, answer: stripPlaceholders(f.answer) }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 4. Useful tools */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="tools"
           tone="dark"
@@ -124,10 +124,10 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
           title="Pages that help with this."
           items={HELP_CATEGORY_LINKS[category.slug].map((l) => ({ ...l, icon: Icon }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Before you contact us */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="before-contact"
           label="Get help faster"
@@ -159,10 +159,10 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Other categories */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="other-categories"
           tone="white"
@@ -175,15 +175,15 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
             href: `/support/${c.slug}`,
           }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Contact options */}
-      <Suspense>
+      <Part>
         <ContactOptions />
-      </Suspense>
+      </Part>
 
       {/* 8. Trust note */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="our-promise"
           label="Our promise"
@@ -206,7 +206,7 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. CTA */}
       <CtaBand
@@ -221,3 +221,8 @@ export default async function HelpCategoryPage({ params }: { params: Promise<Par
     </main>
   );
 }
+
+export default withText(
+  async ({ params }) => ["support/category", `support/${(await params).category}`],
+  HelpCategoryPage,
+);

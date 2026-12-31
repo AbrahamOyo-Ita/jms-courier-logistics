@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import { NavigationProgress } from "@/components/providers/navigation-progress";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -61,6 +62,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       <PwaProvider>
         <TooltipProvider delayDuration={300}>
           {children}
+          <React.Suspense>
+            <NavigationProgress />
+          </React.Suspense>
           <AppToaster />
           <IdleOverlays />
         </TooltipProvider>

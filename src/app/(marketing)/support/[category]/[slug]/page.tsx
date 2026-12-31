@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock } from "lucide-react";
 
 import { siteUrl } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { articleJsonLd } from "@/lib/seo/json-ld";
 import { readingMinutes } from "@/lib/content/prose";
 import {
@@ -18,7 +16,7 @@ import {
 } from "@/lib/help/articles";
 import type { HelpArticle } from "@/lib/help/types";
 import { getHelpCategory } from "@/content/help";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { LongForm } from "@/components/marketing/page/long-form";
@@ -27,6 +25,7 @@ import { HELP_CATEGORY_ICONS } from "@/components/marketing/help/category-icons"
 import { ArticleList } from "@/components/marketing/help/article-list";
 import { ContactOptions } from "@/components/marketing/help/contact-options";
 import { HELP_CATEGORY_IMAGES } from "@/components/marketing/help/category-media";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const dynamicParams = false;
 
@@ -46,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const p = await params;
   const a = getHelpArticle(p.category, p.slug);
   if (!a) return {};
-  return pageMetadata({
+  return pageSeo(`support/${a.category}/${a.slug}`, {
     title: a.title,
     eyebrow: `Help: ${getHelpCategory(a.category)?.name ?? "Support"}`,
     path: articleHref(a),
@@ -57,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric" });
 
-export default async function HelpArticlePage({ params }: { params: Promise<Params> }) {
+async function HelpArticlePage({ params }: { params: Promise<Params> }) {
   const article = load(await params);
   const category = getHelpCategory(article.category)!;
   const image = HELP_CATEGORY_IMAGES[article.category];
@@ -124,16 +123,16 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
       />
 
       {/* 3. Related articles */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         {related.length ? (
           <BlockSection id="related" tone="white" label="Related articles" title="Keep reading.">
             <ArticleList articles={related} />
           </BlockSection>
         ) : null}
-      </Suspense>
+      </Part>
 
       {/* 4. Browse categories */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="categories"
           label="Help centre"
@@ -146,12 +145,12 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
             href: `/support/${c.slug}`,
           }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Contact options */}
-      <Suspense>
+      <Part>
         <ContactOptions title="Still need help? Talk to a real person." />
-      </Suspense>
+      </Part>
 
       {/* 6. CTA */}
       <CtaBand
@@ -166,3 +165,8 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
     </main>
   );
 }
+
+export default withText(async ({ params }) => {
+  const { category, slug } = await params;
+  return ["support/article", `support/${category}/${slug}`];
+}, HelpArticlePage);

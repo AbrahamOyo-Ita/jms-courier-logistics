@@ -1,13 +1,11 @@
-import { Suspense } from "react";
 import { WhenKnown } from "@/components/marketing/placeholder-values";
 import Link from "next/link";
 import { Briefcase, Building2, Calculator, Clock, Handshake, Headset, ShieldCheck, Truck, Users } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getJobOpenings } from "@/server/content/repository";
 import { applyMailto } from "@/lib/help/careers";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -23,16 +21,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HIRING_STEPS, RoleList } from "@/components/marketing/help/careers";
+import { fill } from "@/lib/cms/fill";
+import { pageSeo, pageText, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Careers",
-  eyebrow: "Careers at JMS",
-  path: "/careers",
-  description:
-    "Work at JMS Courier & Logistics. See open roles in operations, hubs, customer support, finance and partner management, and how we hire.",
-});
+export const generateMetadata = () =>
+  pageSeo("careers", {
+    title: "Careers: logistics jobs at JMS",
+    eyebrow: "Careers at JMS",
+    path: "/careers",
+    description:
+      "Work at JMS Courier & Logistics. See open roles in operations, hubs, customer support, finance and partner management, and how we hire.",
+  });
 
 const CULTURE = [
   {
@@ -93,11 +94,13 @@ const TEAMS = [
 const CAREER_FAQS = [
   {
     question: "How do I apply for a role?",
-    answer: `Open the role and use the Apply button. It starts an email to ${brand.contact.email} with the role in the subject line. Attach your CV and a short note about why the role suits you.`,
+    answer:
+      "Open the role and use the Apply button. It starts an email to {email} with the role in the subject line. Attach your CV and a short note about why the role suits you.",
   },
   {
     question: "Can I send my CV if no role fits?",
-    answer: `Yes. Email ${brand.contact.email} with "Application: general" in the subject and tell us the kind of work you are looking for. We will contact you if a suitable role opens.`,
+    answer:
+      'Yes. Email {email} with "Application: general" in the subject and tell us the kind of work you are looking for. We will contact you if a suitable role opens.',
   },
   {
     question: "Is working as a JMS rider a staff job?",
@@ -116,8 +119,9 @@ const CAREER_FAQS = [
   },
 ];
 
-export default async function CareersPage() {
-  const roles = await getJobOpenings();
+async function CareersPage() {
+  const [roles, t] = await Promise.all([getJobOpenings(), pageText("careers")]);
+  const { email } = brand.contact;
 
   return (
     <main id="main" tabIndex={-1} className="outline-none">
@@ -137,7 +141,7 @@ export default async function CareersPage() {
       />
 
       {/* 2. Culture */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="culture"
           tone="white"
@@ -147,10 +151,10 @@ export default async function CareersPage() {
           columns={4}
           items={CULTURE}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Teams */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="teams"
           label="Where you could fit"
@@ -158,10 +162,10 @@ export default async function CareersPage() {
           description="Not every team is hiring at any one time. Open roles are listed below."
           items={TEAMS}
         />
-      </Suspense>
+      </Part>
 
       {/* 4. Benefits */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="benefits"
           tone="dark"
@@ -187,10 +191,10 @@ export default async function CareersPage() {
             alt: "A JMS team member scanning a package in the warehouse",
           }}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Open roles */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="open-roles"
           tone="white"
@@ -217,10 +221,10 @@ export default async function CareersPage() {
             />
           )}
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 6. Hiring process */}
-      <Suspense>
+      <Part>
         <Steps
           id="hiring"
           label="How we hire"
@@ -228,10 +232,10 @@ export default async function CareersPage() {
           steps={HIRING_STEPS}
           footer={<PlaceholderBadge>[PLACEHOLDER: typical hiring timeline, supplied by JMS HR]</PlaceholderBadge>}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. How to apply */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="apply"
           tone="white"
@@ -275,10 +279,10 @@ export default async function CareersPage() {
             </Callout>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Riders */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="riders"
           label="Looking for delivery work?"
@@ -299,24 +303,24 @@ export default async function CareersPage() {
             { href: "/partners/couriers", label: "Partner your fleet" },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection
           id="careers-faq"
           label="Careers FAQ"
           title="Questions about working at JMS."
-          faqs={CAREER_FAQS}
+          faqs={CAREER_FAQS.map((f) => ({ question: f.question, answer: fill(t(f.answer), { email }) }))}
           moreHref={null}
         />
-      </Suspense>
+      </Part>
 
       {/* 10. CTA */}
       <CtaBand
         id="careers-cta"
         title="Don't see your role? Tell us anyway."
-        body={`Send your CV to ${brand.contact.email} and tell us how you would help JMS deliver.`}
+        body={fill(t("Send your CV to {email} and tell us how you would help JMS deliver."), { email })}
         actions={[
           { href: "#open-roles", label: "See open roles" },
           { href: "/about", label: "About JMS" },
@@ -325,3 +329,5 @@ export default async function CareersPage() {
     </main>
   );
 }
+
+export default withText("careers", CareersPage);

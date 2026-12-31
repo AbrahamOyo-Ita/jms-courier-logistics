@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { DateField, DateTimeField, SelectField } from "@/components/ui/form-fields";
 import { confirmDialog } from "@/components/ui/confirm-dialog";
+import { NumberInput } from "@/components/ui/number-input";
 
 /**
  * Generic form for a server action that takes one object and returns { ok, message }.
@@ -96,7 +97,8 @@ export function ActionForm({
         e.preventDefault();
         // currentTarget is cleared once the handler yields, so keep the form first.
         const form = e.currentTarget;
-        if (confirm && !(await confirmDialog({ title: confirm, confirmLabel: submitLabel, danger: tone === "danger" }))) return;
+        if (confirm && !(await confirmDialog({ title: confirm, confirmLabel: submitLabel, danger: tone === "danger" })))
+          return;
         const input = collect(form);
         start(async () => {
           const r = await action(input);
@@ -209,12 +211,24 @@ function Field({ f, id }: { f: FieldSpec; id: string }) {
           defaultValue={f.defaultValue as string | undefined}
           className="mt-1"
         />
+      ) : f.type === "number" ? (
+        <NumberInput
+          id={id}
+          name={f.name}
+          inputMode="decimal"
+          required={f.required}
+          placeholder={f.placeholder}
+          min={f.min}
+          max={f.max}
+          defaultValue={f.defaultValue as string | number | undefined}
+          className={inputClass}
+        />
       ) : (
         <input
           id={id}
           name={f.name}
           type={f.type === "money" || f.type === "percent" ? "text" : (f.type ?? "text")}
-          inputMode={f.type === "money" || f.type === "percent" || f.type === "number" ? "decimal" : undefined}
+          inputMode={f.type === "money" || f.type === "percent" ? "decimal" : undefined}
           required={f.required}
           placeholder={f.placeholder}
           min={f.min}

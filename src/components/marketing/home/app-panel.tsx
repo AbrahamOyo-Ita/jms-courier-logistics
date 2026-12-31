@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 
+import { useWords } from "@/components/marketing/words";
 import { APP_FEATURES } from "@/content/home";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/components/marketing/horizon/use-media";
@@ -33,6 +34,7 @@ export function AppPanel({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(turn);
   }, [running, active]);
   const { card, icon: Icon } = APP_FEATURES[active]!;
+  const t = useWords();
 
   return (
     <div
@@ -75,7 +77,9 @@ export function AppPanel({ children }: { children: React.ReactNode }) {
         {children}
       </div>
 
-      <div className="app-features relative isolate mx-3 mb-3 shrink-0" data-active={active}>
+      {/* Its own navy on a phone, where this section is taller than the height guessed for it before
+          it comes near (marketing.css): contrast checkers then see what is really behind the words. */}
+      <div className="app-features relative isolate mx-3 mb-3 shrink-0 max-lg:bg-navy-950" data-active={active}>
         {/* One white card for all four. It only ever moves, so it stays smooth on a slow phone. */}
         <span aria-hidden className="app-glider absolute top-0 left-0 rounded-[22px] bg-white shadow-lift" />
         <ul
@@ -119,7 +123,7 @@ export function AppPanel({ children }: { children: React.ReactNode }) {
                   </span>
                   <span className="min-w-0">
                     <span className="block font-display text-[17px] leading-tight font-bold tracking-[-0.01em]">
-                      {f.title}
+                      {t(f.title)}
                     </span>
                     <span
                       className={cn(
@@ -127,7 +131,7 @@ export function AppPanel({ children }: { children: React.ReactNode }) {
                         on ? "text-slate-600" : "text-white/80",
                       )}
                     >
-                      {f.body}
+                      {t(f.body)}
                     </span>
                   </span>
                 </button>

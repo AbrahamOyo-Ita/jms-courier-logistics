@@ -43,6 +43,20 @@ export function organizationJsonLd(siteUrl: string, sameAs: string[] = []): Thin
   });
 }
 
+/** The name Google shows above the site's results. */
+export function webSiteJsonLd(siteUrl: string): Thing {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: brand.name,
+    alternateName: [brand.shortName, "JMS Logistics"],
+    url: `${siteUrl}/`,
+    inLanguage: "en-NG",
+    publisher: { "@id": `${siteUrl}/#organization` },
+  };
+}
+
 export function localBusinessJsonLd(siteUrl: string): Thing {
   return prune({
     "@context": "https://schema.org",

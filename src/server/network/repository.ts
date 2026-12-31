@@ -1,9 +1,9 @@
 import "server-only";
 
 import { cache } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { showPlaceholders } from "@/lib/content/visibility";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { createPublicClient } from "@/lib/supabase/public";
 import { CITIES, COUNTRIES, OFFICES, ROUTES } from "@/lib/network/seed";
 import {
   buildLiveMap,
@@ -32,7 +32,7 @@ const loadNetwork = cache(async (): Promise<Loaded> => {
   const env = supabaseEnv();
   const seed = { countries: COUNTRIES, cities: CITIES, routes: ROUTES };
   if (!env) return { net: seed, map: seed };
-  const db = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = createPublicClient(env);
   const [countriesResult, citiesResult, routesResult, ratesResult] = await Promise.all([
     db.from("countries").select("code,name,currency"),
     db.from("cities").select("id,name,country_code,region_id,lat,lng,regions(name)"),
@@ -47,7 +47,6 @@ const loadNetwork = cache(async (): Promise<Loaded> => {
       .select("*")
       .eq("is_published", true)
       .eq("placeholder", false)
-      .lte("effective_from", new Date().toISOString())
       .order("version", { ascending: false }),
   ]);
   const failed = countriesResult.error ?? citiesResult.error ?? routesResult.error ?? ratesResult.error;
@@ -71,10 +70,14 @@ const loadNetwork = cache(async (): Promise<Loaded> => {
     lat: c.lat ?? 0,
     lng: c.lng ?? 0,
   })) as NetworkSnapshot["cities"];
+  // The newest version in force now. Checked here, not in the query: a query with the time in it
+  // is never the same twice, so its answer could not be reused (lib/supabase/public.ts).
+  const now = new Date();
+  const inForce = (r: { effective_from: string; effective_to: string | null }) =>
+    new Date(r.effective_from) <= now && (!r.effective_to || new Date(r.effective_to) > now);
   const rates = new Map<string, NonNullable<typeof ratesResult.data>[number]>();
   for (const rate of ratesResult.data ?? [])
-    if (!rates.has(rate.route_id) && (!rate.effective_to || new Date(rate.effective_to) > new Date()))
-      rates.set(rate.route_id, rate);
+    if (!rates.has(rate.route_id) && inForce(rate)) rates.set(rate.route_id, rate);
   const samples = showPlaceholders() ? new Map(ROUTES.map((r) => [r.id, r.rateCard])) : null;
 
   const routes: Route[] = [];
@@ -126,7 +129,7 @@ export const getNetwork = async (): Promise<NetworkSnapshot> => (await loadNetwo
 export async function getOffices(): Promise<Office[]> {
   const env = supabaseEnv();
   if (!env) return OFFICES;
-  const db = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = createPublicClient(env);
   const { data, error } = await db
     .from("offices")
     .select("id,slug,name,kind,city_id,address,lat,lng,hours,approximate_location")
@@ -151,7 +154,7 @@ export async function getOffices(): Promise<Office[]> {
 export const getLiveMapConfig = cache(async (): Promise<LiveMapConfig> => {
   const env = supabaseEnv();
   if (!env) return DEFAULT_LIVE_MAP;
-  const db = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = createPublicClient(env);
   const { data, error } = await db.from("live_map_settings").select("config").eq("id", "site").maybeSingle();
   // No row yet, or a database without the live map migration.
   if (error || !data) return DEFAULT_LIVE_MAP;

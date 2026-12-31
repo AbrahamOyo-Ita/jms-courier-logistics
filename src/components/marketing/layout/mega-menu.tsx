@@ -6,14 +6,18 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { NavigationMenu } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { currentSection, MAIN_NAV } from "@/lib/marketing/site-map";
+import { currentSection } from "@/lib/marketing/site-map";
+import { useNav } from "./nav-words";
+import { useWords } from "@/components/marketing/words";
 
 /**
  * Desktop navigation pill. Radix NavigationMenu gives keyboard support (arrows, Esc,
  * focus return) and correct ARIA for the mega menus.
  */
 export function DesktopNav({ pathname }: { pathname: string }) {
+  const t = useWords();
   const current = currentSection(pathname);
+  const nav = useNav();
 
   const itemClass = (active: boolean) =>
     cn(
@@ -26,7 +30,7 @@ export function DesktopNav({ pathname }: { pathname: string }) {
   return (
     <NavigationMenu.Root className="relative z-10 hidden xl:block" delayDuration={80}>
       <NavigationMenu.List className="flex items-center gap-0.5 rounded-full border border-white/20 bg-white/10 p-1 transition-colors scrolled:border-slate-100 scrolled:bg-slate-50">
-        {MAIN_NAV.map((item) =>
+        {nav.map((item) =>
           item.kind === "link" ? (
             <NavigationMenu.Item key={item.href}>
               <NavigationMenu.Link asChild active={current === item.href}>
@@ -94,7 +98,7 @@ export function DesktopNav({ pathname }: { pathname: string }) {
                     {item.id === "services" ? (
                       <NavigationMenu.Link asChild>
                         <Link href={item.href} className="text-sm text-white/75 transition-colors hover:text-gold-400">
-                          View all services
+                          {t("View all services")}
                         </Link>
                       </NavigationMenu.Link>
                     ) : null}

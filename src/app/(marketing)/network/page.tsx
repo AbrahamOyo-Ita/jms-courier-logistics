@@ -1,14 +1,12 @@
-import { Suspense } from "react";
 import { Globe2, MapPinned, Store } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { showPlaceholders } from "@/lib/content/visibility";
 import { formatTransit, transitWindowByTier } from "@/lib/network/serviceability";
 import { SERVICE_TIERS, TIER_META } from "@/lib/network/types";
 import { buildRouteRows } from "@/lib/network-pages/routes";
 import { getCorridors, getLiveMap, getNetwork, getOffices } from "@/server/network/repository";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -23,16 +21,19 @@ import { CoverageSection } from "@/components/marketing/home/coverage-section";
 import { RoutesTable } from "@/components/marketing/network/routes-table";
 import { RouteRequestForm } from "@/components/marketing/network/route-request-form";
 import { OfficeCard } from "@/components/marketing/network/office-card";
+import { fill } from "@/lib/cms/fill";
+import { pageSeo, pageText, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Network and coverage",
-  eyebrow: "Our network",
-  path: "/network",
-  description:
-    "Where JMS delivers: every state in Nigeria and abroad, the routes you can book online by road and air, our offices and drop-off points.",
-});
+export const generateMetadata = () =>
+  pageSeo("network", {
+    title: "Delivery coverage: cities, routes and offices",
+    eyebrow: "Our network",
+    path: "/network",
+    description:
+      "Where JMS delivers: every state in Nigeria and abroad, the routes you can book online by road and air, our offices and drop-off points.",
+  });
 
 const FAQS = [
   {
@@ -57,9 +58,10 @@ const FAQS = [
   },
 ];
 
-export default async function NetworkPage() {
+async function NetworkPage() {
   const [net, offices, corridors, map] = await Promise.all([getNetwork(), getOffices(), getCorridors(), getLiveMap()]);
   const rows = buildRouteRows(net);
+  const t = await pageText("network");
   const placeholders = showPlaceholders();
   const windows = transitWindowByTier(net);
   const cityById = new Map(net.cities.map((c) => [c.id, c]));
@@ -74,7 +76,12 @@ export default async function NetworkPage() {
       <PageHero
         crumbs={[{ name: "Network", href: "/network" }]}
         title="See exactly where we deliver today."
-        description={`${rows.length} active routes across ${servedCities.size} cities can be booked online, by road and air. We deliver everywhere else in Nigeria too: ask us for a price.`}
+        description={fill(
+          t(
+            "{routes} active routes across {cities} cities can be booked online, by road and air. We deliver everywhere else in Nigeria too: ask us for a price.",
+          ),
+          { routes: rows.length, cities: servedCities.size },
+        )}
         image={{
           src: "/images/hero/golden-sunrise-highway-big-rig.jpg",
           alt: "A cargo truck on an open highway at sunrise",
@@ -86,12 +93,12 @@ export default async function NetworkPage() {
       />
 
       {/* 2. Coverage map (same component as the home page) */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <CoverageSection model={map} offices={offices} quoteHref="/ship#quote" />
-      </Suspense>
+      </Part>
 
       {/* 3. Active routes with filters */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="routes"
           label="Active routes"
@@ -100,10 +107,10 @@ export default async function NetworkPage() {
         >
           <RoutesTable rows={rows} showPlaceholderLabel={placeholders} />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Services and transit windows */}
-      <Suspense>
+      <Part>
         <TableSection
           id="services"
           tone="white"
@@ -137,10 +144,10 @@ export default async function NetworkPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 5. How a parcel moves through the network */}
-      <Suspense>
+      <Part>
         <Steps
           id="how-it-moves"
           tone="dark"
@@ -166,10 +173,10 @@ export default async function NetworkPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Offices and hubs */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="offices"
           tone="white"
@@ -198,10 +205,10 @@ export default async function NetworkPage() {
             </li>
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 7. Drop-off points */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="drop-off"
           label="Drop-off points"
@@ -239,10 +246,10 @@ export default async function NetworkPage() {
             <PlaceholderBadge>[PLACEHOLDER: drop-off point list, addresses and hours]</PlaceholderBadge>
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. Corridors */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="corridors"
           tone="white"
@@ -284,10 +291,10 @@ export default async function NetworkPage() {
             <PlaceholderBadge className="w-fit">[PLACEHOLDER: launch dates for upcoming corridors]</PlaceholderBadge>
           ) : null}
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 9. Request a route */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="request-route"
           label="Request a route"
@@ -296,12 +303,12 @@ export default async function NetworkPage() {
         >
           <RouteRequestForm />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 10. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection id="network-faq" label="Network FAQ" title="Questions about coverage." faqs={FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 11. CTA */}
       <CtaBand
@@ -316,3 +323,5 @@ export default async function NetworkPage() {
     </main>
   );
 }
+
+export default withText("network", NetworkPage);

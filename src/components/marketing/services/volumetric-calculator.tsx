@@ -9,6 +9,7 @@ import { formatKg } from "@/lib/pricing/engine";
 import { chargeableWeight, type DivisorGroup } from "@/lib/services/volumetric";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useWords } from "@/components/marketing/words";
 
 const measure = (label: string, max: number) =>
   z.coerce
@@ -36,6 +37,7 @@ const FIELDS: { name: keyof FormIn; label: string; unit: string }[] = [
  * real volumetric divisors from TIER_META, grouped by divisor.
  */
 export function VolumetricCalculator({ groups }: { groups: DivisorGroup[] }) {
+  const t = useWords();
   const form = useForm<FormIn>({
     mode: "onChange",
     defaultValues: { actualKg: "3", lengthCm: "50", widthCm: "40", heightCm: "30" },
@@ -51,7 +53,7 @@ export function VolumetricCalculator({ groups }: { groups: DivisorGroup[] }) {
       <form
         noValidate
         aria-label="Volumetric weight calculator"
-        className="grid grid-cols-2 gap-4"
+        className="grid grid-cols-2 content-start gap-4"
         onSubmit={(e) => e.preventDefault()}
       >
         {FIELDS.map((f) => (
@@ -72,29 +74,29 @@ export function VolumetricCalculator({ groups }: { groups: DivisorGroup[] }) {
                 </p>
                 <dl className="grid grid-cols-3 gap-3 text-sm">
                   <div>
-                    <dt className="text-slate-600">Actual</dt>
+                    <dt className="text-slate-600">{t("Actual")}</dt>
                     <dd className="font-mono text-slate-900">{formatKg(r.actualGrams)}</dd>
                   </div>
                   <div>
-                    <dt className="text-slate-600">Volumetric</dt>
+                    <dt className="text-slate-600">{t("Volumetric")}</dt>
                     <dd className="font-mono text-slate-900">{formatKg(r.volumetricGrams)}</dd>
                   </div>
                   <div>
-                    <dt className="text-slate-600">Chargeable</dt>
+                    <dt className="text-slate-600">{t("Chargeable")}</dt>
                     <dd className={cn("font-mono font-semibold text-blue-700")}>{formatKg(r.chargeableGrams)}</dd>
                   </div>
                 </dl>
                 <p className="text-sm text-slate-600">
                   {r.basis === "volumetric"
-                    ? "Charged on volumetric weight: the box is large for what it weighs."
-                    : "Charged on actual weight: the parcel is heavy for its size."}
+                    ? t("Charged on volumetric weight: the box is large for what it weighs.")
+                    : t("Charged on actual weight: the parcel is heavy for its size.")}
                 </p>
               </div>
             );
           })
         ) : (
           <p className="rounded-2xl bg-slate-50 p-5 text-slate-600">
-            Enter the weight and all three measurements to see the chargeable weight.
+            {t("Enter the weight and all three measurements to see the chargeable weight.")}
           </p>
         )}
       </div>

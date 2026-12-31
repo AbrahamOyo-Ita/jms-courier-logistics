@@ -1,7 +1,6 @@
 import "server-only";
 
 import { cache } from "react";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import {
@@ -25,7 +24,7 @@ import {
   type Testimonial,
 } from "@/lib/content/schema";
 import { showPlaceholders, visibleRows, withLiveCount, withSampleFigures } from "@/lib/content/visibility";
-import { supabaseEnv } from "@/lib/supabase/env";
+import { contentDb } from "@/server/content/public-db";
 import blogSeed from "@/content/seed/blog-posts.json";
 import faqSeed from "@/content/seed/faqs.json";
 import heroSeed from "@/content/seed/hero-slides.json";
@@ -44,13 +43,7 @@ import testimonialSeed from "@/content/seed/testimonials.json";
  * production (see `showPlaceholders`).
  */
 
-let anon: SupabaseClient | null | undefined;
-function anonClient(): SupabaseClient | null {
-  if (anon !== undefined) return anon;
-  const env = supabaseEnv();
-  anon = env ? createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
-  return anon;
-}
+const anonClient = contentDb;
 
 /** snake_case row keys → camelCase, so rows parse with the same schemas as the seeds. */
 function camel(row: Record<string, unknown>): Record<string, unknown> {
@@ -157,8 +150,41 @@ export const getTeam = cache(async (): Promise<TeamMember[]> =>
     .sort((a, b) => a.sortOrder - b.sortOrder),
 );
 
+const lagosToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+
 export const getJobOpenings = cache(async (): Promise<JobOpening[]> =>
   realRows(await fromCms("job_openings", jobOpeningSchema, "posted_at", jobSeed))
-    .filter((j) => j.isActive)
+    // The database hides a job after its closing date; this covers a page kept from the day before.
+    .filter((j) => j.isActive && (!j.closesAt || j.closesAt >= lagosToday()))
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
 );
+
+export type InsuranceOption = {
+  id: string;
+  name: string;
+  premiumBps: number;
+  maxCoverMinor: number;
+  currency: "NGN" | "GHS";
+};
+
+/** Cover levels switched on in /admin/settings/insurance. Empty until JMS confirms its terms. */
+export const getInsuranceOptions = cache(async (): Promise<InsuranceOption[]> => {
+  const client = anonClient();
+  if (!client) return [];
+  try {
+    const { data, error } = await client
+      .from("insurance_options")
+      .select("id,name,premium_bps,max_cover_minor,currency")
+      .order("premium_bps");
+    if (error || !data) return [];
+    return data.map((o) => ({
+      id: o.id,
+      name: o.name,
+      premiumBps: o.premium_bps,
+      maxCoverMinor: Number(o.max_cover_minor),
+      currency: o.currency,
+    }));
+  } catch {
+    return [];
+  }
+});

@@ -25,6 +25,9 @@ const STAND_INS: readonly (readonly [match: RegExp, text: string])[] = [
   [/contract rate structure|rider commission structure/i, "Agreed with you before you start"],
 ];
 
+/** The sentences above, for the content editor. */
+export const STAND_IN_TEXTS = [...new Set(STAND_INS.map(([, text]) => text))];
+
 /** Null: leave the gap out altogether. */
 export function publicText(token: string): string | null {
   return STAND_INS.find(([match]) => match.test(token))?.[1] ?? null;

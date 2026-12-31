@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -16,11 +15,10 @@ import {
 } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getFaqs } from "@/server/content/repository";
 import { articlesInCategory, buildHelpIndex, HELP_CATEGORIES, popularArticles } from "@/lib/help/articles";
 import { statusPageUrl } from "@/lib/help/config";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -36,16 +34,18 @@ import { ArticleList } from "@/components/marketing/help/article-list";
 import { ContactOptions } from "@/components/marketing/help/contact-options";
 import { HELP_CATEGORY_ICONS } from "@/components/marketing/help/category-icons";
 import { stripPlaceholders } from "@/components/marketing/help/rich-text";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Help centre",
-  eyebrow: "Support",
-  path: "/support",
-  description:
-    "Answers on shipping, tracking, payments, customs, business accounts, riders and partners, and your JMS account. Search the help centre or contact support.",
-});
+export const generateMetadata = () =>
+  pageSeo("support", {
+    title: "Help centre: shipping, tracking and payments",
+    eyebrow: "Support",
+    path: "/support",
+    description:
+      "Answers on shipping, tracking, payments, customs, business accounts, riders and partners, and your JMS account. Search the help centre or contact support.",
+  });
 
 const TOOLS = [
   {
@@ -115,7 +115,7 @@ const CLAIM_STEPS = [
   },
 ];
 
-export default async function SupportPage() {
+async function SupportPage() {
   const faqs = await getFaqs();
   const index = buildHelpIndex(faqs);
   const featured = faqs.filter((f) => f.featured).slice(0, 6);
@@ -140,7 +140,7 @@ export default async function SupportPage() {
       </PageHero>
 
       {/* 2. Categories */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="categories"
           tone="white"
@@ -164,10 +164,10 @@ export default async function SupportPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Popular articles */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="popular"
           label="Popular articles"
@@ -176,10 +176,10 @@ export default async function SupportPage() {
         >
           <ArticleList articles={popularArticles()} />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Self-service tools */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="tools"
           tone="dark"
@@ -187,15 +187,15 @@ export default async function SupportPage() {
           title="Most things you can sort out yourself."
           items={TOOLS}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Contact options */}
-      <Suspense>
+      <Part>
         <ContactOptions />
-      </Suspense>
+      </Part>
 
       {/* 6. Hours and what to have ready */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="hours"
           tone="white"
@@ -240,10 +240,10 @@ export default async function SupportPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 7. Claims process summary */}
-      <Suspense>
+      <Part>
         <Steps
           id="claims"
           label="Claims"
@@ -276,10 +276,10 @@ export default async function SupportPage() {
             </div>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Service status and platform notes */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="status"
           tone="white"
@@ -294,7 +294,9 @@ export default async function SupportPage() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 lg:grid-cols-3">
             <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
               <AlertTriangle aria-hidden className="size-7 text-blue-700" />
-              <h3 className="font-display text-xl font-bold text-slate-900">{status ? "System status" : "Page not loading?"}</h3>
+              <h3 className="font-display text-xl font-bold text-slate-900">
+                {status ? "System status" : "Page not loading?"}
+              </h3>
               {status ? (
                 <a
                   href={status}
@@ -344,10 +346,10 @@ export default async function SupportPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ preview (FAQPage JSON-LD lives on /faq) */}
-      <Suspense>
+      <Part>
         <FaqSection
           id="support-faq"
           tone="light"
@@ -356,7 +358,7 @@ export default async function SupportPage() {
           jsonLd={false}
           faqs={featured.map((f) => ({ question: f.question, answer: stripPlaceholders(f.answer) }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 10. CTA */}
       <CtaBand
@@ -371,3 +373,5 @@ export default async function SupportPage() {
     </main>
   );
 }
+
+export default withText("support", SupportPage);

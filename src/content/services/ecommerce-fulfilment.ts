@@ -86,20 +86,29 @@ export const ecommerceFulfilment: ServiceContent = {
       body: "Pay fulfilment and delivery charges from one business wallet with clear statements.",
     },
   ],
+  stepsTitle: "You sell. We store, pack and deliver.",
   steps: [
     {
+      icon: "building",
+      where: "On our website",
       title: "Open a business account",
       body: "Sign up as a business and tell us about your products and order volumes.",
     },
     {
+      icon: "warehouse",
+      where: "Our warehouse",
       title: "Send your stock",
       body: "Deliver stock to the JMS warehouse. We count it and confirm what was received.",
     },
     {
+      icon: "package",
+      where: "Your dashboard",
       title: "Orders come in",
       body: "Orders arrive by dashboard, CSV upload or API. We pick, pack and label them.",
     },
     {
+      icon: "truck",
+      where: "At their door",
       title: "Delivered and reported",
       body: "Parcels are delivered with proof of delivery, and you see every order in your dashboard.",
     },

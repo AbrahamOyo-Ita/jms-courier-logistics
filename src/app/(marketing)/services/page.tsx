@@ -1,9 +1,7 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { Ban, Bus, TriangleAlert } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { formatTransit, transitWindowByTier } from "@/lib/network/serviceability";
 import { SERVICE_TIERS, TIER_META, type ServiceTier } from "@/lib/network/types";
 import { routesForScope } from "@/lib/services/network-scope";
@@ -17,7 +15,7 @@ import {
   PROHIBITED_SUMMARY,
   SERVICES_FAQS,
 } from "@/content/services/pages";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import {
   BlockSection,
   Callout,
@@ -31,16 +29,18 @@ import {
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { Button } from "@/components/ui/button";
 import { SERVICE_ICONS } from "@/components/marketing/services/icons";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Services",
-  eyebrow: "Our services",
-  path: "/services",
-  description:
-    "Every JMS service in one place: local delivery, nationwide delivery across Nigeria, Air Express, Road Freight, Sea Cargo, Buy & Ship and e-commerce fulfilment. Compare modes, pricing and coverage.",
-});
+export const generateMetadata = () =>
+  pageSeo("services", {
+    title: "Courier, freight and delivery services in Nigeria",
+    eyebrow: "Our services",
+    path: "/services",
+    description:
+      "Local and nationwide delivery across Nigeria, Air Express, Road Freight, Sea Cargo, Buy & Ship and e-commerce fulfilment. Compare speed, price and coverage.",
+  });
 
 const BEST_FOR: Record<ServiceTier, string> = {
   express: "Urgent parcels in the same city or across Nigeria",
@@ -58,7 +58,7 @@ const MODE_LABEL = {
   sea: "Ocean",
 } as const;
 
-export default async function ServicesPage() {
+async function ServicesPage() {
   const net = await getNetwork();
   const windows = transitWindowByTier(net);
   const services = listServices();
@@ -82,7 +82,7 @@ export default async function ServicesPage() {
       />
 
       {/* 2. Service categories */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="all-services"
           tone="white"
@@ -106,10 +106,10 @@ export default async function ServicesPage() {
               tag: "New",
             })}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Choose by need */}
-      <Suspense>
+      <Part>
         <BlockSection id="by-need" label="Choose by need" title="Tell us what you're sending. We'll point the way.">
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-5">
             {NEEDS.map((n) => {
@@ -138,10 +138,10 @@ export default async function ServicesPage() {
             })}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Transit mode comparison */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="modes"
           tone="white"
@@ -183,10 +183,10 @@ export default async function ServicesPage() {
             })}
           />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. How pricing works */}
-      <Suspense>
+      <Part>
         <Steps
           id="pricing-summary"
           label="How pricing works"
@@ -205,10 +205,10 @@ export default async function ServicesPage() {
             </div>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Insurance */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="insurance"
           tone="dark"
@@ -224,10 +224,10 @@ export default async function ServicesPage() {
             </div>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Prohibited items summary */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="prohibited"
           label="Prohibited items"
@@ -276,10 +276,10 @@ export default async function ServicesPage() {
             <PlaceholderBadge>[PLACEHOLDER: JMS to confirm the prohibited and restricted items list]</PlaceholderBadge>
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. Industries */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="industries"
           tone="white"
@@ -292,12 +292,12 @@ export default async function ServicesPage() {
             </Button>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection tone="light" id="faq" label="FAQ" title="Questions about our services." faqs={SERVICES_FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 10. CTA */}
       <CtaBand
@@ -312,3 +312,5 @@ export default async function ServicesPage() {
     </main>
   );
 }
+
+export default withText("services", ServicesPage);

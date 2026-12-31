@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { FileJson } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import {
   API_BASE_URL,
   API_BASE_URL_IS_PLACEHOLDER,
@@ -20,20 +19,22 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { MethodBadge } from "@/components/marketing/business/method-badge";
 import { OperationArticle, SchemaIndex, schemaAnchor } from "@/components/marketing/business/api-reference";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "API reference",
-  eyebrow: "JMS API",
-  path: "/business/developers/reference",
-  description:
-    "JMS API reference: every endpoint for quotes, shipments, labels, tracking and webhooks, with parameters, request and response schemas and examples. OpenAPI 3.1.",
-});
+export const generateMetadata = () =>
+  pageSeo("business/developers/reference", {
+    title: "Shipping API reference",
+    eyebrow: "JMS API",
+    path: "/business/developers/reference",
+    description:
+      "JMS API reference: every endpoint for quotes, shipments, labels, tracking and webhooks, with parameters, request and response schemas and examples. OpenAPI 3.1.",
+  });
 
 const tagId = (name: string) => `tag-${name.toLowerCase()}`;
 
-export default async function ApiReferencePage() {
+async function ApiReferencePage() {
   const doc = buildOpenApiDocument(await getNetwork());
   const groups = operationsByTag(doc);
   const webhookOps = listOperations({ ...doc, paths: doc.webhooks });
@@ -289,3 +290,5 @@ export default async function ApiReferencePage() {
     </main>
   );
 }
+
+export default withText("business/developers/reference", ApiReferencePage);

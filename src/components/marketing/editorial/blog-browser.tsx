@@ -17,6 +17,7 @@ import {
   type ListingState,
 } from "./blog-filter";
 import { PostCard } from "./post-card";
+import { useWords } from "@/components/marketing/words";
 
 /** Event fired by <CategoryLink> elsewhere on the page to set the category filter. */
 export const BLOG_CATEGORY_EVENT = "jms:blog-category";
@@ -45,6 +46,7 @@ export function BlogBrowser({
   /** id of the surrounding section, for scrolling back to the top of the list. */
   sectionId: string;
 }) {
+  const t = useWords();
   const id = React.useId();
   const [state, setState] = React.useState<ListingState>(EMPTY_STATE);
   const valid = React.useMemo(() => categories.map((c) => c.slug), [categories]);
@@ -89,7 +91,7 @@ export function BlogBrowser({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex w-full flex-col gap-2 lg:max-w-md">
           <label htmlFor={`${id}-q`} className="text-sm font-semibold text-slate-900">
-            Search articles
+            {t("Search articles")}
           </label>
           <div className="relative">
             <Search
@@ -102,7 +104,7 @@ export function BlogBrowser({
               value={state.query}
               maxLength={100}
               onChange={(e) => update({ query: e.target.value, page: 1 })}
-              placeholder="Customs, packing, tracking…"
+              placeholder={t("Customs, packing, tracking…")}
               className="pl-10"
               autoComplete="off"
             />
@@ -153,13 +155,13 @@ export function BlogBrowser({
         </ul>
       ) : (
         <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-slate-400/60 bg-white p-10 text-center">
-          <p className="font-display text-xl font-bold text-slate-900">Nothing matches that search yet.</p>
+          <p className="font-display text-xl font-bold text-slate-900">{t("Nothing matches that search yet.")}</p>
           <p className="max-w-md text-slate-600">
-            Try a different word or another category. If there is a topic you would like us to cover, tell us.
+            {t("Try a different word or another category. If there is a topic you would like us to cover, tell us.")}
           </p>
           <Button type="button" variant="outline" onClick={() => update(EMPTY_STATE)}>
             <X aria-hidden />
-            Clear search and filters
+            {t("Clear search and filters")}
           </Button>
         </div>
       )}

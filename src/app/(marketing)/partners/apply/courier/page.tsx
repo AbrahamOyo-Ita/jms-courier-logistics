@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { Building2, CreditCard, FileBadge, MapPinned, Truck, UserRound } from "lucide-react";
 
 import type { CourierApplicationView } from "@/lib/applications/views";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { loadCourierApplication } from "@/server/actions/applications";
 import { getPortalSession } from "@/server/auth/session";
 import { getNetwork } from "@/server/network/repository";
@@ -10,14 +9,16 @@ import { listBanks } from "@/server/payments/paystack-banks";
 import { ApplyHeader } from "@/components/applications/apply-header";
 import { ApplyIntro } from "@/components/applications/apply-intro";
 import { CourierApplication } from "@/components/applications/courier-application";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Courier and freight partner application",
-  eyebrow: "Partners · Apply",
-  path: "/partners/apply/courier",
-  description:
-    "Apply to partner with JMS as a courier or freight company. Add your company details, licence, coverage, fleet, contact and payout account; the JMS partner team reviews every application.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners/apply/courier", {
+    title: "Apply as a courier or freight company",
+    eyebrow: "Partners · Apply",
+    path: "/partners/apply/courier",
+    description:
+      "Apply to partner with JMS as a courier or freight company: company details, licence, coverage, fleet and payout account. The JMS team reviews every application.",
+  });
 
 const NEEDS = [
   {
@@ -36,7 +37,7 @@ const NEEDS = [
   { icon: CreditCard, title: "Company bank account", body: "In the company's registered name, for settlements." },
 ];
 
-export default async function CourierApplyPage() {
+async function CourierApplyPage() {
   const session = await getPortalSession();
   const header = (
     <ApplyHeader
@@ -99,3 +100,5 @@ export default async function CourierApplyPage() {
     </main>
   );
 }
+
+export default withText("partners/apply/courier", CourierApplyPage);

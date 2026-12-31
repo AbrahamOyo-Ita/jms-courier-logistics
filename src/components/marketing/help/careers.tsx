@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight, Briefcase, MapPin } from "lucide-react";
+import { ArrowUpRight, Banknote, Briefcase, CalendarClock, MapPin } from "lucide-react";
 
 import type { JobOpening } from "@/lib/content/schema";
 import { careersRoleHref } from "@/lib/help/careers";
-import { RichText } from "./rich-text";
 
 export const HIRING_STEPS = [
   {
@@ -24,41 +23,52 @@ export const HIRING_STEPS = [
   },
 ];
 
-/** Open roles as cards. Sample (placeholder) roles are labelled. */
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** Open roles, one row each. The whole row opens the role. */
 export function RoleList({ roles }: { roles: JobOpening[] }) {
   return (
-    <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-3">
       {roles.map((r) => (
         <li
           key={r.slug}
-          className="group relative flex flex-col gap-3 border-t border-slate-900/20 pt-6 transition-colors hover:border-blue-500"
+          className="group relative grid grid-cols-1 items-center gap-x-10 gap-y-5 rounded-[28px] bg-accent p-6 text-slate-900 transition-colors duration-300 hover:bg-navy-950 hover:text-white has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-blue-500 sm:p-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]"
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-blue-700">{r.team}</span>
+          <div>
+            <p className="text-sm font-semibold text-blue-700 transition-colors duration-300 group-hover:text-gold-400">
+              {r.team}
+            </p>
+            <h3 className="mt-1 font-display text-2xl font-extrabold tracking-[-0.02em]">
+              <Link href={careersRoleHref(r.slug)} className="outline-none after:absolute after:inset-0">
+                {r.title}
+              </Link>
+            </h3>
+            <p className="mt-2 line-clamp-2 leading-relaxed text-slate-600 transition-colors duration-300 group-hover:text-white/75">
+              {r.summary}
+            </p>
           </div>
-          <h3 className="font-display text-xl font-bold text-slate-900">
-            <Link
-              href={careersRoleHref(r.slug)}
-              className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
-            >
-              {r.title}
-            </Link>
-          </h3>
-          <p className="leading-relaxed text-slate-600">{r.summary}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm text-slate-600">
-            <span className="flex items-center gap-1.5">
-              <MapPin aria-hidden className="size-4" />
-              <RichText text={r.location} />
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Briefcase aria-hidden className="size-4" />
-              {r.employmentType}
-            </span>
-            <ArrowUpRight
-              aria-hidden
-              className="ml-auto size-5 text-blue-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </div>
+          <ul className="flex flex-col gap-2 text-[15px]">
+            {[
+              { icon: MapPin, text: r.workMode === "remote" ? `${r.location}, from home` : r.location },
+              {
+                icon: Briefcase,
+                text: r.openings > 1 ? `${r.employmentType}, ${r.openings} places` : r.employmentType,
+              },
+              ...(r.salary ? [{ icon: Banknote, text: r.salary }] : []),
+              ...(r.closesAt ? [{ icon: CalendarClock, text: `Apply by ${day.format(new Date(r.closesAt))}` }] : []),
+            ].map((x, i) => (
+              <li key={i} className="flex items-center gap-2.5">
+                <x.icon
+                  aria-hidden
+                  className="size-[18px] shrink-0 text-blue-700 transition-colors duration-300 group-hover:text-gold-400"
+                />
+                {x.text}
+              </li>
+            ))}
+          </ul>
+          <span className="grid size-12 place-items-center rounded-full bg-blue-700 text-white transition-colors duration-300 group-hover:bg-gold-400 group-hover:text-navy-950 max-lg:hidden">
+            <ArrowUpRight aria-hidden className="size-5" />
+          </span>
         </li>
       ))}
     </ul>

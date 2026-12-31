@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 
 import { LEGAL_DOCS, type LegalSlug } from "@/content/legal";
 import { COOKIE_INVENTORY } from "@/content/legal/cookie-inventory";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { LegalPage } from "@/components/marketing/editorial/legal-page";
 import { BlockSection, SimpleTable } from "@/components/marketing/page/blocks";
 import { Badge } from "@/components/ui/badge";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 /** /legal/terms, /privacy, /claims-policy, /shipping-policy, /cookies. Prohibited items has its own route. */
 const SLUGS = ["terms", "privacy", "claims-policy", "shipping-policy", "cookies"] as const satisfies LegalSlug[];
@@ -24,10 +24,15 @@ function docFor(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const doc = docFor((await params).slug);
   if (!doc) return {};
-  return pageMetadata({ title: doc.title, eyebrow: "Legal", path: `/legal/${doc.slug}`, description: doc.description });
+  return pageSeo(`legal/${doc.slug}`, {
+    title: doc.title,
+    eyebrow: "Legal",
+    path: `/legal/${doc.slug}`,
+    description: doc.description,
+  });
 }
 
-export default async function LegalDocPage({ params }: { params: Promise<{ slug: string }> }) {
+async function LegalDocPage({ params }: { params: Promise<{ slug: string }> }) {
   const doc = docFor((await params).slug);
   if (!doc) notFound();
 
@@ -62,3 +67,5 @@ export default async function LegalDocPage({ params }: { params: Promise<{ slug:
     </LegalPage>
   );
 }
+
+export default withText(async ({ params }) => ["legal/document", `legal/${(await params).slug}`], LegalDocPage);

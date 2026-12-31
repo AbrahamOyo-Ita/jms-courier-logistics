@@ -3,7 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 test.describe("home page", () => {
   test("has at least 15 sections, nothing unfinished in view and no horizontal overflow", async ({ page }) => {
     await page.goto("/");
-    expect(await page.locator("main#main > section").count()).toBeGreaterThanOrEqual(15);
+    // React reveals streamed sections in batches after load, so count until they are all in.
+    await expect.poll(() => page.locator("main#main > section").count()).toBeGreaterThanOrEqual(15);
     await expect(page.locator("body")).not.toContainText("PLACEHOLDER");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -104,6 +105,18 @@ test.describe("home page", () => {
     await expect(coverage.getByRole("link", { name: "Ask for a price" })).toHaveAttribute("href", "/contact");
   });
 
+  test("coverage: a search typed while the page is still loading is answered", async ({ page }) => {
+    await page.route(/_next\/static\/chunks\/.*\.js/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1500));
+      await route.continue().catch(() => {});
+    });
+    await page.goto("/", { waitUntil: "commit" });
+    const coverage = page.getByRole("region", { name: /across borders/ });
+    await coverage.getByRole("searchbox").fill("ogbomoso");
+    await expect(coverage.getByRole("link", { name: "Ask for a price" })).toBeVisible({ timeout: 15_000 });
+    await expect(coverage.getByRole("searchbox")).toHaveValue("ogbomoso");
+  });
+
   test("figures count up and end on the true number", async ({ page }) => {
     await page.goto("/");
     const states = page.locator("dl > div").filter({ hasText: "states in Nigeria" }).locator("dd");
@@ -152,7 +165,7 @@ test.describe("home page", () => {
     await expect(page.getByText(/doesn't look like a JMS tracking ID/)).toBeVisible();
     await input.fill("jms ng ng 000431");
     await page.getByRole("tabpanel").getByRole("button", { name: "Track" }).click();
-    await expect(page).toHaveURL(/\/track\/JMS-NG-NG-000431$/);
+    await expect(page).toHaveURL(/\/track\/JMS-NG-NG-000431$/, { timeout: 15_000 });
   });
 
   test("links work while the lower sections are still asleep", async ({ page }) => {
@@ -169,7 +182,7 @@ test.describe("home page", () => {
     await page.goto("/");
     const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
     const data = JSON.parse(ld ?? "[]") as { "@type": string }[];
-    expect(data.map((d) => d["@type"])).toEqual(["Organization", "LocalBusiness"]);
+    expect(data.map((d) => d["@type"])).toEqual(["Organization", "LocalBusiness", "WebSite"]);
     expect(ld).not.toContain("PLACEHOLDER");
     expect((await request.get("/robots.txt")).ok()).toBe(true);
     expect(await (await request.get("/sitemap.xml")).text()).toContain("<urlset");

@@ -3,7 +3,6 @@ import { Bike, Camera, CreditCard, IdCard, MapPin, Phone } from "lucide-react";
 
 import type { RiderApplicationView } from "@/lib/applications/views";
 import { todayIso } from "@/lib/dates/calendar";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { loadRiderApplication } from "@/server/actions/applications";
 import { getPortalSession } from "@/server/auth/session";
 import { getNetwork } from "@/server/network/repository";
@@ -11,14 +10,16 @@ import { listBanks } from "@/server/payments/paystack-banks";
 import { ApplyHeader } from "@/components/applications/apply-header";
 import { ApplyIntro } from "@/components/applications/apply-intro";
 import { RiderApplication } from "@/components/applications/rider-application";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Rider application",
-  eyebrow: "Partners · Apply",
-  path: "/partners/apply/rider",
-  description:
-    "Apply to deliver with JMS. Add your details, ID, licence, vehicle and payout account; your progress is saved as you go and the JMS partner team reviews every application.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners/apply/rider", {
+    title: "Apply to become a JMS rider",
+    eyebrow: "Partners · Apply",
+    path: "/partners/apply/rider",
+    description:
+      "Apply to deliver with JMS: your details, ID, licence, vehicle and payout account. Your progress is saved, and the JMS team reviews every application.",
+  });
 
 const NEEDS = [
   { icon: IdCard, title: "Government ID", body: "NIN slip or card, international passport or voter's card." },
@@ -29,7 +30,7 @@ const NEEDS = [
   { icon: Camera, title: "A selfie and a bank account", body: "In your own name, for identity checks and payouts." },
 ];
 
-export default async function RiderApplyPage() {
+async function RiderApplyPage() {
   const session = await getPortalSession();
   const header = (
     <ApplyHeader
@@ -94,3 +95,5 @@ export default async function RiderApplyPage() {
     </main>
   );
 }
+
+export default withText("partners/apply/rider", RiderApplyPage);

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Mail, MessageCircle, MessagesSquare, Phone, Ticket, type LucideIcon } from "lucide-react";
 
-import { brand } from "@/lib/config/brand";
+import type { SiteContact } from "@/lib/cms/settings";
 import { whatsappUrl } from "@/lib/marketing/contact";
 import { BlockSection, PlaceholderBadge } from "@/components/marketing/page/blocks";
+import { getContact } from "@/server/content/settings";
 
 type Option = {
   icon: LucideIcon;
@@ -17,20 +18,20 @@ function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
-export function contactOptions(): Option[] {
-  const wa = whatsappUrl("Hello JMS, I need help with a shipment.");
+function options(contact: SiteContact): Option[] {
+  const wa = whatsappUrl("Hello JMS, I need help with a shipment.", contact.whatsapp);
   return [
     {
       icon: Phone,
       title: "Call us",
       body: "Best for urgent delivery issues. Have your tracking ID ready.",
-      action: { kind: "link", href: telHref(brand.contact.phone), label: brand.contact.phone },
+      action: { kind: "link", href: telHref(contact.phone), label: contact.phone },
     },
     {
       icon: Mail,
       title: "Email",
       body: "Best for documents, receipts and anything that needs a written record.",
-      action: { kind: "link", href: `mailto:${brand.contact.email}`, label: brand.contact.email },
+      action: { kind: "link", href: `mailto:${contact.email}`, label: contact.email },
     },
     {
       icon: MessageCircle,
@@ -55,8 +56,8 @@ export function contactOptions(): Option[] {
   ];
 }
 
-/** Support contact channels (phone and email from brand.contact; WhatsApp and live chat placeholders). */
-export function ContactOptions({
+/** Support contact channels, from the contact details saved in the dashboard. */
+export async function ContactOptions({
   id = "contact-options",
   tone,
   title = "Talk to a real person.",
@@ -65,6 +66,7 @@ export function ContactOptions({
   tone?: "light" | "white" | "dark";
   title?: string;
 }) {
+  const contact = await getContact();
   return (
     <BlockSection
       id={id}
@@ -74,7 +76,7 @@ export function ContactOptions({
       description="Can't find the answer? Reach the JMS support team the way that suits you. Have your tracking ID ready so we can help faster."
     >
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 xl:grid-cols-5">
-        {contactOptions().map((o) => (
+        {options(contact).map((o) => (
           <li key={o.title} className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
             <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
               <o.icon aria-hidden className="size-6" />

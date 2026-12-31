@@ -21,15 +21,17 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SelectBox } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useWords } from "@/components/marketing/words";
 
-const TOPIC_OPTIONS = CONTACT_TOPICS.map((t) => ({
-  value: t,
-  label: CONTACT_TOPIC_META[t].label,
-  description: CONTACT_TOPIC_META[t].description,
+const TOPIC_OPTIONS = CONTACT_TOPICS.map((topic) => ({
+  value: topic,
+  label: CONTACT_TOPIC_META[topic].label,
+  description: CONTACT_TOPIC_META[topic].description,
 }));
 
 /** Contact form with topic routing. The server derives `routed_to` from the topic. */
 export function ContactForm() {
+  const t = useWords();
   const [result, setResult] = React.useState<{ ok: boolean; text: string } | null>(null);
   const form = useForm<ContactInput, unknown, ContactData>({
     resolver: zodResolver(contactSchema),
@@ -70,7 +72,7 @@ export function ContactForm() {
       className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-3xl border border-slate-900/15 bg-white p-6 md:grid-cols-2 md:p-8"
     >
       <Field
-        label="What is it about?"
+        label={t("What is it about?")}
         error={errors.topic?.message}
         required
         className="md:col-span-2"
@@ -87,26 +89,26 @@ export function ContactForm() {
                 value={field.value}
                 onValueChange={field.onChange}
                 onBlur={field.onBlur}
-                options={TOPIC_OPTIONS}
-                placeholder="Choose a topic"
+                options={TOPIC_OPTIONS.map((o) => ({ ...o, label: t(o.label), description: t(o.description) }))}
+                placeholder={t("Choose a topic")}
               />
             )}
           />
         )}
       </Field>
-      <Field label="Your name" error={errors.name?.message} required>
+      <Field label={t("Your name")} error={errors.name?.message} required>
         {(p) => <Input {...p} {...form.register("name")} autoComplete="name" />}
       </Field>
-      <Field label="Email" error={errors.email?.message} required>
+      <Field label={t("Email")} error={errors.email?.message} required>
         {(p) => <Input {...p} {...form.register("email")} type="email" autoComplete="email" inputMode="email" />}
       </Field>
-      <Field label="Phone (optional)" error={errors.phone?.message}>
+      <Field label={t("Phone (optional)")} error={errors.phone?.message}>
         {(p) => <Input {...p} {...form.register("phone")} type="tel" autoComplete="tel" inputMode="tel" />}
       </Field>
       <Field
-        label="Tracking ID (optional)"
+        label={t("Tracking ID (optional)")}
         error={errors.trackingId?.message}
-        hint={validTopic === "support" ? "Adding it helps us find your shipment faster." : undefined}
+        hint={validTopic === "support" ? t("Adding it helps us find your shipment faster.") : undefined}
       >
         {(p) => (
           <Input
@@ -120,7 +122,7 @@ export function ContactForm() {
           />
         )}
       </Field>
-      <Field label="Message" error={errors.message?.message} required className="md:col-span-2">
+      <Field label={t("Message")} error={errors.message?.message} required className="md:col-span-2">
         {(p) => <Textarea {...p} {...form.register("message")} rows={6} className="min-h-36" />}
       </Field>
       <input
@@ -133,18 +135,18 @@ export function ContactForm() {
       />
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between">
         <p className="text-xs text-slate-600">
-          We use your details only to reply. See our{" "}
+          {t("We use your details only to reply. See our")}{" "}
           <Link
             href="/legal/privacy"
             className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
           >
-            privacy policy
+            {t("privacy policy")}
           </Link>
           .
         </p>
         <Button type="submit" size="lg" loading={isSubmitting} className="w-full md:w-auto">
           <Send aria-hidden />
-          Send message
+          {t("Send message")}
         </Button>
       </div>
       <p

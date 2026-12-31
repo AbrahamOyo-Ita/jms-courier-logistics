@@ -11,7 +11,14 @@ import testimonialSeed from "@/content/seed/testimonials.json";
 import { PROHIBITED_ITEMS_SEED } from "@/lib/screening/prohibited-items";
 
 export const CMS_SEEDS: Record<string, unknown[]> = {
-  hero_slides: heroSeed, testimonials: testimonialSeed, stats: statSeed, partner_logos: logoSeed, faqs: faqSeed,
-  job_openings: jobSeed, milestones: milestoneSeed, team_members: teamSeed, blog_posts: blogSeed,
+  hero_slides: heroSeed,
+  testimonials: testimonialSeed,
+  stats: statSeed,
+  partner_logos: logoSeed,
+  faqs: faqSeed,
+  job_openings: jobSeed,
+  milestones: milestoneSeed,
+  team_members: teamSeed,
+  blog_posts: blogSeed,
   prohibited_items: PROHIBITED_ITEMS_SEED,
 };

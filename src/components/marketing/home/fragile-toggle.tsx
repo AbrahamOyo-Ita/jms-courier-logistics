@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Check, Wine } from "lucide-react";
+import { useWords } from "@/components/marketing/words";
 
 /** "It's fragile" as a tile with a switch. Underneath it is an ordinary labelled checkbox. */
 export function FragileToggle({
@@ -12,6 +13,7 @@ export function FragileToggle({
   disabled: boolean;
   onChange: (on: boolean) => void;
 }) {
+  const t = useWords();
   return (
     <label className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-slate-900/15 bg-white p-2.5 pr-4 transition-[border-color,background-color,box-shadow] duration-300 hover:border-blue-700 has-checked:border-blue-700 has-checked:bg-blue-700/[0.06] has-focus-visible:ring-4 has-focus-visible:ring-blue-500/25 has-disabled:cursor-not-allowed has-disabled:border-slate-900/10 has-disabled:bg-slate-50 sm:w-[340px]">
       <input
@@ -33,10 +35,10 @@ export function FragileToggle({
       </span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block text-[15px] font-semibold text-slate-900 group-has-disabled:text-slate-600">
-          It&apos;s fragile
+          {t("It's fragile")}
         </span>
         <span className="mt-1 block text-[13px] text-slate-600">
-          {disabled ? "Not for documents or bulk" : "Glass, plates, screens"}
+          {disabled ? t("Not for documents or bulk") : t("Glass, plates, screens")}
         </span>
       </span>
       <span

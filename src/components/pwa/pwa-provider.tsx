@@ -103,6 +103,22 @@ export function usePwa() {
 
 const SW_URL = "/sw.js";
 
+/**
+ * A finished build once opened on the dev server's address leaves its worker behind in the
+ * browser. It then sits between the browser and the dev server, and asks for pages nobody
+ * opened, each of which the dev server has to build (/~offline took 48 s).
+ */
+async function removeLeftoverWorker() {
+  try {
+    const old = await navigator.serviceWorker.getRegistrations();
+    if (!old.length) return;
+    await Promise.all(old.map((reg) => reg.unregister()));
+    await Promise.all((await caches.keys()).map((key) => caches.delete(key)));
+  } catch {
+    /* Private windows may refuse; the site works either way. */
+  }
+}
+
 /** Watches the browser on behalf of `usePwa`. Render it once, near the root. */
 export function PwaProvider({ children }: { children: React.ReactNode }) {
   // Platform + standalone detection.
@@ -142,7 +158,10 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     // The SW is only built for production (Serwist is disabled in `next dev`).
-    if (process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_SW_IN_DEV !== "true") return;
+    if (process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_SW_IN_DEV !== "true") {
+      void removeLeftoverWorker();
+      return;
+    }
 
     // Reload only when the user accepted an update. On a first visit the new worker
     // claims the page (clientsClaim), which also fires controllerchange: no reload then.

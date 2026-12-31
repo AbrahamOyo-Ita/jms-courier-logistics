@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import {
   Boxes,
   Briefcase,
@@ -14,8 +13,7 @@ import {
 } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -34,14 +32,16 @@ import {
   PARTNER_FAQS_COMMON,
   TRUST,
 } from "@/components/marketing/partners/content";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Courier and freight partners",
-  eyebrow: "Partners · Companies",
-  path: "/partners/couriers",
-  description:
-    "Courier, haulage and freight companies: carry JMS shipments on the routes you already run. Contracts, settlements, a partner portal and a job board. Requirements and how approval works.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners/couriers", {
+    title: "Courier and freight company partners",
+    eyebrow: "Partners · Companies",
+    path: "/partners/couriers",
+    description:
+      "Courier, haulage and freight companies: carry JMS shipments on the routes you already run. Contracts, settlements, a job board and how approval works.",
+  });
 
 const WHY = [
   {
@@ -94,7 +94,7 @@ const FAQS = [
   ...PARTNER_FAQS_COMMON,
 ];
 
-export default function CouriersPage() {
+function CouriersPage() {
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       {/* 1. Hero */}
@@ -116,7 +116,7 @@ export default function CouriersPage() {
       />
 
       {/* 2. Why partner */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="why"
           tone="white"
@@ -125,10 +125,10 @@ export default function CouriersPage() {
           columns={4}
           items={WHY}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Earnings and benefits */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="earnings"
           label="Contracts and settlements"
@@ -166,10 +166,10 @@ export default function CouriersPage() {
             ))}
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Requirements */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="requirements"
           tone="white"
@@ -210,10 +210,10 @@ export default function CouriersPage() {
             </PlaceholderBadge>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 5. How approval works */}
-      <Suspense>
+      <Part>
         <Steps
           id="approval"
           label="How approval works"
@@ -227,10 +227,10 @@ export default function CouriersPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Partner portal */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="portal"
           tone="dark"
@@ -249,10 +249,10 @@ export default function CouriersPage() {
             alt: "Cargo being loaded onto a truck at dusk",
           }}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Feature grid */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="tools"
           tone="white"
@@ -282,14 +282,14 @@ export default function CouriersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Standards and trust */}
-      <Suspense>
+      <Part>
         <FeatureGrid id="conduct" label="Safety and conduct" title="Standards every partner keeps." items={CONDUCT} />
-      </Suspense>
+      </Part>
 
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="trust"
           tone="white"
@@ -298,17 +298,17 @@ export default function CouriersPage() {
           columns={4}
           items={TRUST}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection
           id="courier-faq"
           label="Partner questions"
           title="Questions from courier and freight companies."
           faqs={FAQS}
         />
-      </Suspense>
+      </Part>
 
       {/* 10. Apply CTA */}
       <CtaBand
@@ -323,3 +323,5 @@ export default function CouriersPage() {
     </main>
   );
 }
+
+export default withText("partners/couriers", CouriersPage);

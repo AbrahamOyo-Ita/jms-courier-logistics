@@ -80,20 +80,29 @@ export const seaCargo: ServiceContent = {
       body: "Every milestone, from loading to customs release to delivery, on one timeline.",
     },
   ],
+  stepsTitle: "From a first message to the port and the door.",
   steps: [
     {
+      icon: "message",
+      where: "On this page",
       title: "Register your interest",
       body: "Tell us the route, what you are shipping and roughly how much space it needs.",
     },
     {
+      icon: "receipt",
+      where: "By email",
       title: "Get a confirmed quote",
       body: "When the route opens we quote per CBM with the transit window for that sailing.",
     },
     {
+      icon: "boxes",
+      where: "At handover",
       title: "Pack and hand over",
       body: "Goods are measured, labelled and loaded. Every item is declared for customs.",
     },
     {
+      icon: "ship",
+      where: "At sea",
       title: "Sail, clear, deliver",
       body: "The cargo sails, clears customs at the destination port and is delivered to the door.",
     },

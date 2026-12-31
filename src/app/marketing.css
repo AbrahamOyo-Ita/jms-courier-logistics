@@ -276,6 +276,420 @@
   }
 }
 
+/* What each kind of sender sends (services/audience-panels.tsx): it lifts when pointed at. */
+.sent-object,
+.sent-shadow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 520ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .sent-object {
+    transform: translateY(-9px);
+  }
+  .group:hover .sent-shadow {
+    transform: scale(0.88);
+  }
+}
+
+/* Contact page: the phone rings while its panel is pointed at, the chat arrives line by line
+   as it scrolls into view, and the office pin sends out one slow ring. */
+.ring-out,
+.office-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes ring-out {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes office-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  80%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes chat-in {
+  from {
+    transform: translateY(14px) scale(0.94);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .office-ping {
+    animation: office-ping 2.8s var(--ease-out-soft) infinite;
+  }
+  .chat-in {
+    animation: chat-in 520ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  @media (hover: hover) {
+    .group:hover .ring-out {
+      animation: ring-out 1.5s ease-out infinite;
+    }
+    .group:hover .ring-out:nth-child(2) {
+      animation-delay: 180ms;
+    }
+    .group:hover .ring-out:nth-child(3) {
+      animation-delay: 360ms;
+    }
+  }
+}
+
+/* Pricing: a part of the price and its line in the sum light up together. */
+.price-sum [data-part] {
+  transition: transform 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@media (hover: hover) {
+  .price-sum:has([data-part="0"]:hover) [data-line="0"],
+  .price-sum:has([data-part="1"]:hover) [data-line="1"],
+  .price-sum:has([data-part="2"]:hover) [data-line="2"],
+  .price-sum:has([data-part="3"]:hover) [data-line="3"],
+  .price-sum:has([data-part="4"]:hover) [data-line="4"],
+  .price-sum:has([data-part="5"]:hover) [data-line="5"] {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .price-sum:has([data-line="0"]:hover) [data-part="0"],
+  .price-sum:has([data-line="1"]:hover) [data-part="1"],
+  .price-sum:has([data-line="2"]:hover) [data-part="2"],
+  .price-sum:has([data-line="3"]:hover) [data-part="3"],
+  .price-sum:has([data-line="4"]:hover) [data-part="4"],
+  .price-sum:has([data-line="5"]:hover) [data-part="5"] {
+    transform: translateY(-6px);
+  }
+}
+
+/* How a service works (services/step-path.tsx). From 1024 px up the cards stand at set places,
+   so the arrows are plain sums: a card is --w wide and --h high, the second of a pair sits
+   --drop lower than the first, and the second pair --pair lower. Below that, the cards follow
+   one another, a little to the left and right, with a short arrow in the gap. */
+.step-path {
+  --gap: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.step-path > li {
+  position: relative;
+  --card: #e9effe;
+  --mark: var(--blue-700);
+  --on-mark: #fff;
+  --icon: #fff;
+}
+.step-path > li:nth-child(odd) {
+  margin-right: 26px;
+}
+.step-path > li:nth-child(even) {
+  margin-left: 26px;
+}
+.step-path > li:is(:nth-child(2), :nth-child(3)) {
+  --card: var(--slate-50);
+  --mark: var(--navy-950);
+}
+.step-path > li:nth-child(4) {
+  --card: var(--gold-100);
+  --mark: var(--navy-950);
+  --on-mark: var(--gold-400);
+  --icon: var(--gold-400);
+}
+.step-card {
+  display: flex;
+  gap: 16px;
+  height: 100%;
+  padding: 12px 18px 12px 12px;
+  border-radius: 26px;
+  background: var(--card);
+}
+.step-where {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  border-radius: 18px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.step-where > span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+.step-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--icon);
+  color: var(--navy-950);
+}
+
+/* An arrow: across, round a corner, down. The dashed line is two sides of a rectangle that is
+   twice the size of its frame, so the corner stays round and the dashes even at any width. */
+.step-link {
+  position: absolute;
+  top: 62%;
+  left: calc(100% + 2px);
+  width: 13px;
+  height: calc(38% + var(--gap) - 9px);
+  color: var(--blue-700);
+}
+.step-path > li:nth-child(even) > .step-link {
+  right: calc(100% + 2px);
+  left: auto;
+}
+.step-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.step-line > rect {
+  x: -100%;
+  y: 1px;
+  width: calc(200% - 1px);
+  height: 200%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-dasharray: 6 5;
+}
+.step-path > li:nth-child(even) > .step-link > .step-line > rect {
+  x: 1px;
+}
+.step-tip {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 12px;
+  height: 8px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.step-path > li:nth-child(even) > .step-link > .step-tip {
+  right: auto;
+  left: -5px;
+}
+.step-rider {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .step-path {
+    --w: 40%;
+    --h: clamp(158px, 18.5svh, 180px);
+    --drop: clamp(92px, 11.5svh, 114px);
+    --pair: clamp(276px, 33.5svh, 330px);
+    display: block;
+    position: relative;
+    height: calc(var(--pair) + var(--drop) + var(--h));
+  }
+  .step-path > li:nth-child(n) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    margin: 0;
+  }
+  .step-path > li:nth-child(2) {
+    top: var(--drop);
+    left: 50%;
+  }
+  .step-path > li:nth-child(3) {
+    top: var(--pair);
+    left: 10%;
+  }
+  .step-path > li:nth-child(4) {
+    top: calc(var(--pair) + var(--drop));
+    left: 60%;
+  }
+  .step-card {
+    gap: 20px;
+    padding: 14px 24px 14px 14px;
+    border-radius: 30px;
+  }
+  .step-where {
+    width: 42px;
+    border-radius: 21px;
+    font-size: 15px;
+  }
+  /* From the right of a card to the middle of the next: 30% of the path, 75% of a card. */
+  .step-path > li:nth-child(n) > .step-link {
+    top: 32%;
+    left: calc(100% + 8px);
+    right: auto;
+    width: calc(75% - 8px);
+    height: calc(var(--drop) - 32% - 10px);
+    container-type: size;
+  }
+  /* Back from the left of the second card to the middle of the third: 20% of the path. */
+  .step-path > li:nth-child(2) > .step-link {
+    top: 54%;
+    right: calc(100% + 8px);
+    left: auto;
+    width: calc(50% - 8px);
+    height: calc(var(--pair) - var(--drop) - 54% - 10px);
+  }
+  /* The line grows out of the card it leaves. */
+  .step-line {
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2), #000 70%);
+  }
+  .step-path > li:nth-child(2) > .step-link > .step-line {
+    mask-image: linear-gradient(270deg, rgb(0 0 0 / 0.2), #000 80%);
+  }
+}
+
+/* Narrower cards wrap to more lines, so they are a little taller. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .step-path {
+    --h: 184px;
+    --drop: 100px;
+    --pair: 312px;
+  }
+}
+
+/* The vehicle rides each arrow while its stretch of the page crosses the middle of the screen. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .step-rider {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      top: -18px;
+      left: -18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gold-500);
+      color: var(--navy-950);
+      box-shadow: 0 6px 16px rgb(6 18 46 / 0.22);
+      --across: calc(100cqw - 1px);
+      --face: 1;
+      animation: step-ride linear both;
+      animation-timeline: view(block);
+      animation-range: cover 34% cover 62%;
+    }
+    .step-path > li:nth-child(2) > .step-link > .step-rider {
+      left: auto;
+      right: -18px;
+      --across: calc(1px - 100cqw);
+      --face: -1;
+    }
+    .step-rider > svg {
+      scale: var(--face) 1;
+    }
+    /* Lucide's plane points up and to the right: turn it to fly along the line, then down it. */
+    .step-rider[data-turns] > svg {
+      scale: 1;
+      rotate: 45deg;
+      animation: step-turn linear both;
+      animation-timeline: view(block);
+      animation-range: cover 34% cover 62%;
+    }
+    .step-path > li:nth-child(2) > .step-link > .step-rider[data-turns] > svg {
+      animation-name: step-turn-back;
+    }
+  }
+}
+@keyframes step-ride {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  72% {
+    translate: var(--across) 0;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--across) calc(100cqh - 14px);
+  }
+}
+
+@keyframes step-turn {
+  0%,
+  66% {
+    rotate: 45deg;
+  }
+  80%,
+  100% {
+    rotate: 135deg;
+  }
+}
+@keyframes step-turn-back {
+  0%,
+  66% {
+    rotate: 225deg;
+  }
+  80%,
+  100% {
+    rotate: 135deg;
+  }
+}
+
+/* The parcel under the X-ray (services/restrictions.tsx): what may not travel lights up behind
+   the beam. Without scroll-driven animation everything is already found. */
+@property --scan {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+.xray-found {
+  clip-path: inset(0 calc(100% - var(--scan)) 0 0 view-box);
+}
+.xray-beam {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .xray-panel svg {
+      animation: xray-scan linear both;
+      animation-timeline: view(block);
+      animation-range: cover 28% cover 58%;
+    }
+    .xray-beam {
+      display: block;
+      translate: var(--scan) 0;
+    }
+  }
+}
+@keyframes xray-scan {
+  from {
+    --scan: 0%;
+  }
+  /* Past the edge, so the beam leaves the picture. */
+  to {
+    --scan: 115%;
+  }
+}
+
 /* A process down the page: one line with a stop for each step. */
 .route-host {
   --rail: 2.25rem;

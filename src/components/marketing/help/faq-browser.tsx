@@ -7,6 +7,7 @@ import { ChevronDown, Search, X } from "lucide-react";
 import { filterFaqs } from "@/lib/help/faq-groups";
 import { Input } from "@/components/ui/input";
 import { RichText } from "./rich-text";
+import { useWords } from "@/components/marketing/words";
 
 export type FaqBrowserGroup = {
   key: string;
@@ -21,6 +22,7 @@ export type FaqBrowserGroup = {
  * Opening /faq#faq-<id> expands and scrolls to that question.
  */
 export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
+  const t = useWords();
   const [query, setQuery] = React.useState("");
   const deferred = React.useDeferredValue(query);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -54,11 +56,11 @@ export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
       <section id="faq-search" aria-labelledby="faq-search-heading" className="py-12 md:py-16">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-5 md:px-10">
           <h2 id="faq-search-heading" className="font-display text-2xl font-bold text-slate-900 md:text-3xl">
-            Search {total} answers
+            {t("Search")} {total} answers
           </h2>
           <form role="search" aria-label="FAQ" onSubmit={(e) => e.preventDefault()} className="relative max-w-2xl">
             <label htmlFor="faq-filter" className="sr-only">
-              Filter questions
+              {t("Filter questions")}
             </label>
             <Search
               aria-hidden
@@ -70,7 +72,7 @@ export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
               type="search"
               autoComplete="off"
               enterKeyHint="search"
-              placeholder="Type a word, like customs, wallet or rider"
+              placeholder={t("Type a word, like customs, wallet or rider")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="h-14 rounded-full bg-white pr-12 pl-12 text-base md:text-base [&::-webkit-search-cancel-button]:hidden"
@@ -85,7 +87,7 @@ export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
                 className="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none"
               >
                 <X aria-hidden className="size-5" />
-                <span className="sr-only">Clear filter</span>
+                <span className="sr-only">{t("Clear filter")}</span>
               </button>
             ) : null}
           </form>
@@ -118,19 +120,19 @@ export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
                 No questions match &ldquo;{deferred}&rdquo;.
               </h2>
               <p className="text-slate-600">
-                Try a different word, search the{" "}
+                {t("Try a different word, search the")}{" "}
                 <Link
                   href="/support"
                   className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
                 >
-                  help centre
+                  {t("help centre")}
                 </Link>
                 , or{" "}
                 <Link
                   href="/contact"
                   className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
                 >
-                  contact support
+                  {t("contact support")}
                 </Link>
                 .
               </p>
@@ -158,7 +160,7 @@ export function FaqBrowser({ groups }: { groups: FaqBrowserGroup[] }) {
                 href={g.helpHref}
                 className="w-fit text-sm font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
               >
-                Related help articles
+                {t("Related help articles")}
               </Link>
             </div>
             <div className="flex flex-col divide-y divide-slate-100 rounded-2xl border border-slate-900/15 bg-white px-5 md:px-8">

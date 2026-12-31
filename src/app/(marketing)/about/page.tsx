@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { WhenKnown } from "@/components/marketing/placeholder-values";
 import Link from "next/link";
 import {
@@ -19,10 +18,9 @@ import {
 } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getMilestones, getStats, getTeam } from "@/server/content/repository";
 import { getOffices } from "@/server/network/repository";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { Section } from "@/components/marketing/section";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
@@ -35,16 +33,18 @@ import {
 } from "@/components/marketing/page/blocks";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "About JMS",
-  eyebrow: "About us",
-  path: "/about",
-  description:
-    "JMS Courier & Logistics is a global logistics partner moving goods by road, air and sea: locally, across Nigeria and internationally. Our story, mission, network model and team.",
-});
+export const generateMetadata = () =>
+  pageSeo("about", {
+    title: "About JMS Courier & Logistics",
+    eyebrow: "About us",
+    path: "/about",
+    description:
+      "JMS Courier & Logistics moves goods by road, air and sea: locally, across Nigeria and internationally. Read our story, mission, how we work and who we are.",
+  });
 
 const VALUES = [
   {
@@ -102,7 +102,7 @@ const SAFETY = [
   },
 ];
 
-export default async function AboutPage() {
+async function AboutPage() {
   const [milestones, team, stats, offices] = await Promise.all([getMilestones(), getTeam(), getStats(), getOffices()]);
 
   return (
@@ -123,7 +123,7 @@ export default async function AboutPage() {
       />
 
       {/* 2. Story */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <SplitFeature
           id="story"
           tone="white"
@@ -153,10 +153,10 @@ export default async function AboutPage() {
             alt: "A JMS courier handing a parcel to a customer",
           }}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Mission, vision, values */}
-      <Suspense>
+      <Part>
         <Section id="mission" labelledBy="mission-heading">
           <div className="flex flex-col gap-10">
             <SectionHeading
@@ -192,10 +192,10 @@ export default async function AboutPage() {
             </ul>
           </div>
         </Section>
-      </Suspense>
+      </Part>
 
       {/* 4. How the network works */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="network-model"
           tone="dark"
@@ -266,10 +266,10 @@ export default async function AboutPage() {
             ))}
           </ol>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Milestones (CMS) */}
-      <Suspense>
+      <Part>
         {milestones.length ? (
           <TimelineSection
             id="milestones"
@@ -283,10 +283,10 @@ export default async function AboutPage() {
             }))}
           />
         ) : null}
-      </Suspense>
+      </Part>
 
       {/* 6. Leadership (CMS) */}
-      <Suspense>
+      <Part>
         {team.length ? (
           <BlockSection id="team" tone="white" label="Leadership" title="The people behind every delivery.">
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -308,10 +308,10 @@ export default async function AboutPage() {
             </ul>
           </BlockSection>
         ) : null}
-      </Suspense>
+      </Part>
 
       {/* 7. Offices */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="offices"
           label="Our offices"
@@ -348,10 +348,10 @@ export default async function AboutPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. Safety and compliance */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="safety"
           tone="white"
@@ -378,28 +378,26 @@ export default async function AboutPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 9. Numbers (CMS) */}
-      <Suspense>
+      <Part>
         {stats.length ? (
           <BlockSection id="numbers" label="By the numbers" title="JMS in numbers.">
             <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.id} className="flex flex-col-reverse gap-2 border-t border-slate-900/20 pt-6">
                   <dt className="text-slate-600">{s.label}</dt>
-                  <dd className="font-display text-4xl font-extrabold text-slate-900">
-                    {s.value}
-                  </dd>
+                  <dd className="font-display text-4xl font-extrabold text-slate-900">{s.value}</dd>
                 </div>
               ))}
             </dl>
           </BlockSection>
         ) : null}
-      </Suspense>
+      </Part>
 
       {/* 10. Careers */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="careers"
           tone="dark"
@@ -415,7 +413,7 @@ export default async function AboutPage() {
             { href: "/partners/riders", label: "Become a rider" },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 11. Final CTA */}
       <CtaBand
@@ -430,3 +428,5 @@ export default async function AboutPage() {
     </main>
   );
 }
+
+export default withText("about", AboutPage);

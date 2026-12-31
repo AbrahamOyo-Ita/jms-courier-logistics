@@ -90,20 +90,29 @@ export const roadFreight: ServiceContent = {
       body: "SMS, email and push notifications, set to your own preferences.",
     },
   ],
+  stepsTitle: "Your cartons, from your shelf to their street.",
   steps: [
     {
+      icon: "search",
+      where: "On your phone",
       title: "Get a quote",
       body: "Enter the route, weight and box size for each carton. Road Freight appears where the route offers it.",
     },
     {
+      icon: "credit-card",
+      where: "At checkout",
       title: "Book and pay",
       body: "Describe every item honestly. Descriptions are screened against our prohibited items list before payment.",
     },
     {
+      icon: "scale",
+      where: "At your door",
       title: "Pickup or drop-off",
       body: "We collect from you or you drop off at a JMS office. Each piece is weighed, measured and labelled.",
     },
     {
+      icon: "truck",
+      where: "On the road",
       title: "On the road to delivery",
       body: "The shipment travels with an approved partner, clears the border and is delivered with proof of delivery.",
     },

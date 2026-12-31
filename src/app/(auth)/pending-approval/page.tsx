@@ -1,9 +1,9 @@
+import { getContact } from "@/server/content/settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Hourglass } from "lucide-react";
 
-import { brand } from "@/lib/config/brand";
 import type { ApplicationSummary } from "@/lib/applications/views";
 import { loadMyApplications } from "@/server/actions/applications";
 import { getPortalSession } from "@/server/auth/session";
@@ -53,7 +53,7 @@ export default async function PendingApprovalPage() {
         reviewNote: null,
       });
   }
-  const phone = brand.contact.phone;
+  const { phone } = await getContact();
   // Transport drivers and operators manage their documents on their own application pages.
   const transport = (
     [

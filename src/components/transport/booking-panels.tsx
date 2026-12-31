@@ -18,6 +18,7 @@ import {
   tripLive,
 } from "@/server/actions/transport-customer";
 import { DateTimeField, SelectField } from "@/components/ui/form-fields";
+import { NumberInput } from "@/components/ui/number-input";
 
 const input = "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm";
 
@@ -409,9 +410,8 @@ export function LuggageForm({
           {(["weightKg", "lengthCm", "widthCm", "heightCm"] as const).map((k) => (
             <label key={k} className="block text-xs font-medium">
               {{ weightKg: "Weight (kg)", lengthCm: "Length (cm)", widthCm: "Width (cm)", heightCm: "Height (cm)" }[k]}
-              <input
+              <NumberInput
                 required
-                type="number"
                 min={0.1}
                 step="0.1"
                 value={p[k]}

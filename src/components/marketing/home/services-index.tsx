@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { SERVICE_CARDS } from "@/content/home";
+import { useWords } from "@/components/marketing/words";
 import { PhotoStage } from "@/components/marketing/horizon/photo-stage";
 import { useReducedMotion } from "@/components/marketing/horizon/use-media";
 import { initialSlideshow, mountedSlides, slideshowReducer } from "./hero/slideshow-state";
@@ -22,6 +23,7 @@ const PHOTOS = SERVICE_CARDS.map((s) => ({ id: s.title, src: s.image }));
  */
 export function ServicesIndex({ heading }: { heading: React.ReactNode }) {
   const reduced = useReducedMotion();
+  const t = useWords();
   const [state, dispatch] = React.useReducer(slideshowReducer, SERVICE_CARDS.length, initialSlideshow);
   const [picked, setPicked] = React.useState(0);
   const [held, setHeld] = React.useState(false);
@@ -64,7 +66,7 @@ export function ServicesIndex({ heading }: { heading: React.ReactNode }) {
             key={picked}
             className="price-in absolute inset-x-8 bottom-7 z-10 max-w-[34ch] text-xl leading-snug font-medium [--i:0]"
           >
-            {current.body}
+            {t(current.body)}
           </p>
         </div>
       </div>
@@ -109,7 +111,7 @@ export function ServicesIndex({ heading }: { heading: React.ReactNode }) {
                     href={s.href}
                     className="flex items-center justify-between gap-4 rounded outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-gold-400"
                   >
-                    {s.title}
+                    {t(s.title)}
                     <ArrowUpRight
                       aria-hidden
                       className={cn(
@@ -119,7 +121,7 @@ export function ServicesIndex({ heading }: { heading: React.ReactNode }) {
                     />
                   </Link>
                 </h3>
-                <p className="pt-2 text-base leading-relaxed text-white/80 lg:sr-only">{s.body}</p>
+                <p className="pt-2 text-base leading-relaxed text-white/80 lg:sr-only">{t(s.body)}</p>
               </div>
               {active ? (
                 <span

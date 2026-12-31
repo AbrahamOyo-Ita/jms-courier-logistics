@@ -51,7 +51,14 @@ export type ServiceIconName =
   | "home"
   | "camera"
   | "factory"
-  | "heart";
+  | "heart"
+  | "search"
+  | "credit-card"
+  | "link"
+  | "message"
+  | "armchair"
+  | "ticket"
+  | "gauge";
 
 export type ServiceImage = { src: string; alt: string };
 
@@ -99,7 +106,16 @@ export const SERVICE_IMAGES = {
   },
 } as const satisfies Record<string, ServiceImage>;
 
-export type IconCard = { icon: ServiceIconName; title: string; body: string };
+export type IconCard = {
+  icon: ServiceIconName;
+  title: string;
+  body: string;
+  /** For the "bell" picture: the alert it shows. The usual one is about a parcel. */
+  alert?: { title: string; body: string };
+};
+
+/** `where` is where the step happens, in 14 letters at most: it stands upright on the card. */
+export type ServiceStep = { icon: ServiceIconName; where: string; title: string; body: string };
 
 export type ServiceFaq = { question: string; answer: string };
 
@@ -120,7 +136,8 @@ export type ServiceContent = {
   };
   audiences: IconCard[];
   features: IconCard[];
-  steps: { title: string; body: string }[];
+  stepsTitle: string;
+  steps: ServiceStep[];
   network: {
     scope: NetworkScope;
     /** Shown above the transit table. */

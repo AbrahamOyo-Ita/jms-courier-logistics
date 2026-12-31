@@ -3,9 +3,8 @@ import Link from "next/link";
 import { BellRing, CloudOff, Download, Home, Mail, ScanLine, Smartphone } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { milestonesFor, STATUS_META, MILESTONES } from "@/lib/tracking/statuses";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, SplitFeature, TableSection } from "@/components/marketing/page/blocks";
 import { Button } from "@/components/ui/button";
@@ -18,14 +17,16 @@ import {
   TrackChannels,
   VisibilityTable,
 } from "@/components/marketing/network/tracking-sections";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Track a parcel",
-  eyebrow: "Tracking",
-  path: "/track",
-  description:
-    "Track your JMS parcel with its tracking ID. See every milestone from booking to delivery, what each status means, and how to get updates by push, SMS or WhatsApp.",
-});
+export const generateMetadata = () =>
+  pageSeo("track", {
+    title: "Track your parcel with your JMS tracking ID",
+    eyebrow: "Tracking",
+    path: "/track",
+    description:
+      "Enter your JMS tracking ID to see where your parcel is, what each status means and how to get updates by push, SMS or WhatsApp.",
+  });
 
 const FAQS = [
   {
@@ -60,7 +61,7 @@ const FAQS = [
   },
 ];
 
-export default function TrackPage() {
+function TrackPage() {
   const international = milestonesFor({ international: true });
   const domestic = new Set(milestonesFor({ international: false }));
 
@@ -82,7 +83,7 @@ export default function TrackPage() {
       </PageHero>
 
       {/* 2. Anatomy of a tracking ID */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
           id="tracking-id"
           tone="white"
@@ -130,15 +131,15 @@ export default function TrackPage() {
             </ul>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 3. The 8 milestones */}
-      <Suspense>
+      <Part>
         <MilestoneExplainer tone="dark" />
-      </Suspense>
+      </Part>
 
       {/* 4. Domestic vs international stages */}
-      <Suspense>
+      <Part>
         <TableSection
           id="journeys"
           label="Domestic and international"
@@ -155,20 +156,20 @@ export default function TrackPage() {
             ],
           }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Exceptions */}
-      <Suspense>
+      <Part>
         <ExceptionExplainer />
-      </Suspense>
+      </Part>
 
       {/* 6. SMS and WhatsApp */}
-      <Suspense>
+      <Part>
         <TrackChannels />
-      </Suspense>
+      </Part>
 
       {/* 7. Install the app */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="install"
           label="Install the JMS app"
@@ -203,10 +204,10 @@ export default function TrackPage() {
             alt: "A courier handing a parcel to a customer at her door",
           }}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Who sees what */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="privacy"
           tone="white"
@@ -224,12 +225,12 @@ export default function TrackPage() {
             </Button>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection id="track-faq" label="Tracking FAQ" title="Questions about tracking." faqs={FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 10. Support CTA */}
       <CtaBand
@@ -244,3 +245,5 @@ export default function TrackPage() {
     </main>
   );
 }
+
+export default withText("track", TrackPage);

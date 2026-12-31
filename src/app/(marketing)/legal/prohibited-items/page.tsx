@@ -1,23 +1,24 @@
 import { LEGAL_DOCS } from "@/content/legal";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { SEVERITY_META } from "@/lib/screening/prohibited-items";
 import { getProhibitedItems } from "@/server/screening/repository";
 import { LegalPage } from "@/components/marketing/editorial/legal-page";
 import { ItemChecker, ProhibitedTable } from "@/components/marketing/editorial/prohibited-explorer";
 import { BlockSection, Callout } from "@/components/marketing/page/blocks";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
 const doc = LEGAL_DOCS["prohibited-items"];
 
-export const metadata = pageMetadata({
-  title: doc.title,
-  eyebrow: "Legal",
-  path: "/legal/prohibited-items",
-  description: doc.description,
-});
+export const generateMetadata = () =>
+  pageSeo("legal/prohibited-items", {
+    title: doc.title,
+    eyebrow: "Legal",
+    path: "/legal/prohibited-items",
+    description: doc.description,
+  });
 
-export default async function ProhibitedItemsPage() {
+async function ProhibitedItemsPage() {
   const items = await getProhibitedItems();
   const draft = items.some((i) => i.placeholder);
   const counts = {
@@ -53,8 +54,8 @@ export default async function ProhibitedItemsPage() {
         {draft ? (
           <Callout title="Not sure about an item? Ask first">
             <p>
-              This list covers the rules every courier follows. Some routes and countries add their own, so we check every
-              item again when you book.
+              This list covers the rules every courier follows. Some routes and countries add their own, so we check
+              every item again when you book.
             </p>
           </Callout>
         ) : null}
@@ -63,3 +64,5 @@ export default async function ProhibitedItemsPage() {
     </LegalPage>
   );
 }
+
+export default withText("legal/prohibited-items", ProhibitedItemsPage);

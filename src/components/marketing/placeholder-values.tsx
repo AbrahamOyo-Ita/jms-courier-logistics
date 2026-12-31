@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { useWords } from "@/components/marketing/words";
 import { publicText } from "@/lib/content/public-text";
 
 /**
@@ -32,7 +33,8 @@ export function PlaceholderSlot({
   standIn?: React.ReactNode;
 }) {
   const values = React.useContext(PlaceholderValues);
-  return <>{values[token.trim()] ?? standIn ?? publicText(token.trim())}</>;
+  const t = useWords();
+  return <>{values[token.trim()] ?? standIn ?? t(publicText(token.trim()) ?? "")}</>;
 }
 
 /** Wraps a label or a box around a fact: with no confirmed value and no stand-in, the whole thing is left out. */

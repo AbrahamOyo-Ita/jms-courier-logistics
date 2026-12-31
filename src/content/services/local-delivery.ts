@@ -8,7 +8,7 @@ export const localDelivery: ServiceContent = {
   meta: {
     title: "Local Delivery: same-city dispatch riders",
     description:
-      "Send parcels and documents across town with JMS Local Delivery. Verified dispatch riders, live tracking while your rider is on the move and proof of delivery on every drop.",
+      "Send parcels and documents across town with JMS. Verified dispatch riders, live tracking while your rider is on the move and proof of every delivery.",
   },
   hero: {
     title: "Across town, on time, every time.",
@@ -86,20 +86,29 @@ export const localDelivery: ServiceContent = {
       body: "See the exact price for Express and Standard before you confirm.",
     },
   ],
+  stepsTitle: "Across town in four moves.",
   steps: [
     {
+      icon: "map-pin",
+      where: "On your phone",
       title: "Enter the addresses",
       body: "Choose your city as both pickup and destination, then add the parcel size and weight.",
     },
     {
+      icon: "clock",
+      where: "At checkout",
       title: "Pick a service level",
       body: "Express for priority, Standard for value. The price and delivery window are shown up front.",
     },
     {
+      icon: "bike",
+      where: "At the pickup",
       title: "A rider collects",
       body: "A verified rider is assigned and comes to the pickup address. You get a notification when the parcel is collected.",
     },
     {
+      icon: "shield-check",
+      where: "At their door",
       title: "Delivered and confirmed",
       body: "The receiver gives a one-time code or signs. You get proof of delivery straight away.",
     },

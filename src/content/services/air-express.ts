@@ -76,7 +76,7 @@ export const airExpress: ServiceContent = {
       body: "SMS, email and push notifications at each milestone, set to your preferences.",
     },
     {
-      icon: "shield-check",
+      icon: "camera",
       title: "Proof of delivery",
       body: "Every delivery is confirmed with a one-time code, a signature or a photo.",
     },
@@ -86,20 +86,29 @@ export const airExpress: ServiceContent = {
       body: "Base rate, weight charge, fuel and customs handling are shown before you pay.",
     },
   ],
+  stepsTitle: "From your door to the runway, and on to theirs.",
   steps: [
     {
+      icon: "search",
+      where: "On your phone",
       title: "Get a quote",
       body: "Enter the pickup and destination cities, weight and box size. Air Express appears when the route offers it.",
     },
     {
+      icon: "credit-card",
+      where: "At checkout",
       title: "Book and pay",
       body: "Add sender, receiver and item details. Item descriptions are screened against our prohibited items list before payment.",
     },
     {
+      icon: "bike",
+      where: "At your door",
       title: "Pickup or drop-off",
       body: "A verified rider collects from your door, or you bring the parcel to a JMS office. It is weighed and labelled at the hub.",
     },
     {
+      icon: "plane",
+      where: "In the air",
       title: "Fly, clear, deliver",
       body: "The parcel flies with an approved partner, clears customs and is delivered by a rider who confirms with a code or photo.",
     },

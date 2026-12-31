@@ -1,9 +1,6 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Bus, Plane, Ship } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { SERVICE_IMAGES } from "@/content/services";
 import {
   TRANSPORT_FAQS,
@@ -15,7 +12,7 @@ import {
   TRANSPORT_STEPS,
 } from "@/content/transport/marketing";
 import { listServices } from "@/server/transport/queries";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import {
   BlockSection,
   Callout,
@@ -24,25 +21,28 @@ import {
   FaqSection,
   FeatureGrid,
   SplitFeature,
-  Steps,
 } from "@/components/marketing/page/blocks";
 import { PageHero } from "@/components/marketing/page/page-hero";
+import { FeatureBoard } from "@/components/marketing/services/feature-board";
 import { SERVICE_ICONS } from "@/components/marketing/services/icons";
+import { StepPath } from "@/components/marketing/services/step-path";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 /** Live status comes from the transport services table, refreshed every 5 minutes. */
 export const revalidate = 300;
 
-export const metadata: Metadata = pageMetadata({
-  title: `Passenger transport | ${TRANSPORT_NAME}`,
-  description:
-    "Book bus, boat and flight tickets with JMS: verified operators, seat selection, wallet payment, QR tickets and live trip updates. Launching in Nigeria first.",
-  path: "/services/passenger-transport",
-  eyebrow: TRANSPORT_NAME,
-});
+export const generateMetadata = () =>
+  pageSeo("services/passenger-transport", {
+    title: "Passenger transport: bus, boat and flight tickets",
+    description:
+      "Book bus, boat and flight tickets with JMS: verified operators, seat selection, wallet payment, QR tickets and live trip updates. Launching in Nigeria first.",
+    path: "/services/passenger-transport",
+    eyebrow: TRANSPORT_NAME,
+  });
 
 const MODE_ICONS = { road: Bus, sea: Ship, air: Plane } as const;
 
-export default async function PassengerTransportPage() {
+async function PassengerTransportPage() {
   const services = await listServices();
   const liveModes = new Set(services.filter((s) => s.status === "active").map((s) => s.mode));
 
@@ -64,7 +64,7 @@ export default async function PassengerTransportPage() {
       />
 
       {/* 2. Overview */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <SplitFeature
           id="overview"
           tone="white"
@@ -85,10 +85,10 @@ export default async function PassengerTransportPage() {
           }
           image={SERVICE_IMAGES.phoneMap}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Modes with live status */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="modes"
           label="Road, sea and air"
@@ -102,32 +102,31 @@ export default async function PassengerTransportPage() {
             tag: liveModes.has(m.mode) ? "Booking open" : "Coming soon",
           }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 4. How booking works */}
-      <Suspense>
-        <Steps
+      <Part>
+        <StepPath
           id="how-it-works"
-          tone="white"
           label="How it works"
           title="From search to seat in four steps."
           steps={TRANSPORT_STEPS}
+          vehicle="ticket"
         />
-      </Suspense>
+      </Part>
 
       {/* 5. What you get */}
-      <Suspense>
-        <FeatureGrid
+      <Part>
+        <FeatureBoard
           id="features"
-          tone="dark"
           label="What you get"
           title="Everything you expect from JMS, on the move."
-          items={TRANSPORT_FEATURES.map((f) => ({ icon: SERVICE_ICONS[f.icon], title: f.title, body: f.body }))}
+          items={TRANSPORT_FEATURES}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Luggage and cargo */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="luggage"
           tone="white"
@@ -147,10 +146,10 @@ export default async function PassengerTransportPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Cancellations and refunds */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="refunds"
           label="Cancellations and refunds"
@@ -158,10 +157,10 @@ export default async function PassengerTransportPage() {
           columns={4}
           items={TRANSPORT_REFUNDS.map((r) => ({ icon: SERVICE_ICONS[r.icon], title: r.title, body: r.body }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Safety and compliance */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="safety"
           tone="white"
@@ -190,10 +189,10 @@ export default async function PassengerTransportPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 9. Partners */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="partners"
           label="For operators"
@@ -218,10 +217,10 @@ export default async function PassengerTransportPage() {
             Your JMS account works for travel too. Sign in and open <strong>Book a Ride</strong> from your home screen.
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 10. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection
           tone="light"
           id="faq"
@@ -229,7 +228,7 @@ export default async function PassengerTransportPage() {
           title="Passenger transport questions, answered."
           faqs={TRANSPORT_FAQS}
         />
-      </Suspense>
+      </Part>
 
       {/* 11. CTA */}
       <CtaBand
@@ -244,3 +243,5 @@ export default async function PassengerTransportPage() {
     </main>
   );
 }
+
+export default withText("services/passenger-transport", PassengerTransportPage);

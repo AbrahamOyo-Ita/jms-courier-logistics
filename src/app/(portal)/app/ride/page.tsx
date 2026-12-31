@@ -12,6 +12,7 @@ import { displayStatus } from "@/lib/transport/trip-status";
 import { formatDuration } from "@/lib/transport/geo";
 import { bookableTerminals, listServices, searchTrips } from "@/server/transport/queries";
 import { DateField, SelectField } from "@/components/ui/form-fields";
+import { NumberInput } from "@/components/ui/number-input";
 
 export const metadata: Metadata = { title: "Book a ride" };
 
@@ -108,8 +109,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               </label>
               <label className="block text-sm font-medium">
                 Passengers
-                <input
-                  type="number"
+                <NumberInput
                   name="passengers"
                   min={1}
                   max={10}

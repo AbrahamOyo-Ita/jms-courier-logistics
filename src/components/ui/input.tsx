@@ -1,11 +1,13 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { NumberInput } from "@/components/ui/number-input";
 
 /** Field's render props carry `invalid`; it is consumed here, never written to the DOM. */
 function Input({ className, type, invalid, ...props }: React.ComponentProps<"input"> & { invalid?: boolean }) {
+  const Control = type === "number" ? NumberInput : "input";
   return (
-    <input
+    <Control
       type={type}
       data-slot="input"
       aria-invalid={invalid || props["aria-invalid"] || undefined}

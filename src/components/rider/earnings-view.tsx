@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowDownLeft, Banknote, Clock3, Wallet } from "lucide-react";
 import { requestCompanyPayout, requestRiderPayout } from "@/server/actions/phase6";
 import { SelectField } from "@/components/ui/form-fields";
+import { NumberInput } from "@/components/ui/number-input";
 
 export type Earning = { id: string; amount_minor: number; currency: string; created_at: string; job_id: string };
 export type Payout = { id: string; amount_minor: number; currency: string; status: string; created_at: string };
@@ -133,9 +134,8 @@ export function EarningsView({
             </label>
             <label className="text-sm font-medium">
               Amount
-              <input
+              <NumberInput
                 name="amount"
-                type="number"
                 min="0.01"
                 step="0.01"
                 required

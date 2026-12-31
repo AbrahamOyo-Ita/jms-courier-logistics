@@ -5,21 +5,22 @@ import { ApplyIntro } from "@/components/applications/apply-intro";
 import { ActionForm } from "@/components/transport/action-form";
 import { TransportApplicationStatus } from "@/components/transport/application-status";
 import type { DocRow } from "@/components/transport/doc-checklist";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { MODES, MODE_META } from "@/lib/transport/modes";
 import { applyAsOperator } from "@/server/actions/transport-ops";
 import { adminConfigured } from "@/server/auth/availability";
 import { getPortalSession } from "@/server/auth/session";
 import { adminDb } from "@/server/db";
 import { operatorFor, requiredDocumentsFor } from "@/server/transport/context";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Transport operator application",
-  eyebrow: "Partners · Apply",
-  path: "/partners/apply/operator",
-  description:
-    "Sell seats on your road, sea or air trips through JMS. Every operator, vehicle and driver is checked against a compliance checklist before going on sale.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners/apply/operator", {
+    title: "Transport operator application",
+    eyebrow: "Partners · Apply",
+    path: "/partners/apply/operator",
+    description:
+      "Sell seats on your road, sea or air trips through JMS. Every operator, vehicle and driver is checked against a compliance checklist before going on sale.",
+  });
 
 const NEEDS = [
   {
@@ -42,7 +43,7 @@ const NEEDS = [
   { icon: Landmark, title: "Payout account", body: "A company bank account for settlement of your fares." },
 ];
 
-export default async function OperatorApplyPage() {
+async function OperatorApplyPage() {
   const session = await getPortalSession();
   const header = (
     <ApplyHeader
@@ -167,3 +168,5 @@ export default async function OperatorApplyPage() {
     </main>
   );
 }
+
+export default withText("partners/apply/operator", OperatorApplyPage);

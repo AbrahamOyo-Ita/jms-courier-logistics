@@ -4,10 +4,9 @@ import { redirect } from "next/navigation";
 import { FileText, Headphones, LifeBuoy, PackageSearch, ShieldCheck, Truck } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { normaliseTrackingId } from "@/lib/tracking/tracking-id";
 import { getPublicTracking } from "@/server/tracking/public-tracking";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, FeatureGrid } from "@/components/marketing/page/blocks";
 import { TrackSearch } from "@/components/marketing/network/track-search";
@@ -18,6 +17,7 @@ import {
   MilestoneExplainer,
   VisibilityTable,
 } from "@/components/marketing/network/tracking-sections";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 /** Tracking status must be fresh on every visit. */
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ function decode(raw: string): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { trackingId } = await params;
   const id = normaliseTrackingId(decode(trackingId));
-  return pageMetadata({
+  return pageSeo("track/result", {
     title: id ? `Tracking ${id}` : "Tracking result",
     eyebrow: "Tracking",
     path: `/track/${id ?? encodeURIComponent(decode(trackingId))}`,
@@ -106,7 +106,7 @@ const FAQS = [
   },
 ];
 
-export default async function TrackingResultPage({ params }: Props) {
+async function TrackingResultPage({ params }: Props) {
   const { trackingId: raw } = await params;
   const input = decode(raw);
   const id = normaliseTrackingId(input);
@@ -148,7 +148,7 @@ export default async function TrackingResultPage({ params }: Props) {
       {tracking ? <ShareTracking trackingId={tracking.trackingId} /> : null}
 
       {/* 4. Track another parcel */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
           id="track-again"
           label="Track another parcel"
@@ -159,10 +159,10 @@ export default async function TrackingResultPage({ params }: Props) {
             <TrackSearch defaultValue={tracking ? "" : input} />
           </Suspense>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Public vs signed-in detail */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="full-detail"
           tone="white"
@@ -172,27 +172,27 @@ export default async function TrackingResultPage({ params }: Props) {
         >
           <VisibilityTable />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 6. Milestones */}
-      <Suspense>
+      <Part>
         <MilestoneExplainer tone="dark" />
-      </Suspense>
+      </Part>
 
       {/* 7. Exceptions */}
-      <Suspense>
+      <Part>
         <ExceptionExplainer />
-      </Suspense>
+      </Part>
 
       {/* 8. Help links */}
-      <Suspense>
+      <Part>
         <FeatureGrid id="help" tone="white" label="Get help" title="Need a hand with this shipment?" items={HELP} />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
+      <Part>
         <FaqSection id="result-faq" label="Tracking FAQ" title="Common questions." faqs={FAQS} />
-      </Suspense>
+      </Part>
 
       {/* 10. CTA */}
       <CtaBand
@@ -207,3 +207,5 @@ export default async function TrackingResultPage({ params }: Props) {
     </main>
   );
 }
+
+export default withText("track/result", TrackingResultPage);

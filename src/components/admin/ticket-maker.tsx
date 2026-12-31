@@ -11,6 +11,7 @@ import { ShippingTicket } from "@/components/shipping/shipping-ticket";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SuggestInput } from "@/components/ui/suggest-input";
 import { SelectBox } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -232,6 +233,7 @@ export function TicketMaker({
               <PartyFields
                 who="from"
                 title="From"
+                cities={cities}
                 control={form.control}
                 register={form.register}
                 errors={form.formState.errors}
@@ -239,15 +241,11 @@ export function TicketMaker({
               <PartyFields
                 who="to"
                 title="To"
+                cities={cities}
                 control={form.control}
                 register={form.register}
                 errors={form.formState.errors}
               />
-              <datalist id="ticket-cities">
-                {cities.map((city) => (
-                  <option key={city} value={city} />
-                ))}
-              </datalist>
               <ParcelFields control={form.control} register={form.register} errors={form.formState.errors} />
               <Controller
                 control={form.control}
@@ -365,7 +363,13 @@ type Part = {
   errors: FieldErrors<Values>;
 };
 
-function PartyFields({ who, title, register, errors }: Part & { who: "from" | "to"; title: string }) {
+function PartyFields({
+  who,
+  title,
+  cities,
+  register,
+  errors,
+}: Part & { who: "from" | "to"; title: string; cities: string[] }) {
   const wrong = errors[who];
   return (
     <fieldset className="grid gap-4 sm:grid-cols-2">
@@ -387,7 +391,7 @@ function PartyFields({ who, title, register, errors }: Part & { who: "from" | "t
       </Field>
       <Field label="City" required error={wrong?.city?.message}>
         {({ invalid: _invalid, ...p }) => (
-          <Input {...p} {...register(`${who}.city`)} list="ticket-cities" autoComplete="off" maxLength={40} />
+          <SuggestInput {...p} {...register(`${who}.city`)} suggestions={cities} maxLength={40} />
         )}
       </Field>
     </fieldset>

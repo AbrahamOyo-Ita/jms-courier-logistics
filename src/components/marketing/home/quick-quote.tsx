@@ -35,6 +35,7 @@ import { SelectBox } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FragileToggle } from "./fragile-toggle";
 import { onPickedRoute } from "./pick-route";
+import { useWords } from "@/components/marketing/words";
 
 type FormIn = z.input<typeof quoteRequestSchema>;
 type FormOut = z.output<typeof quoteRequestSchema>;
@@ -49,6 +50,7 @@ const control =
  * has to move.
  */
 export function QuickQuote({ options, intro }: { options: QuoteFormOptions; intro?: React.ReactNode }) {
+  const t = useWords();
   const quote = useQuote(options);
   const results = quote.result ? (
     <QuoteResults
@@ -69,10 +71,10 @@ export function QuickQuote({ options, intro }: { options: QuoteFormOptions; intr
     <Tabs defaultValue="quote" className="gap-0 rounded-[28px] bg-white p-5 text-slate-900 shadow-lift md:p-8">
       <TabsList className="mb-6 h-12 w-full rounded-full bg-slate-100 p-1 sm:w-fit">
         <TabsTrigger value="quote" className="h-10 flex-1 rounded-full px-6 text-sm font-semibold sm:flex-none">
-          Get a Quote
+          {t("Get a Quote")}
         </TabsTrigger>
         <TabsTrigger value="track" className="h-10 flex-1 rounded-full px-6 text-sm font-semibold sm:flex-none">
-          Track
+          {t("Track")}
         </TabsTrigger>
       </TabsList>
       <TabsContent value="quote" className="flex flex-col gap-6">
@@ -206,6 +208,7 @@ function useQuote(options: QuoteFormOptions) {
 }
 
 function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote }) {
+  const t = useWords();
   const { form, cityName, notifyOpen, setNotifyOpen, resultRef, result, loading, failed } = quote;
   const { register, setValue, getValues, handleSubmit, formState } = form;
   const [originCityId, destinationCityId, parcelType, weightKg, lengthCm] = useWatch({
@@ -253,13 +256,14 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
   if (origins.length === 0)
     return (
       <div className="flex flex-col items-start gap-4 py-4">
-        <p className="font-display text-title font-extrabold tracking-[-0.03em]">Tell us what you&apos;re sending.</p>
+        <p className="font-display text-title font-extrabold tracking-[-0.03em]">{t("Tell us what you're sending.")}</p>
         <p className="max-w-[46ch] leading-relaxed text-slate-600">
-          Online prices are being finalised. Send us the two cities, the size and the weight, and our team will reply
-          with a price.
+          {t(
+            "Online prices are being finalised. Send us the two cities, the size and the weight, and our team will reply with a price.",
+          )}
         </p>
         <Button asChild size="lg" arrow>
-          <Link href="/contact">Ask for a price</Link>
+          <Link href="/contact">{t("Ask for a price")}</Link>
         </Button>
       </div>
     );
@@ -280,7 +284,7 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
         aria-label="Get a quote"
       >
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-2 gap-y-3 sm:grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)]">
-          <Field label="Pickup city" error={err("originCityId")} required>
+          <Field label={t("Pickup city")} error={err("originCityId")} required>
             {({ invalid: _invalid, ...p }) => (
               <Controller
                 control={form.control}
@@ -292,7 +296,7 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
                     value={String(field.value ?? "")}
                     onValueChange={setOrigin}
                     onBlur={field.onBlur}
-                    placeholder="From…"
+                    placeholder={t("From…")}
                     icon={<MapPin />}
                     options={origins.map((c) => ({ value: c.id, label: c.name, description: describe(c) }))}
                   />
@@ -310,7 +314,7 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
               setValue("destinationCityId", from);
             }}
           />
-          <Field label="Destination city" error={err("destinationCityId")} required>
+          <Field label={t("Destination city")} error={err("destinationCityId")} required>
             {({ invalid: _invalid, ...p }) => (
               <Controller
                 control={form.control}
@@ -322,7 +326,7 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
                     value={String(field.value ?? "")}
                     onValueChange={(v) => setValue("destinationCityId", v, { shouldValidate: true })}
                     onBlur={field.onBlur}
-                    placeholder="To…"
+                    placeholder={t("To…")}
                     disabled={!originCityId}
                     icon={<MapPinned />}
                     options={destinations.map((c) => ({ value: c.id, label: c.name, description: describe(c) }))}
@@ -334,7 +338,7 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
         </div>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">What are you sending?</legend>
+          <legend className="mb-2 text-sm font-medium">{t("What are you sending?")}</legend>
           <div className="grid grid-cols-6 gap-2 sm:grid-cols-5">
             {SIZES.map((s) => {
               const Icon = s.icon;
@@ -382,9 +386,9 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
               type="button"
               onClick={() => setNotifyOpen((v) => !v)}
               aria-expanded={notifyOpen}
-              className="w-fit rounded text-sm font-semibold text-blue-700 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors hover:text-slate-900"
+              className="w-fit rounded text-sm font-semibold text-blue-700 transition-colors outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-500"
             >
-              Don&apos;t see your city?
+              {t("Don't see your city?")}
             </button>
           </div>
           <Button
@@ -394,12 +398,12 @@ function QuoteForm({ options, quote }: { options: QuoteFormOptions; quote: Quote
             loading={loading || formState.isSubmitting}
             className="w-full pl-7 max-sm:justify-between sm:w-auto"
           >
-            See prices
+            {t("See prices")}
           </Button>
         </div>
         {failed ? (
           <p role="alert" className="text-sm font-medium text-danger">
-            We couldn&apos;t reach the price service. Check your connection and press See prices again.
+            {t("We couldn't reach the price service. Check your connection and press See prices again.")}
           </p>
         ) : null}
       </form>
@@ -482,20 +486,23 @@ function QuoteResults({
   /** On the blue field beside the panel. */
   dark: boolean;
 }) {
+  const t = useWords();
   const quiet = dark ? "text-white/85" : "text-slate-600";
   if (!result.ok) {
     if (result.reason === "invalid")
       return (
         <p className={cn("text-sm", dark ? "text-white" : "text-danger")}>
-          Check the highlighted fields and try again.
+          {t("Check the highlighted fields and try again.")}
         </p>
       );
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="font-display text-title font-extrabold tracking-[-0.03em]">We don&apos;t serve this route yet.</p>
-        <p className={quiet}>Leave your email and we&apos;ll tell you as soon as it opens.</p>
+        <p className="font-display text-title font-extrabold tracking-[-0.03em]">
+          {t("We don't serve this route yet.")}
+        </p>
+        <p className={quiet}>{t("Leave your email and we'll tell you as soon as it opens.")}</p>
         <Button variant={dark ? "white" : "outline"} onClick={onNotify}>
-          Notify me when this route opens
+          {t("Notify me when this route opens")}
         </Button>
       </div>
     );
@@ -542,14 +549,14 @@ function QuoteResults({
                   variant={dark ? "gold" : "primary"}
                   className="max-sm:w-full max-sm:justify-between"
                 >
-                  <Link href={`/ship?${params}`}>Book this</Link>
+                  <Link href={`/ship?${params}`}>{t("Book this")}</Link>
                 </Button>
               </div>
               <ul className={cn("mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[15px]", quiet)}>
                 <li className="flex items-center gap-2">
                   <Clock aria-hidden className="size-4" />
                   {formatTransit(o.transitDaysMin, o.transitDaysMax)}
-                  {result.international ? " plus customs clearance" : ""}
+                  {result.international ? t(" plus customs clearance") : ""}
                 </li>
                 <li className="flex items-center gap-2">
                   <Scale aria-hidden className="size-4" />
@@ -557,8 +564,8 @@ function QuoteResults({
                 </li>
                 <li className="min-w-full sm:min-w-0">
                   <details className="group">
-                    <summary className="cursor-pointer rounded font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors hover:text-blue-700">
-                      Price breakdown
+                    <summary className="cursor-pointer rounded font-medium transition-colors outline-none hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500">
+                      {t("Price breakdown")}
                     </summary>
                     <dl className="mt-2 flex w-[min(320px,100%)] flex-col gap-1 text-sm">
                       {o.breakdown.lines.map((l) => (
@@ -576,14 +583,16 @@ function QuoteResults({
         })}
       </ul>
       <p className={cn("text-xs leading-relaxed", quiet)}>
-        Estimates for the size and weight you entered. The final price is confirmed when the parcel is weighed at the
-        hub. Duties and taxes for international shipments are not included.
+        {t(
+          "Estimates for the size and weight you entered. The final price is confirmed when the parcel is weighed at the hub. Duties and taxes for international shipments are not included.",
+        )}
       </p>
     </div>
   );
 }
 
 function NotifyMe({ defaultOrigin, onClose }: { defaultOrigin: string; onClose: () => void }) {
+  const t = useWords();
   const [pending, start] = React.useTransition();
   const [message, setMessage] = React.useState<{ ok: boolean; text: string } | null>(null);
   const [errors, setErrors] = React.useState<Record<string, string | undefined>>({});
@@ -613,26 +622,26 @@ function NotifyMe({ defaultOrigin, onClose }: { defaultOrigin: string; onClose: 
       }}
     >
       <p className="font-semibold text-slate-900 md:col-span-4">
-        Tell us where you need to ship. We&apos;ll email you when the route opens.
+        {t("Tell us where you need to ship. We'll email you when the route opens.")}
       </p>
-      <Field label="From (city)" error={errors.originCity} required>
+      <Field label={t("From (city)")} error={errors.originCity} required>
         {({ invalid: _invalid, ...p }) => (
           <input {...p} name="originCity" defaultValue={defaultOrigin} className={control} />
         )}
       </Field>
-      <Field label="To (city)" error={errors.destinationCity} required>
+      <Field label={t("To (city)")} error={errors.destinationCity} required>
         {({ invalid: _invalid, ...p }) => (
-          <input {...p} name="destinationCity" placeholder="e.g. London" className={control} />
+          <input {...p} name="destinationCity" placeholder={t("e.g. London")} className={control} />
         )}
       </Field>
-      <Field label="Email" error={errors.email} required>
+      <Field label={t("Email")} error={errors.email} required>
         {({ invalid: _invalid, ...p }) => (
           <input {...p} name="email" type="email" autoComplete="email" className={control} />
         )}
       </Field>
       <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" defaultValue="" />
       <Button type="submit" loading={pending} className="md:mt-[26px]">
-        Notify me
+        {t("Notify me")}
       </Button>
       <p
         aria-live="polite"
@@ -655,6 +664,7 @@ function NotifyMe({ defaultOrigin, onClose }: { defaultOrigin: string; onClose: 
 const RECENT_KEY = "jms.recentTracking";
 
 function TrackForm() {
+  const t = useWords();
   const router = useRouter();
   const [error, setError] = React.useState<string | null>(null);
   const [recent, setRecent] = React.useState<string[]>([]);
@@ -698,7 +708,7 @@ function TrackForm() {
       >
         <div className="flex flex-1 flex-col gap-1.5">
           <label htmlFor={id} className="text-sm font-medium">
-            Tracking ID
+            {t("Tracking ID")}
           </label>
           <input
             id={id}
@@ -716,17 +726,17 @@ function TrackForm() {
             aria-live="polite"
             className={cn("text-xs", error ? "font-medium text-danger" : "text-slate-600")}
           >
-            {error ?? "Format: JMS-{origin}-{destination}-{6 digits}. Find it on your receipt, SMS or email."}
+            {error ?? t("Format: JMS-{origin}-{destination}-{6 digits}. Find it on your receipt, SMS or email.")}
           </p>
         </div>
         <Button type="submit" size="lg" className="h-14 md:mt-[26px]">
           <PackageSearch aria-hidden />
-          Track
+          {t("Track")}
         </Button>
       </form>
       {recent.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-slate-900">Recently tracked on this device</p>
+          <p className="text-sm font-medium text-slate-900">{t("Recently tracked on this device")}</p>
           <ul className="flex flex-wrap gap-2">
             {recent.map((r) => (
               <li key={r}>

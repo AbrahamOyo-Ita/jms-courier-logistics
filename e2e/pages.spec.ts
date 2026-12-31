@@ -7,6 +7,9 @@ import { expect, test } from "@playwright/test";
  */
 const LONG_FORM = [/^\/legal\//, /^\/blog\/.+/, /^\/support\/[^/]+\/.+/];
 
+const CANCELLED =
+  /^Failed to fetch RSC payload|^ChunkLoadError|service worker registration failed|TypeError: Load failed$/;
+
 /** Linked routes that Phase 2 (auth and partner applications) builds. Remove in Phase 2. */
 async function sitemapPaths(baseURL: string): Promise<string[]> {
   const xml = await (await fetch(new URL("/sitemap.xml", baseURL))).text();
@@ -26,8 +29,9 @@ test.describe("marketing pages", () => {
       const onConsole = (m: { type(): string; text(): string }) => {
         // Failed requests are checked by URL below; the console line doesn't carry it.
         if (m.type() !== "error" || m.text().startsWith("Failed to load resource")) return;
-        // Safari logs link prefetches that are cancelled when this loop moves to the next page.
-        if (browserName === "webkit" && /^Failed to fetch RSC payload|TypeError: Load failed$/.test(m.text())) return;
+        // Safari logs downloads that are cancelled when this loop moves to the next page: link
+        // prefetches, scripts loaded on demand and the service worker. Chrome still checks these.
+        if (browserName === "webkit" && CANCELLED.test(m.text())) return;
         errors.push(m.text());
       };
       const onResponse = (r: { status(): number; url(): string }) => {

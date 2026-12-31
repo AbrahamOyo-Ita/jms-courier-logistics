@@ -245,6 +245,26 @@ export function currentSection(pathname: string): string | null {
 
 export const PRIMARY_CTA = { href: "/ship", label: "Book a Delivery" } as const;
 
+/** Every word in the menus, for the content editor and the layout that hands changed ones to the header. */
+export const navTexts = (): { text: string; kind: "label" | "text" | "heading" | "button" }[] => {
+  const all = MAIN_NAV.flatMap((item) =>
+    item.kind === "link"
+      ? [{ text: item.label, kind: "label" as const }]
+      : [
+          { text: item.label, kind: "label" as const },
+          ...item.items.flatMap((l) => [
+            { text: l.label, kind: "label" as const },
+            ...(l.description ? [{ text: l.description, kind: "text" as const }] : []),
+          ]),
+          { text: item.featured.title, kind: "heading" as const },
+          { text: item.featured.body, kind: "text" as const },
+          { text: item.featured.cta, kind: "button" as const },
+        ],
+  );
+  all.push({ text: PRIMARY_CTA.label, kind: "label" });
+  return all.filter((t, i) => all.findIndex((x) => x.text === t.text) === i);
+};
+
 export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
   {
     title: "Services",

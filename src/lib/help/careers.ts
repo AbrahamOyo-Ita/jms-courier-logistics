@@ -3,7 +3,7 @@ import { brand, isPlaceholder } from "@/lib/config/brand";
 
 /**
  * Careers helpers. Until JMS has an applicant tracking system, applications go by email
- * to brand.contact.email with the role in the subject.
+ * with the role in the subject: to the job's own address, or to the main JMS one.
  */
 
 export function careersRoleHref(slug: string): string {
@@ -28,12 +28,22 @@ const EMPLOYMENT_TYPES: Record<string, string> = {
   intern: "INTERN",
 };
 
+export const WORK_MODES: Record<JobOpening["workMode"], string> = {
+  on_site: "At a JMS location",
+  hybrid: "Partly from home",
+  remote: "From home",
+};
+
+const list = (title: string, items: string[]) =>
+  items.length ? `<h3>${title}</h3><ul>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>` : "";
+
 /**
  * schema.org JobPosting for a real (non-placeholder) role, or null. Roles with a
  * placeholder location are skipped too: Google rejects postings without a real place.
  */
 export function jobPostingJsonLd(siteUrl: string, job: JobOpening): Record<string, unknown> | null {
   if (job.placeholder || isPlaceholder(job.location)) return null;
+  const country = job.countryCode ?? brand.headOffice.countryCode;
   const employmentType = EMPLOYMENT_TYPES[job.employmentType.trim().toLowerCase()];
   return {
     "@context": "https://schema.org",
@@ -41,11 +51,16 @@ export function jobPostingJsonLd(siteUrl: string, job: JobOpening): Record<strin
     title: job.title,
     description: [
       `<p>${escapeHtml(job.summary)}</p>`,
-      `<h3>Responsibilities</h3><ul>${job.responsibilities.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`,
-      `<h3>Requirements</h3><ul>${job.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`,
+      list("Responsibilities", job.responsibilities),
+      list("Requirements", job.requirements),
+      job.salary ? `<p>Pay: ${escapeHtml(job.salary)}</p>` : "",
+      list("Benefits", job.benefits),
     ].join(""),
+    identifier: { "@type": "PropertyValue", name: brand.name, value: job.slug },
     datePosted: job.postedAt,
+    ...(job.closesAt ? { validThrough: `${job.closesAt}T23:59:59+01:00` } : {}),
     ...(employmentType ? { employmentType } : {}),
+    ...(job.openings > 1 ? { totalJobOpenings: job.openings } : {}),
     hiringOrganization: {
       "@type": "Organization",
       name: brand.name,
@@ -56,10 +71,14 @@ export function jobPostingJsonLd(siteUrl: string, job: JobOpening): Record<strin
       "@type": "Place",
       address: {
         "@type": "PostalAddress",
-        addressLocality: job.location,
-        addressCountry: brand.headOffice.countryCode,
+        addressLocality: job.city || job.location,
+        addressCountry: country,
       },
     },
+    // Google lists a job as remote only when it is remote all the time.
+    ...(job.workMode === "remote"
+      ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: country } }
+      : {}),
     url: `${siteUrl}${careersRoleHref(job.slug)}`,
     directApply: false,
   };

@@ -2,12 +2,13 @@ import Link from "next/link";
 import { BellRing, MessageCircle, MessageSquareText, Phone } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { brand, isPlaceholder } from "@/lib/config/brand";
+import { isPlaceholder } from "@/lib/config/brand";
 import { whatsappUrl } from "@/lib/marketing/contact";
 import { EXCEPTIONS, MILESTONES, STATUS_META, type ExceptionStatus } from "@/lib/tracking/statuses";
 import { STATUS_STYLE, StatusPill } from "@/components/ui/status-pill";
 import { BlockSection, Callout, PlaceholderBadge } from "@/components/marketing/page/blocks";
 import { Button } from "@/components/ui/button";
+import { getContact } from "@/server/content/settings";
 
 /**
  * Tracking explainer sections shared by /track and /track/[trackingId]. Every status
@@ -39,7 +40,7 @@ export function MilestoneExplainer({ id = "milestones", tone }: { id?: string; t
       id={id}
       tone={tone}
       label="What each status means"
-      title={`${MILESTONES.length} milestones, from booking to doorstep.`}
+      title="Eight milestones, from booking to doorstep."
       description="Every scan adds a new event to your timeline. Events are never edited or deleted: if something needs correcting, a new event explains why."
     >
       <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -128,9 +129,16 @@ export function ExceptionExplainer({ id = "exceptions", tone }: { id?: string; t
 }
 
 /** Track by SMS, WhatsApp or phone. Numbers come from brand.contact; unknown ones are placeholders. */
-export function TrackChannels({ id = "sms-whatsapp", tone = "white" }: { id?: string; tone?: "light" | "white" }) {
-  const wa = whatsappUrl("Hello JMS, please track my parcel: JMS-");
-  const phone = brand.contact.phone;
+export async function TrackChannels({
+  id = "sms-whatsapp",
+  tone = "white",
+}: {
+  id?: string;
+  tone?: "light" | "white";
+}) {
+  const contact = await getContact();
+  const wa = whatsappUrl("Hello JMS, please track my parcel: JMS-", contact.whatsapp);
+  const phone = contact.phone;
   const tel = `tel:${phone.replace(/[^\d+]/g, "")}`;
   return (
     <BlockSection
@@ -191,12 +199,7 @@ export function TrackChannels({ id = "sms-whatsapp", tone = "white" }: { id?: st
             </a>
           )}
           <p className="text-sm text-slate-600">
-            Hours:{" "}
-            {isPlaceholder(brand.contact.hours) ? (
-              <PlaceholderBadge>[PLACEHOLDER: support hours]</PlaceholderBadge>
-            ) : (
-              brand.contact.hours
-            )}
+            Hours: {!contact.hours ? <PlaceholderBadge>[PLACEHOLDER: support hours]</PlaceholderBadge> : contact.hours}
           </p>
         </li>
       </ul>

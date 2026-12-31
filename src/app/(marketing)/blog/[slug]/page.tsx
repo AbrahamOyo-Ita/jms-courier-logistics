@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,8 +7,7 @@ import { getArticle } from "@/content/blog";
 import { brand, siteUrl } from "@/lib/config/brand";
 import { readingMinutes } from "@/lib/content/prose";
 import { articleJsonLd } from "@/lib/seo/json-ld";
-import { pageMetadata } from "@/lib/seo/page-metadata";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { LongForm } from "@/components/marketing/page/long-form";
@@ -21,6 +19,7 @@ import { PostCard } from "@/components/marketing/editorial/post-card";
 import { formatPostDate } from "@/components/marketing/editorial/post-date";
 import { ShareButtons } from "@/components/marketing/editorial/share-buttons";
 import { getBlogPosts } from "../_lib/posts";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 /** Article bodies live in code, so only slugs known at build time exist. */
@@ -40,7 +39,7 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const data = await load((await params).slug);
   if (!data) return {};
-  return pageMetadata({
+  return pageSeo(`blog/${data.post.slug}`, {
     title: data.post.title,
     eyebrow: data.post.category,
     path: `/blog/${data.post.slug}`,
@@ -49,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const data = await load((await params).slug);
   if (!data) notFound();
   const { post, article, posts } = data;
@@ -138,7 +137,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
       </article>
 
       {/* 4. Tools */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection id="next-steps" tone="white" label="Next steps" title="Put this guide to work.">
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-3">
             {article.tools.map((t) => (
@@ -160,10 +159,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Related */}
-      <Suspense>
+      <Part>
         {related.length ? (
           <BlockSection id="related" label="Keep reading" title="Related guides.">
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -178,12 +177,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             </Button>
           </BlockSection>
         ) : null}
-      </Suspense>
+      </Part>
 
       {/* 6. Newsletter */}
-      <Suspense>
+      <Part>
         <NewsletterSection />
-      </Suspense>
+      </Part>
 
       {/* 7. CTA */}
       <CtaBand
@@ -198,3 +197,5 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     </main>
   );
 }
+
+export default withText(async ({ params }) => ["blog/article", `blog/${(await params).slug}`], BlogArticlePage);

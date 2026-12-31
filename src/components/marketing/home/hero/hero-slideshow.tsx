@@ -13,6 +13,7 @@ import { HORIZON_HEIGHT, HORIZON_PATH, HorizonGround, horizonAt } from "@/compon
 import { PhotoStage } from "@/components/marketing/horizon/photo-stage";
 import { useReducedMotion } from "@/components/marketing/horizon/use-media";
 import { initialSlideshow, mountedSlides, slideshowReducer } from "./slideshow-state";
+import { useWords } from "@/components/marketing/words";
 
 const SLIDE_MS = 7000;
 const SWIPE_PX = 48;
@@ -39,6 +40,7 @@ function usePageVisible(): boolean {
  * autoplay and no travelling; the stops still switch slides.
  */
 export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
+  const t = useWords();
   const reduced = useReducedMotion();
   const visible = usePageVisible();
   const [state, dispatch] = React.useReducer(slideshowReducer, slides.length, initialSlideshow);
@@ -119,12 +121,14 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
         {/* The ground: covers the photo's lower edge on the same curve as the track. */}
         <HorizonGround />
       </div>
-      <p className="sr-only">Background photo: {current.alt}.</p>
+      <p className="sr-only">
+        {t("Background photo:")} {current.alt}.
+      </p>
 
       <div className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col items-start justify-end gap-5 px-5 pt-4 pb-14 max-lg:order-last md:px-10 lg:gap-6 lg:px-14 lg:pt-28 lg:pb-8">
         <h1 className="flex min-h-[calc(var(--text-hero)*2.95)] items-start text-hero leading-[0.98] font-extrabold tracking-[-0.035em] text-balance md:min-h-[calc(var(--text-hero)*1.98)] md:max-w-[12em] lg:min-h-0 lg:items-end lg:text-[clamp(3rem,5vw,5.25rem)]">
           <span>
-            <span className="sr-only">JMS Courier & Logistics. </span>
+            <span className="sr-only">{t("JMS Courier & Logistics.")} </span>
             <Headline key={current.id} text={current.headline} still={reduced || state.loaded.length === 0} />
           </span>
         </h1>
@@ -133,7 +137,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
         </p>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-start">
           <Button asChild variant="gold" size="lg" arrow className="justify-between">
-            <Link href="/ship">Send a package</Link>
+            <Link href="/ship">{t("Send a package")}</Link>
           </Button>
         </div>
         {/* In the flow on small screens. On large ones it stands in the middle of the ground,
@@ -168,7 +172,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
       </div>
 
       <div aria-live={announce || !autoplay ? "polite" : "off"} aria-atomic className="sr-only">
-        Slide {state.current + 1} of {count}: {current.eyebrow}. {current.headline}
+        {t("Slide")} {state.current + 1} of {count}: {current.eyebrow}. {current.headline}
       </div>
     </section>
   );
@@ -216,6 +220,7 @@ function Headline({ text, still }: { text: string; still: boolean }) {
 
 /** Tracking is the most common reason to visit, so it is in the hero itself. */
 function TrackField({ className }: { className?: string }) {
+  const t = useWords();
   const router = useRouter();
   const id = React.useId();
   const [error, setError] = React.useState<string | null>(null);
@@ -232,7 +237,7 @@ function TrackField({ className }: { className?: string }) {
     >
       <div className="flex h-13 items-center rounded-full border border-white/35 bg-navy-950/60 pr-1.5 pl-5 transition-colors focus-within:border-white focus-within:ring-[3px] focus-within:ring-white/25">
         <label htmlFor={id} className="sr-only">
-          Track a parcel by its ID
+          {t("Track a parcel by its ID")}
         </label>
         <ScanLine aria-hidden className="mr-3 size-5 shrink-0 text-gold-400" />
         <input
@@ -251,7 +256,7 @@ function TrackField({ className }: { className?: string }) {
           type="submit"
           className="h-10 shrink-0 rounded-full bg-white px-5 text-[15px] font-semibold text-navy-950 transition-colors outline-none hover:bg-gold-400 focus-visible:ring-2 focus-visible:ring-gold-400"
         >
-          Track
+          {t("Track")}
         </button>
       </div>
       <p

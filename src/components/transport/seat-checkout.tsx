@@ -17,6 +17,7 @@ import {
 } from "@/server/actions/transport-customer";
 import type { TripForBooking } from "@/server/transport/queries";
 import { SelectField } from "@/components/ui/form-fields";
+import { NumberInput } from "@/components/ui/number-input";
 
 type Passenger = {
   seat: string;
@@ -417,8 +418,7 @@ export function SeatCheckout({
             <div className="grid max-w-md grid-cols-2 gap-3">
               <label className="block text-sm font-medium">
                 Total weight (kg)
-                <input
-                  type="number"
+                <NumberInput
                   min={0}
                   max={1000}
                   step="0.5"
@@ -429,8 +429,7 @@ export function SeatCheckout({
               </label>
               <label className="block text-sm font-medium">
                 Pieces
-                <input
-                  type="number"
+                <NumberInput
                   min={0}
                   max={50}
                   value={pieces}

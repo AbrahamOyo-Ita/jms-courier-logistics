@@ -6,9 +6,11 @@ import { ArrowUpRight, Search, X } from "lucide-react";
 import { Accordion, Dialog } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { currentSection, MAIN_NAV, PRIMARY_CTA, type SocialLink } from "@/lib/marketing/site-map";
+import { currentSection, PRIMARY_CTA, type SocialLink } from "@/lib/marketing/site-map";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { useWords } from "@/components/marketing/words";
+import { useNav } from "./nav-words";
 import { SocialIcons } from "./social-icons";
 
 /**
@@ -25,7 +27,8 @@ const BANDS = [
   { height: 17, delay: 90, ms: 500, tip: "blue" },
 ] as const;
 
-const LINE = "flex w-full items-center justify-between gap-4 py-2.5 text-left font-display text-[clamp(1.65rem,7.4vw,2.4rem)] leading-tight font-extrabold tracking-[-0.035em] outline-none transition-colors hover:text-gold-400 focus-visible:text-gold-400";
+const LINE =
+  "flex w-full items-center justify-between gap-4 py-2.5 text-left font-display text-[clamp(1.65rem,7.4vw,2.4rem)] leading-tight font-extrabold tracking-[-0.035em] outline-none transition-colors hover:text-gold-400 focus-visible:text-gold-400";
 
 /**
  * The menu below 1280px. It takes the whole screen: bands of navy fly in from the right, the
@@ -46,12 +49,17 @@ export function MobileMenu({
 }) {
   const close = () => onOpenChange(false);
   const current = currentSection(pathname);
+  const nav = useNav();
+  const t = useWords();
   let top = 0;
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Content className="site-menu fixed inset-0 z-50 overflow-hidden text-white" aria-describedby={undefined}>
-          <Dialog.Title className="sr-only">Menu</Dialog.Title>
+        <Dialog.Content
+          className="site-menu fixed inset-0 z-50 overflow-hidden text-white"
+          aria-describedby={undefined}
+        >
+          <Dialog.Title className="sr-only">{t("Menu")}</Dialog.Title>
           <div aria-hidden className="absolute inset-0">
             {BANDS.map((b, i) => {
               const style = {
@@ -72,7 +80,7 @@ export function MobileMenu({
               </Link>
               <Dialog.Close className="group/x grid size-12 place-items-center rounded-full bg-white text-navy-950 transition-colors outline-none hover:bg-gold-400 focus-visible:ring-2 focus-visible:ring-gold-400">
                 <X aria-hidden className="size-5 transition-transform duration-300 group-hover/x:rotate-90" />
-                <span className="sr-only">Close menu</span>
+                <span className="sr-only">{t("Close menu")}</span>
               </Dialog.Close>
             </div>
 
@@ -87,10 +95,10 @@ export function MobileMenu({
                 style={{ ["--i" as string]: 0 }}
               >
                 <Search aria-hidden className="size-5" />
-                Search or paste a tracking ID
+                {t("Search or paste a tracking ID")}
               </button>
               <Accordion.Root type="single" collapsible>
-                {MAIN_NAV.map((item, i) => {
+                {nav.map((item, i) => {
                   const active = current === item.href;
                   const style = { ["--i" as string]: i + 1 };
                   if (item.kind === "link")
@@ -139,7 +147,7 @@ export function MobileMenu({
                                   href={link.href}
                                   onClick={close}
                                   aria-current={pathname === link.href ? "page" : undefined}
-                                  className="flex min-h-13 items-center gap-3.5 rounded-xl py-1.5 outline-none transition-colors hover:text-gold-400 focus-visible:text-gold-400 aria-[current=page]:text-gold-400"
+                                  className="flex min-h-13 items-center gap-3.5 rounded-xl py-1.5 transition-colors outline-none hover:text-gold-400 focus-visible:text-gold-400 aria-[current=page]:text-gold-400"
                                 >
                                   {Icon ? (
                                     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-gold-400">
@@ -161,7 +169,7 @@ export function MobileMenu({
                                 onClick={close}
                                 className="flex min-h-13 items-center font-semibold text-gold-400 outline-none focus-visible:text-white"
                               >
-                                View all services
+                                {t("View all services")}
                               </Link>
                             </li>
                           ) : null}
@@ -173,14 +181,14 @@ export function MobileMenu({
               </Accordion.Root>
               <div
                 className="menu-item mt-4 flex items-center justify-between"
-                style={{ ["--i" as string]: MAIN_NAV.length + 1 }}
+                style={{ ["--i" as string]: nav.length + 1 }}
               >
                 <Link
                   href="/login"
                   onClick={close}
-                  className="flex min-h-11 items-center text-lg font-semibold outline-none transition-colors hover:text-gold-400 focus-visible:text-gold-400"
+                  className="flex min-h-11 items-center text-lg font-semibold transition-colors outline-none hover:text-gold-400 focus-visible:text-gold-400"
                 >
-                  Log in
+                  {t("Log in")}
                 </Link>
                 <SocialIcons links={socials} itemClassName="text-white/80 hover:bg-white/10 hover:text-white" />
               </div>
@@ -188,16 +196,16 @@ export function MobileMenu({
 
             <div
               className="menu-item grid shrink-0 grid-cols-2 gap-2.5 px-6 pt-3 pb-5 md:px-10"
-              style={{ ["--i" as string]: MAIN_NAV.length + 1 }}
+              style={{ ["--i" as string]: nav.length + 1 }}
             >
               <Button asChild size="lg" variant="gold" className="w-full">
                 <Link href={PRIMARY_CTA.href} onClick={close}>
-                  Send a Package
+                  {t("Send a Package")}
                 </Link>
               </Button>
               <Button asChild size="lg" variant="glass" className="w-full">
                 <Link href="/track" onClick={close}>
-                  Track Package
+                  {t("Track Package")}
                 </Link>
               </Button>
             </div>

@@ -12,6 +12,7 @@ import { loginHrefForQuote, parseShipParams, signupHrefForQuote } from "@/lib/se
 import { getQuickQuote, type QuoteActionResult } from "@/server/actions/quote";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useWords } from "@/components/marketing/words";
 
 /**
  * The quote chosen with "Book this" (carried in the /ship URL). Re-priced on the
@@ -19,6 +20,7 @@ import { Button } from "@/components/ui/button";
  * in `next` so it survives login (Phase 2 honours `next`).
  */
 export function SelectedQuote({ cityNames }: { cityNames: Record<string, string> }) {
+  const t = useWords();
   const params = useSearchParams();
   const key = params.toString();
   const quote = React.useMemo(() => parseShipParams(new URLSearchParams(key)), [key]);
@@ -52,7 +54,7 @@ export function SelectedQuote({ cityNames }: { cityNames: Record<string, string>
       className="flex scroll-mt-28 flex-col gap-5 rounded-3xl border-2 border-blue-500/30 bg-accent p-6 outline-none md:p-8"
     >
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold text-blue-700">Your quote</p>
+        <p className="text-sm font-semibold text-blue-700">{t("Your quote")}</p>
         <h3 className="font-display text-2xl font-bold text-slate-900">{route}</h3>
         <p className="text-slate-600">
           {PARCEL_TYPE_LABELS[quote.request.parcelType]} · {quote.request.weightKg} kg · {quote.request.lengthCm} ×{" "}
@@ -60,12 +62,14 @@ export function SelectedQuote({ cityNames }: { cityNames: Record<string, string>
         </p>
       </div>
       {result === null ? (
-        <p className="text-slate-600">Checking the latest price…</p>
+        <p className="text-slate-600">{t("Checking the latest price…")}</p>
       ) : !result.ok ? (
         <p className="text-slate-700">
           {result.reason === "unserviceable"
-            ? "This route is not open for booking right now. Use the calculator below to pick another route, or ask to be notified when it opens."
-            : "We couldn't read this quote. Please enter the details again below."}
+            ? t(
+                "This route is not open for booking right now. Use the calculator below to pick another route, or ask to be notified when it opens.",
+              )
+            : t("We couldn't read this quote. Please enter the details again below.")}
         </p>
       ) : (
         <QuoteOptions result={result} tier={quote.tier} />
@@ -73,12 +77,12 @@ export function SelectedQuote({ cityNames }: { cityNames: Record<string, string>
       {result?.ok ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Button asChild size="lg" arrow>
-            <Link href={loginHrefForQuote(quote)}>Sign in to book</Link>
+            <Link href={loginHrefForQuote(quote)}>{t("Sign in to book")}</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href={signupHrefForQuote(quote)}>Create an account</Link>
+            <Link href={signupHrefForQuote(quote)}>{t("Create an account")}</Link>
           </Button>
-          <p className="text-sm text-slate-600">Your quote is kept while you sign in.</p>
+          <p className="text-sm text-slate-600">{t("Your quote is kept while you sign in.")}</p>
         </div>
       ) : null}
     </div>
@@ -86,6 +90,7 @@ export function SelectedQuote({ cityNames }: { cityNames: Record<string, string>
 }
 
 function QuoteOptions({ result, tier }: { result: Extract<QuoteActionResult, { ok: true }>; tier: string | null }) {
+  const t = useWords();
   const chosen = result.options.filter((o) => !tier || o.tier === tier);
   const shown = chosen.length ? chosen : result.options;
   return (
@@ -105,7 +110,7 @@ function QuoteOptions({ result, tier }: { result: Extract<QuoteActionResult, { o
             <p className="flex items-center gap-2 text-sm text-slate-600">
               <Clock aria-hidden className="size-4 text-blue-700" />
               {formatTransit(o.transitDaysMin, o.transitDaysMax)}
-              {result.international ? " plus customs clearance" : ""}
+              {result.international ? t(" plus customs clearance") : ""}
             </p>
             <p className="flex items-center gap-2 text-sm text-slate-600">
               <Scale aria-hidden className="size-4 text-blue-700" />
@@ -116,7 +121,7 @@ function QuoteOptions({ result, tier }: { result: Extract<QuoteActionResult, { o
       </ul>
       {tier && !chosen.length ? (
         <p className="text-sm text-slate-600">
-          The service you picked is no longer offered here; these are the current options.
+          {t("The service you picked is no longer offered here; these are the current options.")}
         </p>
       ) : null}
     </div>
@@ -125,11 +130,12 @@ function QuoteOptions({ result, tier }: { result: Extract<QuoteActionResult, { o
 
 /** Closing CTA: sign in with the current /ship quote (if any) carried in `next`. */
 export function SignInToBook() {
+  const t = useWords();
   const params = useSearchParams();
   const quote = parseShipParams(params);
   return (
     <Button asChild size="lg" variant="white" arrow>
-      <Link href={loginHrefForQuote(quote)}>Sign in to book</Link>
+      <Link href={loginHrefForQuote(quote)}>{t("Sign in to book")}</Link>
     </Button>
   );
 }

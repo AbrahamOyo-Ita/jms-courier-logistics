@@ -540,10 +540,23 @@ export function ChecklistColumns({
 }
 
 /** Free-form section with the standard heading. */
-export function BlockSection({ children, ...head }: Heading & { children: React.ReactNode }) {
+export function BlockSection({
+  children,
+  compact,
+  ...head
+}: Heading & {
+  children: React.ReactNode;
+  /** Tighter spacing, for a section whose panels should fit one screen with their heading. */
+  compact?: boolean;
+}) {
   return (
-    <Section id={head.id} labelledBy={`${head.id}-heading`} tone={head.tone}>
-      <div className="flex flex-col gap-12 md:gap-20">
+    <Section
+      id={head.id}
+      labelledBy={`${head.id}-heading`}
+      tone={head.tone}
+      className={compact ? "scroll-mt-14 md:py-14" : undefined}
+    >
+      <div className={cn("flex flex-col", compact ? "gap-8 md:gap-9" : "gap-12 md:gap-20")}>
         <Head {...head} />
         {children}
       </div>

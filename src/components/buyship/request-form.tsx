@@ -6,6 +6,7 @@ import { Loader2, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { STORE_CURRENCIES } from "@/lib/buyship/schema";
 import { createBuyShipRequest } from "@/server/actions/buy-ship";
 import { SelectField } from "@/components/ui/form-fields";
+import { NumberInput } from "@/components/ui/number-input";
 
 const control =
   "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/15";
@@ -71,7 +72,7 @@ export function BuyShipRequestForm({ cities }: { cities: { id: string; name: str
               </label>
               <label className="text-xs font-medium sm:col-span-2">
                 Quantity
-                <input required type="number" min={1} max={1000} value={it.quantity} onChange={(e) => setItem(i, "quantity", e.target.value)} className={control} />
+                <NumberInput required min={1} max={1000} value={it.quantity} onChange={(e) => setItem(i, "quantity", e.target.value)} className={control} />
               </label>
               <label className="text-xs font-medium sm:col-span-2">
                 Price each (as on the store)

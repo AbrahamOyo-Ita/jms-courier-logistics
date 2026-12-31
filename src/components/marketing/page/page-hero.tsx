@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { siteUrl } from "@/lib/config/brand";
+import { photoPreview } from "@/lib/marketing/photo-preview";
 import { breadcrumbJsonLd, type Crumb } from "@/lib/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -59,6 +60,7 @@ export function PageHero({
           priority
           sizes="100vw"
           quality={72}
+          {...photoPreview(image.src)}
           className="photo-drift object-cover"
         />
         {/* Behind the header, then behind the text. */}

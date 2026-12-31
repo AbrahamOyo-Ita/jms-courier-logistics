@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PackageSearch, Search } from "lucide-react";
 
+import { useWords } from "@/components/marketing/words";
 import { cn } from "@/lib/utils";
 import { PRIMARY_CTA, type SocialLink } from "@/lib/marketing/site-map";
 import { Logo } from "@/components/brand/logo";
@@ -46,6 +47,7 @@ function useScrolledMark() {
 export function SiteHeader({ socials }: { socials: SocialLink[] }) {
   const pathname = usePathname() ?? "/";
   useScrolledMark();
+  const t = useWords();
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [searchLoaded, setSearchLoaded] = React.useState(false);
@@ -96,12 +98,11 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
           >
             {/* Both are loaded, so the swap on scroll never shows white on white. */}
             <span className="relative block">
-              <Logo
-                tone="white"
-                priority
-                className="h-11 transition-opacity duration-200 md:h-12 scrolled:opacity-0"
-              />
-              <span aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-200 scrolled:opacity-100">
+              <Logo tone="white" priority className="h-11 transition-opacity duration-200 md:h-12 scrolled:opacity-0" />
+              <span
+                aria-hidden
+                className="absolute inset-0 opacity-0 transition-opacity duration-200 scrolled:opacity-100"
+              >
                 <Logo tone="colour" className="h-11 md:h-12" />
               </span>
             </span>
@@ -130,7 +131,7 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
               Log in
             </Link>
             <Button asChild variant="gold" arrow className="hidden sm:inline-flex">
-              <Link href={PRIMARY_CTA.href}>{PRIMARY_CTA.label}</Link>
+              <Link href={PRIMARY_CTA.href}>{t(PRIMARY_CTA.label)}</Link>
             </Button>
             <Link href="/track" className={cn(iconBtn, "sm:hidden")} aria-label="Track a parcel">
               <PackageSearch aria-hidden className="size-5" />
@@ -145,7 +146,10 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
               aria-expanded={menuOpen}
             >
               {/* Speed lines, like the ones on the logo. */}
-              <span aria-hidden className="flex w-6 flex-col items-end gap-[5px] *:h-[2.5px] *:rounded-full *:bg-current *:transition-[width] *:duration-300">
+              <span
+                aria-hidden
+                className="flex w-6 flex-col items-end gap-[5px] *:h-[2.5px] *:rounded-full *:bg-current *:transition-[width] *:duration-300"
+              >
                 <span className="w-6" />
                 <span className="w-3.5 group-hover/burger:w-6" />
                 <span className="w-[19px] group-hover/burger:w-6" />

@@ -56,7 +56,7 @@ export const nationwideDelivery: ServiceContent = {
   ],
   features: [
     {
-      icon: "clock",
+      icon: "gauge",
       title: "Express or Standard",
       body: "Choose speed or value. Both are shown with their price and delivery window.",
     },
@@ -86,20 +86,29 @@ export const nationwideDelivery: ServiceContent = {
       body: "Delivery is confirmed with a code, signature or photo.",
     },
   ],
+  stepsTitle: "One state to another, one tracking ID.",
   steps: [
     {
+      icon: "search",
+      where: "On your phone",
       title: "Get a quote",
       body: "Choose the pickup and destination cities, then enter the weight and box size.",
     },
     {
+      icon: "credit-card",
+      where: "At checkout",
       title: "Choose and pay",
       body: "Pick Express or Standard. Item descriptions are screened before payment.",
     },
     {
+      icon: "scan-line",
+      where: "At our hub",
       title: "Pickup and hub",
       body: "A rider collects, or you drop off at a JMS office. The parcel is weighed and sorted.",
     },
     {
+      icon: "truck",
+      where: "State to state",
       title: "Line haul and delivery",
       body: "The parcel travels to the destination hub and a rider delivers it to the door.",
     },

@@ -12,6 +12,7 @@ import { ReadBadge } from "@/components/marketing/editorial/read-badge";
 import { FaqList } from "@/components/marketing/page/blocks";
 import { Section } from "@/components/marketing/section";
 import { PhotoPanels } from "./photo-panels";
+import { getContact } from "@/server/content/settings";
 
 /** §15 Why JMS: the promise at full width, then the four flyer pillars. */
 export function WhyJms() {
@@ -206,7 +207,11 @@ export function BlogCards({ posts }: { posts: BlogPostCard[] }) {
                       <span className="ink-title">{p.title}</span>
                     </Link>
                   </h3>
-                  <p className={i === 0 ? "max-w-[60ch] text-lg leading-relaxed text-slate-600" : "leading-relaxed text-slate-600"}>
+                  <p
+                    className={
+                      i === 0 ? "max-w-[60ch] text-lg leading-relaxed text-slate-600" : "leading-relaxed text-slate-600"
+                    }
+                  >
                     {p.excerpt}
                   </p>
                   <p className="text-[15px] text-slate-600">
@@ -224,8 +229,8 @@ export function BlogCards({ posts }: { posts: BlogPostCard[] }) {
 }
 
 /** §20 Final CTA. WhatsApp appears only once a number is configured. */
-export function FinalCta() {
-  const wa = whatsappUrl("Hello JMS, I'd like to send a package.");
+export async function FinalCta() {
+  const wa = whatsappUrl("Hello JMS, I'd like to send a package.", (await getContact()).whatsapp);
   return (
     <Section labelledBy="final-cta-heading" tone="blue" className="md:py-44">
       <div className="flex flex-col gap-12 md:gap-20">

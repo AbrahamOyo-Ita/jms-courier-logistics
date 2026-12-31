@@ -6,7 +6,7 @@ import { ArrowRight, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 
 import { brand, isPlaceholder } from "@/lib/config/brand";
 import { cn } from "@/lib/utils";
 import { showPlaceholders } from "@/lib/content/visibility";
-import { FOOTER_COLUMNS, socialLinks, type NavLink } from "@/lib/marketing/site-map";
+import { FOOTER_COLUMNS, type NavLink } from "@/lib/marketing/site-map";
 import { whatsappUrl } from "@/lib/marketing/contact";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { BackToTop } from "./back-to-top";
 import { FooterInstall } from "./footer-install";
 import { NewsletterForm } from "./newsletter-form";
 import { SocialIcons } from "./social-icons";
+import { getContact, getSocialLinks } from "@/server/content/settings";
 
 /**
  * Accepted through Paystack and Flutterwave. The official marks, unchanged, fetched by
@@ -29,7 +30,17 @@ const PAYMENTS = [
 ] as const;
 
 /** One way to reach JMS. A value the client has not supplied never shows in production. */
-function ContactRow({ icon: Icon, label, value, href }: { icon: LucideIcon; label: string; value: string; href: string }) {
+function ContactRow({
+  icon: Icon,
+  label,
+  value,
+  href,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  href: string;
+}) {
   const missing = isPlaceholder(value);
   if (missing && !showPlaceholders()) return null;
   return (
@@ -42,7 +53,7 @@ function ContactRow({ icon: Icon, label, value, href }: { icon: LucideIcon; labe
       ) : (
         <a
           href={href}
-          className="group/row flex items-center gap-3 rounded-lg py-3.5 outline-none transition-colors hover:text-gold-400 focus-visible:ring-2 focus-visible:ring-white"
+          className="group/row flex items-center gap-3 rounded-lg py-3.5 transition-colors outline-none hover:text-gold-400 focus-visible:ring-2 focus-visible:ring-white"
           {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         >
           <Icon aria-hidden className="size-5 shrink-0 text-gold-400" />
@@ -82,9 +93,10 @@ const legalLinks = FOOTER_COLUMNS.filter((c) => c.title === "Legal").flatMap((c)
  * The footer, as a counter with everything on it: find a parcel, reach a person, visit the
  * office, then every page of the site in plain columns, and how to pay.
  */
-export function SiteFooter() {
-  const { headOffice, contact } = brand;
-  const wa = whatsappUrl();
+export async function SiteFooter() {
+  const { headOffice } = brand;
+  const [contact, socials] = await Promise.all([getContact(), getSocialLinks()]);
+  const wa = whatsappUrl(undefined, contact.whatsapp);
   const phone = isPlaceholder(contact.phone) ? null : contact.phone;
   const year = new Date().getFullYear();
   const tile = "relative overflow-hidden rounded-[26px] p-6 lg:p-7";
@@ -93,7 +105,12 @@ export function SiteFooter() {
       <div className="mx-auto w-full max-w-[1720px] px-3 pt-3 md:px-4 md:pt-4">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:grid-cols-12">
           {/* Who is speaking. */}
-          <div className={cn(tile, "isolate flex min-h-[300px] flex-col justify-between gap-10 md:col-span-2 lg:col-span-5")}>
+          <div
+            className={cn(
+              tile,
+              "isolate flex min-h-[300px] flex-col justify-between gap-10 md:col-span-2 lg:col-span-5",
+            )}
+          >
             <Image
               src="/images/hero/blue-and-gold-courier-at-golden-hour.jpg"
               alt="A JMS courier carrying a parcel from a blue and gold van"
@@ -116,7 +133,7 @@ export function SiteFooter() {
               <div className="flex flex-wrap items-center gap-3 empty:hidden">
                 <FooterInstall />
                 <SocialIcons
-                  links={socialLinks()}
+                  links={socials}
                   itemClassName="bg-navy-950/50 text-white hover:bg-white hover:text-navy-950 focus-visible:outline-white"
                 />
               </div>
@@ -147,7 +164,11 @@ export function SiteFooter() {
 
           <div className="grid gap-3 lg:col-span-3">
             {/* A plain form: it works before any script has loaded. */}
-            <form action="/track" method="get" className={cn(tile, "flex flex-col justify-between gap-5 bg-gold-400 text-navy-950")}>
+            <form
+              action="/track"
+              method="get"
+              className={cn(tile, "flex flex-col justify-between gap-5 bg-gold-400 text-navy-950")}
+            >
               <label htmlFor="footer-track" className="font-display text-xl font-bold tracking-[-0.02em]">
                 Where is my parcel?
               </label>

@@ -154,6 +154,12 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
       roles: ["super_admin", "country_admin", "operations_manager", "logistics_manager"],
     },
     {
+      href: "/admin/pricing",
+      label: "Prices on the site",
+      icon: "receipt",
+      roles: ["super_admin", "country_admin", "operations_manager"],
+    },
+    {
       href: "/admin/live-map",
       label: "Live map",
       icon: "globe",
@@ -228,7 +234,8 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
       icon: "wallet",
       roles: ["super_admin", "finance_officer"],
     },
-    { href: "/admin/cms", label: "Content", icon: "file-text", roles: ["super_admin", "country_admin"] },
+    { href: "/admin/cms", label: "Website content", icon: "file-text", roles: ["super_admin", "country_admin"] },
+    { href: "/admin/careers", label: "Careers", icon: "briefcase", roles: ["super_admin", "country_admin"] },
     {
       href: "/admin/placeholders",
       label: "Placeholders",

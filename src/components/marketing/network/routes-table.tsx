@@ -17,6 +17,7 @@ import type { TransportMode } from "@/lib/network/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SelectBox } from "@/components/ui/select";
+import { useWords } from "@/components/marketing/words";
 
 const PAGE = 20;
 const ANY = "__any";
@@ -25,6 +26,7 @@ const MODE_ICON: Record<TransportMode, LucideIcon> = { bike: Bike, van: Truck, r
 
 /** Active routes with filters. Rows are built on the server from getNetwork(). */
 export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; showPlaceholderLabel: boolean }) {
+  const t = useWords();
   const [filters, setFilters] = React.useState<RouteFilters>(EMPTY_FILTERS);
   const [limit, setLimit] = React.useState(PAGE);
   const filtered = React.useMemo(() => filterRouteRows(rows, filters), [rows, filters]);
@@ -45,47 +47,47 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
         aria-label="Filter routes"
         className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border border-slate-900/15 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
       >
-        <FilterField label="Origin country">
+        <FilterField label={t("Origin country")}>
           {(id) => (
             <SelectBox
               id={id}
               value={filters.originCountry}
               onValueChange={set("originCountry")}
               options={withAny("Any country", options.originCountries)}
-              placeholder="Any country"
+              placeholder={t("Any country")}
             />
           )}
         </FilterField>
-        <FilterField label="Origin city">
+        <FilterField label={t("Origin city")}>
           {(id) => (
             <SelectBox
               id={id}
               value={filters.originCity}
               onValueChange={set("originCity")}
               options={withAny("Any city", options.originCities)}
-              placeholder="Any city"
+              placeholder={t("Any city")}
             />
           )}
         </FilterField>
-        <FilterField label="Destination">
+        <FilterField label={t("Destination")}>
           {(id) => (
             <SelectBox
               id={id}
               value={filters.destination}
               onValueChange={set("destination")}
               options={withAny("Anywhere we serve", options.destinations)}
-              placeholder="Anywhere we serve"
+              placeholder={t("Anywhere we serve")}
             />
           )}
         </FilterField>
-        <FilterField label="Service">
+        <FilterField label={t("Service")}>
           {(id) => (
             <SelectBox
               id={id}
               value={filters.tier}
               onValueChange={set("tier")}
               options={withAny("Any service", options.tiers)}
-              placeholder="Any service"
+              placeholder={t("Any service")}
             />
           )}
         </FilterField>
@@ -101,7 +103,7 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
             className="h-12 w-full lg:w-auto"
           >
             <X aria-hidden />
-            Clear
+            {t("Clear")}
           </Button>
         </div>
       </div>
@@ -119,13 +121,14 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-3xl border border-dashed border-slate-400/40 bg-white p-8">
-          <p className="font-display text-lg font-bold text-slate-900">No active route matches those filters.</p>
+          <p className="font-display text-lg font-bold text-slate-900">{t("No active route matches those filters.")}</p>
           <p className="text-slate-600">
-            We only take bookings on active routes. Tell us where you need to ship and we&apos;ll email you when it
-            opens.
+            {t(
+              "We only take bookings on active routes. Tell us where you need to ship and we'll email you when it opens.",
+            )}
           </p>
           <Button asChild variant="outline" arrow>
-            <a href="#request-route">Request this route</a>
+            <a href="#request-route">{t("Request this route")}</a>
           </Button>
         </div>
       ) : (
@@ -137,24 +140,24 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
         >
           <table className="w-full min-w-[760px] border-collapse text-left text-sm md:text-base">
             <caption className="sr-only">
-              Active JMS routes with service, typical transit time and the price for a 1 kg parcel
+              {t("Active JMS routes with service, typical transit time and the price for a 1 kg parcel")}
             </caption>
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50">
                 <th scope="col" className="px-5 py-4 font-semibold text-slate-900">
-                  Route
+                  {t("Route")}
                 </th>
                 <th scope="col" className="px-5 py-4 font-semibold text-slate-900">
-                  Service
+                  {t("Service")}
                 </th>
                 <th scope="col" className="px-5 py-4 font-semibold text-slate-900">
-                  Typical transit
+                  {t("Typical transit")}
                 </th>
                 <th scope="col" className="px-5 py-4 font-semibold text-slate-900">
-                  Price for 1 kg
+                  {t("Price for 1 kg")}
                 </th>
                 <th scope="col" className="px-5 py-4 font-semibold text-slate-900">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("Actions")}</span>
                 </th>
               </tr>
             </thead>
@@ -170,11 +173,11 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
                         <span className="sr-only">to</span> {r.destinationCity}
                         {r.international ? (
                           <span className="rounded-full bg-gold-100 px-2 py-0.5 text-xs font-semibold text-[#6b3f00]">
-                            International
+                            {t("International")}
                           </span>
                         ) : r.originCityId === r.destinationCityId ? (
                           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                            Local
+                            {t("Local")}
                           </span>
                         ) : null}
                       </span>
@@ -188,18 +191,20 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
                         <Icon aria-hidden className="size-4 text-blue-700" />
                         {r.tierLabel}
                       </span>
-                      {r.requiresCustoms ? <span className="block text-xs">Customs clearance included</span> : null}
+                      {r.requiresCustoms ? (
+                        <span className="block text-xs">{t("Customs clearance included")}</span>
+                      ) : null}
                     </td>
                     <td className="px-5 py-4 align-top text-slate-600">{r.transit}</td>
                     <td className="px-5 py-4 align-top font-mono text-slate-900">
-                      {r.samplePrice ?? <span className="font-sans text-slate-600">Priced per cubic metre</span>}
+                      {r.samplePrice ?? <span className="font-sans text-slate-600">{t("Priced per cubic metre")}</span>}
                     </td>
                     <td className="px-5 py-4 text-right align-top">
                       <Link
                         href={`/ship?${q}`}
-                        className="inline-flex min-h-10 items-center rounded-full px-3 font-medium text-blue-700 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors hover:text-slate-900"
+                        className="inline-flex min-h-10 items-center rounded-full px-3 font-medium text-blue-700 transition-colors outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-500"
                       >
-                        Quote
+                        {t("Quote")}
                         <span className="sr-only">
                           : {r.originCity} to {r.destinationCity}, {r.tierLabel}
                         </span>
@@ -224,8 +229,9 @@ export function RoutesTable({ rows, showPlaceholderLabel }: { rows: RouteRow[]; 
         </Button>
       ) : null}
       <p className={cn("text-xs text-slate-600")}>
-        Prices are for one parcel of 1 kg measuring 20 × 20 × 10 cm, before duties and taxes. Your exact price depends
-        on weight, size and service, and is confirmed when the parcel is weighed at the hub.
+        {t(
+          "Prices are for one parcel of 1 kg measuring 20 × 20 × 10 cm, before duties and taxes. Your exact price depends on weight, size and service, and is confirmed when the parcel is weighed at the hub.",
+        )}
       </p>
     </div>
   );

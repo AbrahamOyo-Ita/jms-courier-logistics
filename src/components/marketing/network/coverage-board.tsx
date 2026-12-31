@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import type { LiveMapModel } from "@/lib/network/live-map-view";
 import { pickRoute } from "@/components/marketing/home/pick-route";
 import { LiveMap, type MapOffice } from "./live-map";
+import { useWords } from "@/components/marketing/words";
 
 /** The live map and the list of its connections. Choosing in one shows in the other. */
 export function CoverageBoard({
@@ -22,10 +23,16 @@ export function CoverageBoard({
   /** The land (map-base.tsx), rendered on the server. */
   children: React.ReactNode;
 }) {
+  const t = useWords();
   const id = React.useId();
   const [selected, setSelected] = React.useState<string | null>(null);
   const [focus, setFocus] = React.useState<readonly [string, string] | null>(null);
   const [query, setQuery] = React.useState("");
+  // What was typed while the page was still loading is in the box, but not yet in `query`.
+  const searchBox = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (searchBox.current?.value) setQuery(searchBox.current.value);
+  }, []);
 
   const cities = React.useMemo(() => model.cities.places.filter((p) => p.bookable), [model]);
   const rows = React.useMemo(() => {
@@ -93,7 +100,7 @@ export function CoverageBoard({
             className="-mx-5 no-scrollbar flex gap-2 overflow-x-auto px-5 py-0.5 md:mx-0 md:flex-wrap md:px-0"
           >
             <button type="button" className={chip} aria-pressed={selected === null} onClick={() => select(null)}>
-              All
+              {t("All")}
             </button>
             {cities.map((c) => (
               <button
@@ -109,22 +116,23 @@ export function CoverageBoard({
           </div>
           <div className="flex h-12 shrink-0 items-center gap-3 rounded-full border border-white/35 px-5 transition-colors focus-within:border-white focus-within:ring-[3px] focus-within:ring-white/25">
             <label htmlFor={id} className="sr-only">
-              Search connections
+              {t("Search connections")}
             </label>
             <Search aria-hidden className="size-4 text-white/75" />
             <input
+              ref={searchBox}
               id={id}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a city"
+              placeholder={t("Search a city")}
               className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/65"
             />
             <span aria-live="polite" className="text-sm whitespace-nowrap text-white/75">
               {selected || needle
                 ? `${shown.length} found`
                 : states.size === 37
-                  ? "Every state"
+                  ? t("Every state")
                   : `${states.size} ${states.size === 1 ? "state" : "states"}`}
             </span>
           </div>
@@ -153,12 +161,12 @@ export function CoverageBoard({
                       {r.b}
                     </span>
                     <span className="block text-sm text-white/75">
-                      {r.services.length ? r.services.join(", ") : "Arranged by our team"}
+                      {r.services.length ? r.services.join(", ") : t("Arranged by our team")}
                       {r.abroad ? ", international" : ""}
                     </span>
                   </span>
                   <span className="shrink-0 text-sm font-semibold text-gold-400 transition-colors group-hover:text-white">
-                    {r.priced ? "Price it" : "Ask us"}
+                    {r.priced ? t("Price it") : t("Ask us")}
                   </span>
                 </a>
               </li>
@@ -166,16 +174,16 @@ export function CoverageBoard({
             {shown.length === 0 ? (
               <li className="flex flex-col items-start gap-4 py-6 text-white/80">
                 <span>
-                  {query.trim() ? `“${query.trim()}” isn't on the map by name.` : "Nothing here yet."}{" "}
+                  {query.trim() ? `“${query.trim()}” isn't on the map by name.` : t("Nothing here yet.")}{" "}
                   {states.size === 37
-                    ? "We deliver to towns and cities in every state in Nigeria, so ask us for a price."
-                    : "Ask us, and we'll tell you if we can deliver there."}
+                    ? t("We deliver to towns and cities in every state in Nigeria, so ask us for a price.")
+                    : t("Ask us, and we'll tell you if we can deliver there.")}
                 </span>
                 <Link
                   href="/contact"
                   className="flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-navy-950 transition-colors outline-none hover:bg-gold-400 focus-visible:ring-2 focus-visible:ring-gold-400"
                 >
-                  Ask for a price
+                  {t("Ask for a price")}
                 </Link>
               </li>
             ) : null}

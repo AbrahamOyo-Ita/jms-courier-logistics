@@ -11,6 +11,7 @@ import { highlightPhrases } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/marketing/horizon/count-up";
 import { NetworkGlobe } from "@/components/marketing/horizon/network-globe";
+import { pageText } from "@/server/content/page-text";
 import { PhotoPanels, type PhotoPanel } from "./photo-panels";
 
 /** §3 Partner and carrier logos (CMS): a grey marquee that pauses on hover; each logo turns full colour. Only real logos show, so there is no strip until JMS adds one. */
@@ -72,7 +73,8 @@ const STATEMENT =
  * section holds still for a moment while each word lights up (see .ink and .hold in
  * marketing.css).
  */
-export function Statement({ model }: { model: LiveMapModel }) {
+export async function Statement({ model }: { model: LiveMapModel }) {
+  const t = await pageText("home");
   let index = 0;
   return (
     <section aria-labelledby="who-we-are" data-field="dark" className="hold relative bg-navy-950 text-white">
@@ -82,7 +84,7 @@ export function Statement({ model }: { model: LiveMapModel }) {
             Who we are
           </h2>
           <p className="ink max-w-[23ch] font-display text-[clamp(1.45rem,min(6.6vw,3.5svh),2.4rem)] leading-[1.1] font-extrabold tracking-[-0.035em] text-white [--ink-pale:#7485ad] max-lg:mx-auto max-lg:max-w-[30ch] max-lg:text-center lg:text-[clamp(2rem,min(3.9vw,7.4svh),4.6rem)] lg:leading-[1.05]">
-            {highlightPhrases(STATEMENT, [
+            {highlightPhrases(t(STATEMENT), [
               "global logistics partner",
               "road, air and sea",
               "on time",
