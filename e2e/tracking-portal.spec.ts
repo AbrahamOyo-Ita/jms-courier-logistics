@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { tooWide } from "./fits";
+
 test("customer tracking screens have clear empty states", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "jms-dev-persona", value: "customer", url: baseURL! }]);
   await page.goto("/app/shipments");
@@ -9,6 +11,5 @@ test("customer tracking screens have clear empty states", async ({ page, context
   await expect(page.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No notifications yet" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Updates on this device" })).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  expect(overflow).toBe(false);
+  expect(await tooWide(page)).toBeLessThanOrEqual(0);
 });

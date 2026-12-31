@@ -1,19 +1,21 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { tooWide } from "./fits";
+
 test.describe("home page", () => {
   test("has at least 15 sections, nothing unfinished in view and no horizontal overflow", async ({ page }) => {
     await page.goto("/");
     // React reveals streamed sections in batches after load, so count until they are all in.
     await expect.poll(() => page.locator("main#main > section").count()).toBeGreaterThanOrEqual(15);
     await expect(page.locator("body")).not.toContainText("PLACEHOLDER");
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const overflow = await tooWide(page);
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test("no horizontal overflow at 360px", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/");
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const overflow = await tooWide(page);
     expect(overflow).toBeLessThanOrEqual(0);
   });
 

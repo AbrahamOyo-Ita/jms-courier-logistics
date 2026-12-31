@@ -68,11 +68,13 @@ const BY_HAND = ["wheel", "touchstart", "keydown", "pointerdown"];
 /**
  * A link to a place on another page. Next looks for the place once, as the page appears; when
  * its section is still on the way, Next stays at the top. This goes there as soon as it is in,
- * and holds it while sections above it arrive, unless the visitor moves first.
+ * and holds it until it has stayed put for 20 looks in a row, unless the visitor moves first.
+ * Looks, not seconds: on a slow phone the page can be too busy to look at all for a second or
+ * more, and sections above the place may arrive in that time.
  */
 function landOn(path: string, id: string) {
-  let until = performance.now() + 8000;
-  let found = false;
+  const until = performance.now() + 8000;
+  let steady = 0;
   const stop = () => {
     clearInterval(timer);
     for (const type of BY_HAND) window.removeEventListener(type, stop, true);
@@ -81,10 +83,12 @@ function landOn(path: string, id: string) {
     const place = location.pathname === path ? document.getElementById(id) : null;
     if (performance.now() > until) return stop();
     if (!place) return;
-    if (!found) until = performance.now() + 1000;
-    found = true;
+    const before = window.scrollY;
     const gap = place.getBoundingClientRect().top - (parseFloat(getComputedStyle(place).scrollMarginTop) || 0);
     if (Math.abs(gap) > 8) place.scrollIntoView({ behavior: "instant" });
+    // A place near the end of a page cannot reach the top: not moving any more is enough.
+    steady = Math.abs(window.scrollY - before) > 1 ? 0 : steady + 1;
+    if (steady >= 20) stop();
   }, 50);
   for (const type of BY_HAND) window.addEventListener(type, stop, { capture: true, passive: true });
 }

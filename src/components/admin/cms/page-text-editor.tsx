@@ -127,7 +127,7 @@ export function PageTextEditor({
         </div>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <nav
           aria-label="Sections of this page"
           className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto lg:sticky lg:top-20 lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:gap-0.5 lg:overflow-y-auto"
@@ -354,8 +354,13 @@ function PhotoField({ f, edit, canSave }: { f: Field; edit: Edit; canSave: boole
 
 function GoogleResult({ seo, url, edit }: { seo: NonNullable<TextPage["seo"]>; url: string; edit: Edit }) {
   const title: Field = { id: SEO_TITLE, name: "Title", text: seo.title, kind: "heading", max: SEO_LIMITS.title };
-  const description: Field = { id: SEO_DESCRIPTION,
-    name: "Description", text: seo.description, kind: "text", max: SEO_LIMITS.description };
+  const description: Field = {
+    id: SEO_DESCRIPTION,
+    name: "Description",
+    text: seo.description,
+    kind: "text",
+    max: SEO_LIMITS.description,
+  };
   return (
     <section
       id="s-google"

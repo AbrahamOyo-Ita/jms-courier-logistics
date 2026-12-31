@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { tooWide } from "./fits";
+
 /**
  * Phase 1B acceptance, driven by the live sitemap: every public page renders with one
  * h1, its own metadata, OG image and JSON-LD, no console errors, no horizontal
@@ -47,7 +49,6 @@ test.describe("marketing pages", () => {
       const data = await page.evaluate(() => ({
         h1: document.querySelectorAll("h1").length,
         sections: document.querySelectorAll("main section:not(section section)").length,
-        overflow: document.documentElement.scrollWidth - window.innerWidth,
         title: document.title,
         description: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
         ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "",
@@ -55,6 +56,7 @@ test.describe("marketing pages", () => {
         jsonLd: document.querySelectorAll('script[type="application/ld+json"]').length,
         lorem: /lorem ipsum/i.test(document.body.innerText),
       }));
+      const overflow = await tooWide(page);
       page.off("console", onConsole);
       page.off("response", onResponse);
       const longForm = LONG_FORM.some((re) => re.test(path));
@@ -62,7 +64,7 @@ test.describe("marketing pages", () => {
         status !== 200 && `status ${status}`,
         data.h1 !== 1 && `${data.h1} h1`,
         !longForm && data.sections < 8 && `${data.sections} sections`,
-        data.overflow > 1 && `overflows by ${data.overflow}px`,
+        overflow > 1 && `overflows by ${overflow}px`,
         !data.description && "no description",
         !data.ogImage && "no og:image",
         !data.canonical && "no canonical",
