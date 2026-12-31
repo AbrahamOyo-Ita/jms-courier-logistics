@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   BarChart3,
@@ -21,13 +20,12 @@ import {
 } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { formatKg, formatMoney } from "@/lib/pricing/engine";
 import { formatTransit, routesBetween } from "@/lib/network/serviceability";
 import { TIER_META } from "@/lib/network/types";
 import { getNetwork } from "@/server/network/repository";
 import { quoteShipment } from "@/server/quotes/quote-service";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -43,16 +41,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { BusinessLeadForm } from "@/components/marketing/business/lead-form";
 import { DashboardMock } from "@/components/marketing/business/dashboard-mock";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Business shipping",
-  eyebrow: "JMS for business",
-  path: "/business",
-  description:
-    "Shipping for online stores, SMEs and enterprises: bulk booking, a business wallet and credit, analytics, an API and a dedicated account manager. Road, air and sea, across Nigeria and abroad.",
-});
+export const generateMetadata = () =>
+  pageSeo("business", {
+    title: "Business shipping: bulk delivery for companies",
+    eyebrow: "JMS for business",
+    path: "/business",
+    description:
+      "Shipping for online stores, SMEs and enterprises: bulk booking, a business wallet and credit, analytics and an API. By road, air and sea.",
+  });
 
 const PROBLEMS = [
   {
@@ -224,7 +224,7 @@ const SCENARIO_PARCEL = {
   parcelType: "parcel",
 } as const;
 
-export default async function BusinessPage() {
+async function BusinessPage() {
   const net = await getNetwork();
   const routes = routesBetween(net, "accra", "lagos");
   const quote = routes.length
@@ -238,9 +238,7 @@ export default async function BusinessPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Business", href: "/business" }]}
-        eyebrow="JMS for business"
         title="Ship every order. Manage it from one place."
-        highlight={["one place."]}
         description="Bulk booking, a business wallet, live tracking for your customers and an API for your store. Road, air and sea, across Nigeria and beyond."
         image={{
           src: "/images/hero/warehouse-operations-in-golden-light.jpg",
@@ -253,26 +251,24 @@ export default async function BusinessPage() {
       />
 
       {/* 2. Problems we solve */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="problems"
           tone="white"
-          eyebrow="Problems we solve"
+          label="Problems we solve"
           title="Shipping should help you sell, not slow you down."
-          highlight={["help you sell"]}
           description="We hear the same four problems from businesses of every size."
           columns={4}
           items={PROBLEMS}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Solutions */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="solutions"
-          eyebrow="What you get"
+          label="What you get"
           title="Everything a growing business needs to ship."
-          highlight={["growing business"]}
           items={SOLUTIONS}
           footer={
             <Callout title="Business features are opening in stages">
@@ -281,16 +277,15 @@ export default async function BusinessPage() {
             </Callout>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 4. Example scenario */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="scenario"
           tone="white"
-          eyebrow="An example"
+          label="An example"
           title="An Accra clothing store, shipping to shoppers in Lagos."
-          highlight={["Accra", "Lagos"]}
           description="Here is how a clothing merchant in Accra could use JMS to deliver orders to customers in Lagos. The routes and prices below come from our live route data."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -361,7 +356,10 @@ export default async function BusinessPage() {
               ) : (
                 <Callout title="This route is not open yet">
                   Accra to Lagos is not an active route right now, so we can&apos;t show prices.{" "}
-                  <Link href="/network" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                  <Link
+                    href="/network"
+                    className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                  >
                     See active routes
                   </Link>
                   .
@@ -373,15 +371,14 @@ export default async function BusinessPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Dashboard */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="dashboard"
-          eyebrow="Your dashboard"
+          label="Your dashboard"
           title="Every shipment, every naira and cedi, on one screen."
-          highlight={["one screen"]}
           body={
             <p>
               See what&apos;s moving, what&apos;s delivered and what needs attention. Search any tracking ID, top up
@@ -396,16 +393,15 @@ export default async function BusinessPage() {
           ]}
           aside={<DashboardMock />}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Integrations */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="integrations"
           tone="dark"
-          eyebrow="Integrations"
+          label="Integrations"
           title="Connect JMS to the way you already sell."
-          highlight={["the way you already sell"]}
           items={INTEGRATIONS}
           footer={
             <div className="flex flex-wrap gap-3">
@@ -418,15 +414,14 @@ export default async function BusinessPage() {
             </div>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Pricing tiers */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="pricing"
-          eyebrow="Business pricing"
+          label="Business pricing"
           title="Start paying as you go. Talk to us as you grow."
-          highlight={["as you grow"]}
           description="Every price is worked out the same way, from the route's rate card. What changes with volume is your rate, how you pay and the help you get."
         >
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
@@ -469,8 +464,8 @@ export default async function BusinessPage() {
                 key={t.name}
                 className={
                   i === 1
-                    ? "flex flex-col gap-5 rounded-[24px] border border-blue-500/30 bg-white p-6 shadow-soft"
-                    : "flex flex-col gap-5 rounded-[24px] border border-slate-100 bg-white p-6"
+                    ? "flex flex-col gap-5 rounded-3xl border border-blue-500/30 bg-white p-6 shadow-soft"
+                    : "flex flex-col gap-5 border-t border-slate-900/20 pt-6"
                 }
               >
                 <div>
@@ -496,16 +491,15 @@ export default async function BusinessPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. KYB onboarding */}
-      <Suspense>
+      <Part>
         <Steps
           id="onboarding"
           tone="white"
-          eyebrow="Getting started"
+          label="Getting started"
           title="Four steps to your first business shipment."
-          highlight={["first business shipment"]}
           description="We verify every business (know your business, or KYB) to keep the network safe for senders, receivers and riders."
           steps={KYB_STEPS}
           footer={
@@ -514,26 +508,19 @@ export default async function BusinessPage() {
             </Button>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
-        <FaqSection
-          id="business-faq"
-          eyebrow="Questions"
-          title="Business shipping questions."
-          highlight={["Business"]}
-          faqs={FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection id="business-faq" label="Questions" title="Business shipping questions." faqs={FAQS} />
+      </Part>
 
       {/* 10. Lead form */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="talk-to-sales"
-          eyebrow="Talk to sales"
+          label="Talk to sales"
           title="Tell us how you ship. We'll show you how JMS fits."
-          highlight={["how JMS fits"]}
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
             <div className="flex flex-col gap-6">
@@ -571,13 +558,12 @@ export default async function BusinessPage() {
             <BusinessLeadForm />
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 11. CTA */}
       <CtaBand
         id="business-cta"
         title="Your orders. Our priority."
-        highlight="Our priority."
         body={brand.lines.global}
         actions={[
           { href: "/signup/business", label: "Open a business account" },
@@ -587,3 +573,5 @@ export default async function BusinessPage() {
     </main>
   );
 }
+
+export default withText("business", BusinessPage);

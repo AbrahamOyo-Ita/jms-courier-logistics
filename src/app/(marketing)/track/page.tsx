@@ -3,9 +3,8 @@ import Link from "next/link";
 import { BellRing, CloudOff, Download, Home, Mail, ScanLine, Smartphone } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { milestonesFor, STATUS_META, MILESTONES } from "@/lib/tracking/statuses";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, SplitFeature, TableSection } from "@/components/marketing/page/blocks";
 import { Button } from "@/components/ui/button";
@@ -18,14 +17,16 @@ import {
   TrackChannels,
   VisibilityTable,
 } from "@/components/marketing/network/tracking-sections";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Track a parcel",
-  eyebrow: "Tracking",
-  path: "/track",
-  description:
-    "Track your JMS parcel with its tracking ID. See every milestone from booking to delivery, what each status means, and how to get updates by push, SMS or WhatsApp.",
-});
+export const generateMetadata = () =>
+  pageSeo("track", {
+    title: "Track your parcel with your JMS tracking ID",
+    eyebrow: "Tracking",
+    path: "/track",
+    description:
+      "Enter your JMS tracking ID to see where your parcel is, what each status means and how to get updates by push, SMS or WhatsApp.",
+  });
 
 const FAQS = [
   {
@@ -60,7 +61,7 @@ const FAQS = [
   },
 ];
 
-export default function TrackPage() {
+function TrackPage() {
   const international = milestonesFor({ international: true });
   const domestic = new Set(milestonesFor({ international: false }));
 
@@ -69,28 +70,25 @@ export default function TrackPage() {
       {/* 1. Hero with the tracking input */}
       <PageHero
         crumbs={[{ name: "Track", href: "/track" }]}
-        eyebrow="Track a parcel"
         title="Where's my parcel? Find out in seconds."
-        highlight={["in seconds."]}
         description="Enter your JMS tracking ID to see the latest status, the cities it has passed through and when it should arrive."
         image={{
           src: "/images/hero/golden-route-on-a-smartphone-map.jpg",
           alt: "A delivery route traced on a smartphone map",
         }}
       >
-        <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-[28px] bg-white" aria-hidden />}>
+        <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-2xl bg-white" aria-hidden />}>
           <TrackSearch />
         </Suspense>
       </PageHero>
 
       {/* 2. Anatomy of a tracking ID */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
           id="tracking-id"
           tone="white"
-          eyebrow="Your tracking ID"
+          label="Your tracking ID"
           title="One ID, from pickup to doorstep."
-          highlight={["One ID"]}
           description="Every JMS shipment gets one tracking ID at booking. It never changes, whichever partner, hub or rider handles your parcel along the way."
         >
           <div className="flex flex-col gap-6">
@@ -113,7 +111,7 @@ export default function TrackPage() {
                 ["Destination country", "Where it is going. NG-NG means a domestic shipment within Nigeria."],
                 ["Sequence", "Six digits unique to your shipment."],
               ].map(([term, body]) => (
-                <div key={term} className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-slate-50 p-5">
+                <div key={term} className="flex flex-col gap-2 rounded-2xl border border-slate-900/15 bg-slate-50 p-5">
                   <dt className="font-display font-bold text-slate-900">{term}</dt>
                   <dd className="text-slate-600">{body}</dd>
                 </div>
@@ -133,20 +131,19 @@ export default function TrackPage() {
             </ul>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 3. The 8 milestones */}
-      <Suspense>
+      <Part>
         <MilestoneExplainer tone="dark" />
-      </Suspense>
+      </Part>
 
       {/* 4. Domestic vs international stages */}
-      <Suspense>
+      <Part>
         <TableSection
           id="journeys"
-          eyebrow="Domestic and international"
+          label="Domestic and international"
           title="Which stages your shipment goes through."
-          highlight={["your shipment"]}
           description="Shipments within Nigeria skip export customs. International shipments clear customs on the way out and on arrival."
           caption="Milestones for domestic and international shipments"
           columns={["Milestone", "Within Nigeria", "International"]}
@@ -159,25 +156,24 @@ export default function TrackPage() {
             ],
           }))}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Exceptions */}
-      <Suspense>
+      <Part>
         <ExceptionExplainer />
-      </Suspense>
+      </Part>
 
       {/* 6. SMS and WhatsApp */}
-      <Suspense>
+      <Part>
         <TrackChannels />
-      </Suspense>
+      </Part>
 
       {/* 7. Install the app */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="install"
-          eyebrow="Install the JMS app"
+          label="Install the JMS app"
           title="Get a push the moment your parcel moves."
-          highlight={["the moment your parcel moves"]}
           body={
             <>
               <p>
@@ -208,16 +204,15 @@ export default function TrackPage() {
             alt: "A courier handing a parcel to a customer at her door",
           }}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Who sees what */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="privacy"
           tone="white"
-          eyebrow="Privacy"
+          label="Privacy"
           title="Anyone with the ID sees progress. Only you see the details."
-          highlight={["Only you see the details."]}
           description="Share your tracking link freely. Personal details stay behind sign-in for the sender, the receiver and the merchant."
         >
           <VisibilityTable />
@@ -230,24 +225,17 @@ export default function TrackPage() {
             </Button>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
-        <FaqSection
-          id="track-faq"
-          eyebrow="Tracking FAQ"
-          title="Questions about tracking."
-          highlight={["tracking"]}
-          faqs={FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection id="track-faq" label="Tracking FAQ" title="Questions about tracking." faqs={FAQS} />
+      </Part>
 
       {/* 10. Support CTA */}
       <CtaBand
         id="track-cta"
         title="Need help with a delivery? Talk to a real person."
-        highlight="Talk to a real person."
         body={`${brand.tagline} Have your tracking ID ready and our support team will take it from there.`}
         actions={[
           { href: "/contact", label: "Contact support" },
@@ -257,3 +245,5 @@ export default function TrackPage() {
     </main>
   );
 }
+
+export default withText("track", TrackPage);

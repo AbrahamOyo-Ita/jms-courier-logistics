@@ -1,8 +1,9 @@
 import "server-only";
 
-import { brand, isPlaceholder } from "@/lib/config/brand";
+import { brand } from "@/lib/config/brand";
 import { renderEmail } from "@/lib/email/layout";
 import type { EmailMessage } from "@/lib/email/templates";
+import { getContact } from "@/server/content/settings";
 
 /** The only place JMS calls Resend. Every email goes out as branded HTML plus plain text. */
 export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
@@ -18,7 +19,8 @@ export const emailSite = () => (process.env.NEXT_PUBLIC_SITE_URL || brand.websit
 export async function sendEmail(to: string, message: EmailMessage, key?: string): Promise<boolean> {
   if (!emailConfigured()) return false;
   try {
-    const { html, text } = renderEmail(message, emailSite());
+    const contact = await getContact();
+    const { html, text } = renderEmail(message, emailSite(), contact);
     const headers: Record<string, string> = {
       Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
       "Content-Type": "application/json",
@@ -34,7 +36,7 @@ export async function sendEmail(to: string, message: EmailMessage, key?: string)
         subject: message.subject.replace(/\s+/g, " ").trim().slice(0, 200),
         html,
         text,
-        ...(isPlaceholder(brand.contact.email) ? {} : { reply_to: brand.contact.email }),
+        reply_to: contact.email,
       }),
       signal: AbortSignal.timeout(10_000),
     });

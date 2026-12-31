@@ -42,7 +42,7 @@ export function InstallPrompt({ className }: { className?: string }) {
   return (
     <AnimatePresence>
       {visible ? (
-        <motion.aside
+        <motion.div
           role="dialog"
           aria-label="Install the JMS app"
           initial={{ opacity: 0, y: 24 }}
@@ -84,7 +84,7 @@ export function InstallPrompt({ className }: { className?: string }) {
               {ios ? "Show me how" : "Install"}
             </Button>
           </div>
-        </motion.aside>
+        </motion.div>
       ) : null}
     </AnimatePresence>
   );

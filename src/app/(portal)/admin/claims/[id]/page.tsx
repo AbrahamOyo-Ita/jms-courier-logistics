@@ -6,6 +6,7 @@ import { adminDb } from "@/server/db";
 import { ClaimDecision, type ClaimRow } from "@/components/admin/claims-board";
 import { ClaimPayout } from "@/components/admin/finance/claim-payout";
 import { CLAIM_BUCKET } from "@/lib/support/cases";
+import { isCounterMethod, isRefundable } from "@/lib/payments/counter";
 
 export default async function Page({params}:{params:Promise<{id:string}>}){
   const session=await requireStaffPage(["super_admin","support_agent","finance_officer"]);
@@ -20,7 +21,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
     db.from("refunds").select("id,status,amount_minor,currency,created_at").eq("claim_id",claim.id).order("created_at",{ascending:false}),
   ]);
   let refundable=false;
-  if(payment&&payment.status==="verified"&&["paystack","flutterwave"].includes(payment.provider)&&payment.currency===claim.currency){
+  if(payment&&payment.status==="verified"&&isRefundable(payment.provider)&&payment.currency===claim.currency){
     const {data:used}=await db.from("refunds").select("amount_minor").eq("payment_id",payment.id).in("status",["requested","processing","completed"]);
     const left=Number(payment.amount_minor)-(used??[]).reduce((n,r)=>n+Number(r.amount_minor),0);
     refundable=Number(claim.approved_amount_minor??0)>0&&Number(claim.approved_amount_minor)<=left;
@@ -39,7 +40,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
       :<p className="mt-2 text-sm text-muted-foreground">No files uploaded.</p>}</section>
     <div className="mx-auto max-w-4xl"><ClaimPayout claimId={claim.id} status={claim.status}
       amountMinor={claim.approved_amount_minor!==null?Number(claim.approved_amount_minor):null} currency={claim.currency}
-      canPay={canPay} refundable={refundable}
+      canPay={canPay} refundable={refundable} counter={isCounterMethod(payment?.provider)}
       refunds={(refunds??[]).map(r=>({...r,amount_minor:Number(r.amount_minor)}))}/></div>
   </div>;
 }

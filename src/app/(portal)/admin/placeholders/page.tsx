@@ -11,9 +11,9 @@ import { adminDb } from "@/server/db";
 export const metadata = { title: "Placeholders to replace" };
 
 const NOTES: Record<string, string> = {
-  "hero-slides": "Upload JMS's own photos; stand-in photos are labelled on the site.",
+  "hero-slides": "Upload JMS's own photos to replace the stand-in ones.",
   testimonials: "Real reviews, approved with the customer's permission.",
-  stats: "Parcels delivered also adds every delivery completed on the platform.",
+  stats: "A figure shows on the site once you confirm it. Parcels delivered also adds every delivery completed on the platform.",
   "partner-logos": "Logos appear grey and turn full colour on hover.",
   careers: "Real openings replace the sample roles.",
   milestones: "Company history on the About page.",
@@ -51,7 +51,7 @@ export default async function Page() {
     const priced = new Set((rates ?? []).map((r) => r.route_id));
     lists.push({ key: "routes", label: "Transit times and rates", href: "/admin/routes",
       total: routes?.length ?? 0, outstanding: (routes ?? []).filter((r) => !priced.has(r.id)).length,
-      note: "A route's transit time and price go live, without the placeholder tag, once its rate card is published." });
+      note: "A route can be quoted and booked online once its rate card is published." });
   } else {
     for (const c of collections) {
       const seed = (CMS_SEEDS[c.table] ?? []) as { placeholder?: boolean }[];

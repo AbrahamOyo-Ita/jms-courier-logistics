@@ -50,16 +50,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: Buy & Ship returns and refund policy]",
-    "label": "Buy & Ship returns and refund policy",
-    "files": [
-      "src/content/blog/buy-and-ship-guide.ts"
-    ],
-    "pages": [
-      "/blog/buy-and-ship-guide"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER: Buy & Ship service fee]",
     "label": "Buy & Ship service fee",
     "files": [
@@ -67,16 +57,6 @@
     ],
     "pages": [
       "/services/buy-and-ship"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: Buy & Ship service fee structure, to be decided by JMS]",
-    "label": "Buy & Ship service fee structure, to be decided by JMS",
-    "files": [
-      "src/content/blog/buy-and-ship-guide.ts"
-    ],
-    "pages": [
-      "/blog/buy-and-ship-guide"
     ]
   },
   {
@@ -160,36 +140,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: confirm business account pricing, volume discounts and when bulk upload and the API are available]",
-    "label": "confirm business account pricing, volume discounts and when bulk upload and the API are available",
-    "files": [
-      "src/content/blog/ecommerce-shipping-tips.ts"
-    ],
-    "pages": [
-      "/blog/ecommerce-shipping-tips"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm duty and tax treatment, any thresholds and whether ECOWAS trade schemes apply to JMS courier shipments]",
-    "label": "confirm duty and tax treatment, any thresholds and whether ECOWAS trade schemes apply to JMS courier shipments",
-    "files": [
-      "src/content/blog/shipping-from-nigeria-to-ghana.ts"
-    ],
-    "pages": [
-      "/blog/shipping-from-nigeria-to-ghana"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm how long a quote stays locked]",
-    "label": "confirm how long a quote stays locked",
-    "files": [
-      "src/content/blog/volumetric-weight-explained.ts"
-    ],
-    "pages": [
-      "/blog/volumetric-weight-explained"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER: confirm production API host]",
     "label": "confirm production API host",
     "files": [
@@ -199,26 +149,6 @@
     "pages": [
       "/business/developers",
       "/business/developers/reference"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm the currency of Buy & Ship quotes and how exchange rates are applied]",
-    "label": "confirm the currency of Buy & Ship quotes and how exchange rates are applied",
-    "files": [
-      "src/content/blog/buy-and-ship-guide.ts"
-    ],
-    "pages": [
-      "/blog/buy-and-ship-guide"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm the policy for re-quoting after hub weighing on Buy & Ship orders]",
-    "label": "confirm the policy for re-quoting after hub weighing on Buy & Ship orders",
-    "files": [
-      "src/content/blog/buy-and-ship-guide.ts"
-    ],
-    "pages": [
-      "/blog/buy-and-ship-guide"
     ]
   },
   {
@@ -232,16 +162,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: confirm what happens when the checked-in size or weight differs from the booking]",
-    "label": "confirm what happens when the checked-in size or weight differs from the booking",
-    "files": [
-      "src/content/blog/how-to-pack-a-parcel.ts"
-    ],
-    "pages": [
-      "/blog/how-to-pack-a-parcel"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER: confirm whether any JMS service carries a delivery-time guarantee and the remedy]",
     "label": "confirm whether any JMS service carries a delivery-time guarantee and the remedy",
     "files": [
@@ -249,56 +169,6 @@
     ],
     "pages": [
       "/legal/claims-policy"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm whether JMS offers cash on delivery collection for merchants]",
-    "label": "confirm whether JMS offers cash on delivery collection for merchants",
-    "files": [
-      "src/content/blog/ecommerce-shipping-tips.ts"
-    ],
-    "pages": [
-      "/blog/ecommerce-shipping-tips"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm whether JMS sells boxes and packing materials at its offices]",
-    "label": "confirm whether JMS sells boxes and packing materials at its offices",
-    "files": [
-      "src/content/blog/how-to-pack-a-parcel.ts"
-    ],
-    "pages": [
-      "/blog/how-to-pack-a-parcel"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm which countries and stores Buy & Ship supports at launch]",
-    "label": "confirm which countries and stores Buy & Ship supports at launch",
-    "files": [
-      "src/content/blog/buy-and-ship-guide.ts"
-    ],
-    "pages": [
-      "/blog/buy-and-ship-guide"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm which identification numbers (for example TIN or Ghana Card) senders or receivers must supply]",
-    "label": "confirm which identification numbers (for example TIN or Ghana Card) senders or receivers must supply",
-    "files": [
-      "src/content/blog/shipping-from-nigeria-to-ghana.ts"
-    ],
-    "pages": [
-      "/blog/shipping-from-nigeria-to-ghana"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: confirm who pays duties and taxes on the Nigeria to Ghana route (sender or receiver) and how they are collected]",
-    "label": "confirm who pays duties and taxes on the Nigeria to Ghana route (sender or receiver) and how they are collected",
-    "files": [
-      "src/content/blog/shipping-from-nigeria-to-ghana.ts"
-    ],
-    "pages": [
-      "/blog/shipping-from-nigeria-to-ghana"
     ]
   },
   {
@@ -417,32 +287,6 @@
     ],
     "pages": [
       "/legal/terms"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: draft article]",
-    "label": "draft article",
-    "files": [
-      "src/components/marketing/home/trust-sections.tsx"
-    ],
-    "pages": []
-  },
-  {
-    "token": "[PLACEHOLDER: draft article, JMS review]",
-    "label": "draft article, JMS review",
-    "files": [
-      "src/components/marketing/editorial/post-card.tsx"
-    ],
-    "pages": []
-  },
-  {
-    "token": "[PLACEHOLDER: draft article, to be reviewed by JMS before publishing]",
-    "label": "draft article, to be reviewed by JMS before publishing",
-    "files": [
-      "src/app/(marketing)/blog/[slug]/page.tsx"
-    ],
-    "pages": [
-      "/blog/:slug"
     ]
   },
   {
@@ -847,20 +691,9 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: office photos]",
-    "label": "office photos",
-    "files": [
-      "src/app/(marketing)/about/page.tsx"
-    ],
-    "pages": [
-      "/about"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER: office pin at city centre until the exact location is confirmed]",
     "label": "office pin at city centre until the exact location is confirmed",
     "files": [
-      "src/components/marketing/home/coverage-section.tsx",
       "src/components/marketing/network/office-locator-map.tsx"
     ],
     "pages": []
@@ -1057,16 +890,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: prohibited items list to be reviewed and approved by JMS]",
-    "label": "prohibited items list to be reviewed and approved by JMS",
-    "files": [
-      "src/app/(marketing)/legal/prohibited-items/page.tsx"
-    ],
-    "pages": [
-      "/legal/prohibited-items"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER: quote validity period and re-weigh adjustment policy]",
     "label": "quote validity period and re-weigh adjustment policy",
     "files": [
@@ -1094,21 +917,12 @@
     "label": "rates: awaiting JMS rate cards",
     "files": [
       "src/app/(marketing)/pricing/page.tsx",
-      "src/components/marketing/home/quick-quote.tsx",
       "src/components/marketing/services/price-example.tsx",
       "src/components/marketing/services/selected-quote.tsx"
     ],
     "pages": [
       "/pricing"
     ]
-  },
-  {
-    "token": "[PLACEHOLDER: receiver SMS opt-in. OTP arrives with Phase 2, milestone SMS with Phase 4 notifications]",
-    "label": "receiver SMS opt-in. OTP arrives with Phase 2, milestone SMS with Phase 4 notifications",
-    "files": [
-      "src/components/marketing/network/sms-optin.tsx"
-    ],
-    "pages": []
   },
   {
     "token": "[PLACEHOLDER: refund timelines by payment method, confirmed by JMS finance]",
@@ -1131,14 +945,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: replace with real customer reviews]",
-    "label": "replace with real customer reviews",
-    "files": [
-      "src/components/marketing/home/trust-sections.tsx"
-    ],
-    "pages": []
-  },
-  {
     "token": "[PLACEHOLDER: reporting deadline]",
     "label": "reporting deadline",
     "files": [
@@ -1146,16 +952,6 @@
     ],
     "pages": [
       "/support"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: requests per minute for test and live keys]",
-    "label": "requests per minute for test and live keys",
-    "files": [
-      "src/app/(marketing)/business/developers/page.tsx"
-    ],
-    "pages": [
-      "/business/developers"
     ]
   },
   {
@@ -1209,24 +1005,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: sample role]",
-    "label": "sample role",
-    "files": [
-      "src/components/marketing/help/careers.tsx"
-    ],
-    "pages": []
-  },
-  {
-    "token": "[PLACEHOLDER: sample role, not a real opening]",
-    "label": "sample role, not a real opening",
-    "files": [
-      "src/app/(marketing)/careers/[slug]/page.tsx"
-    ],
-    "pages": [
-      "/careers/:slug"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER: sea minimum charge]",
     "label": "sea minimum charge",
     "files": [
@@ -1277,14 +1055,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: SMS tracking number or shortcode]",
-    "label": "SMS tracking number or shortcode",
-    "files": [
-      "src/components/marketing/network/tracking-sections.tsx"
-    ],
-    "pages": []
-  },
-  {
     "token": "[PLACEHOLDER: social media profile links (Facebook, X, LinkedIn, Instagram)]",
     "label": "social media profile links (Facebook, X, LinkedIn, Instagram)",
     "files": [
@@ -1324,16 +1094,6 @@
     "pages": [
       "/pricing",
       "/services/"
-    ]
-  },
-  {
-    "token": "[PLACEHOLDER: status page URL]",
-    "label": "status page URL",
-    "files": [
-      "src/app/(marketing)/support/page.tsx"
-    ],
-    "pages": [
-      "/support"
     ]
   },
   {
@@ -1388,16 +1148,6 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: support hours and response times]",
-    "label": "support hours and response times",
-    "files": [
-      "src/content/blog/how-to-track-a-parcel.ts"
-    ],
-    "pages": [
-      "/blog/how-to-track-a-parcel"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER: supported shopping countries]",
     "label": "supported shopping countries",
     "files": [
@@ -1428,22 +1178,11 @@
     ]
   },
   {
-    "token": "[PLACEHOLDER: team profile]",
-    "label": "team profile",
-    "files": [
-      "src/app/(marketing)/about/page.tsx"
-    ],
-    "pages": [
-      "/about"
-    ]
-  },
-  {
     "token": "[PLACEHOLDER transit times: awaiting JMS confirmation]",
     "label": "transit times: awaiting JMS confirmation",
     "files": [
       "src/app/(marketing)/services/page.tsx",
       "src/app/(marketing)/ship/page.tsx",
-      "src/components/marketing/home/process-sections.tsx",
       "src/components/marketing/services/transit-table.tsx"
     ],
     "pages": [

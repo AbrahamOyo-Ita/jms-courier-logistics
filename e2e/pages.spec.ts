@@ -1,11 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+import { tooWide } from "./fits";
+
 /**
  * Phase 1B acceptance, driven by the live sitemap: every public page renders with one
  * h1, its own metadata, OG image and JSON-LD, no console errors, no horizontal
  * overflow, and (except long-form legal and article pages) at least 8 sections.
  */
 const LONG_FORM = [/^\/legal\//, /^\/blog\/.+/, /^\/support\/[^/]+\/.+/];
+
+const CANCELLED =
+  /^Failed to fetch RSC payload|^ChunkLoadError|service worker registration failed|TypeError: Load failed$/;
 
 /** Linked routes that Phase 2 (auth and partner applications) builds. Remove in Phase 2. */
 async function sitemapPaths(baseURL: string): Promise<string[]> {
@@ -26,8 +31,9 @@ test.describe("marketing pages", () => {
       const onConsole = (m: { type(): string; text(): string }) => {
         // Failed requests are checked by URL below; the console line doesn't carry it.
         if (m.type() !== "error" || m.text().startsWith("Failed to load resource")) return;
-        // Safari logs link prefetches that are cancelled when this loop moves to the next page.
-        if (browserName === "webkit" && /^Failed to fetch RSC payload|TypeError: Load failed$/.test(m.text())) return;
+        // Safari logs downloads that are cancelled when this loop moves to the next page: link
+        // prefetches, scripts loaded on demand and the service worker. Chrome still checks these.
+        if (browserName === "webkit" && CANCELLED.test(m.text())) return;
         errors.push(m.text());
       };
       const onResponse = (r: { status(): number; url(): string }) => {
@@ -43,7 +49,6 @@ test.describe("marketing pages", () => {
       const data = await page.evaluate(() => ({
         h1: document.querySelectorAll("h1").length,
         sections: document.querySelectorAll("main section:not(section section)").length,
-        overflow: document.documentElement.scrollWidth - window.innerWidth,
         title: document.title,
         description: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
         ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "",
@@ -51,6 +56,7 @@ test.describe("marketing pages", () => {
         jsonLd: document.querySelectorAll('script[type="application/ld+json"]').length,
         lorem: /lorem ipsum/i.test(document.body.innerText),
       }));
+      const overflow = await tooWide(page);
       page.off("console", onConsole);
       page.off("response", onResponse);
       const longForm = LONG_FORM.some((re) => re.test(path));
@@ -58,7 +64,7 @@ test.describe("marketing pages", () => {
         status !== 200 && `status ${status}`,
         data.h1 !== 1 && `${data.h1} h1`,
         !longForm && data.sections < 8 && `${data.sections} sections`,
-        data.overflow > 1 && `overflows by ${data.overflow}px`,
+        overflow > 1 && `overflows by ${overflow}px`,
         !data.description && "no description",
         !data.ogImage && "no og:image",
         !data.canonical && "no canonical",

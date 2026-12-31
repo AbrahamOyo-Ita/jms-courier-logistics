@@ -8,7 +8,8 @@ import { ArrowDown, ArrowUp, ArrowUpRight, ChevronLeft, ChevronRight, ImageUp, P
 import { Switch } from "@/components/ui/switch";
 import type { CmsCollection, CmsField } from "@/lib/cms/collections";
 import { deleteCmsRow, importCmsSeed, moveCmsRow, saveCmsRow, setCmsLive, uploadCmsImage } from "@/server/actions/admin-cms";
-import { SelectField } from "@/components/ui/form-fields";
+import { DateField, SelectField } from "@/components/ui/form-fields";
+import { NumberInput } from "@/components/ui/number-input";
 import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 export type CmsRow = Record<string, unknown>;
@@ -48,7 +49,7 @@ function ImageField({ field, collection, value, onChange }: { field: CmsField; c
   );
 }
 
-function RowForm({ c, row, onDone }: { c: CmsCollection; row: CmsRow | null; onDone: (message: string) => void }) {
+function RowForm({ c, row, preview, onDone }: { c: CmsCollection; row: CmsRow | null; preview: boolean; onDone: (message: string) => void }) {
   const [values, setValues] = React.useState<Record<string, unknown>>(() => Object.fromEntries(c.fields.map((f) => {
     const v = row?.[f.name];
     if (f.kind === "boolean") return [f.name, Boolean(v)];
@@ -57,7 +58,7 @@ function RowForm({ c, row, onDone }: { c: CmsCollection; row: CmsRow | null; onD
     if (f.kind === "money") return [f.name, v == null ? "" : (Number(v) / 100).toFixed(2)];
     if (f.kind === "select") return [f.name, typeof v === "string" ? v : f.options?.[0]?.value ?? ""];
     if (f.kind === "lines") return [f.name, Array.isArray(v) ? v : []];
-    if (f.kind === "date") return [f.name, typeof v === "string" ? v.slice(0, 10) : new Date().toISOString().slice(0, 10)];
+    if (f.kind === "date") return [f.name, typeof v === "string" ? v.slice(0, 10) : f.required ? new Date().toISOString().slice(0, 10) : ""];
     return [f.name, typeof v === "string" ? v : ""];
   })));
   const [error, setError] = React.useState<string | null>(null);
@@ -98,15 +99,16 @@ function RowForm({ c, row, onDone }: { c: CmsCollection; row: CmsRow | null; onD
               : f.kind === "money" ? <input id={id} inputMode="decimal" value={String(values[f.name])} required={f.required} placeholder="0.00" onChange={(e) => set(f.name, e.target.value)} className={`${input} h-11 font-mono`} />
               : f.kind === "textarea" ? <textarea id={id} value={String(values[f.name])} maxLength={f.max} required={f.required} onChange={(e) => set(f.name, e.target.value)} className={`${input} min-h-24 py-2`} />
               : f.kind === "lines" ? <textarea id={id} value={(values[f.name] as string[]).join("\n")} onChange={(e) => set(f.name, e.target.value.split("\n").map((l) => l.trim()).filter(Boolean))} className={`${input} min-h-28 py-2`} />
-              : <input id={id} type={f.kind === "number" ? "number" : f.kind === "date" ? "date" : "text"} value={String(values[f.name])} maxLength={f.kind === "number" ? undefined : f.max} required={f.required} min={f.kind === "number" ? f.min : undefined} max={f.kind === "number" ? f.max : undefined} step={f.decimal ? "any" : undefined}
-                  onChange={(e) => set(f.name, f.kind === "number" ? (f.decimal && e.target.value === "" ? "" : Number(e.target.value)) : e.target.value)} className={`${input} h-11`} />}
+              : f.kind === "date" ? <DateField id={id} value={String(values[f.name])} required={f.required} onChange={(e) => set(f.name, e.target.value)} className="mt-1" />
+              : f.kind === "number" ? <NumberInput id={id} value={String(values[f.name])} required={f.required} min={f.min} max={f.max} step={f.decimal ? "any" : undefined} by={f.decimal ? 0.001 : undefined} onChange={(e) => set(f.name, f.decimal && e.target.value === "" ? "" : Number(e.target.value))} className={`${input} h-11`} />
+              : <input id={id} type="text" value={String(values[f.name])} maxLength={f.max} required={f.required} onChange={(e) => set(f.name, e.target.value)} className={`${input} h-11`} />}
             {f.help && <span className="mt-1 block text-xs font-normal text-muted-foreground">{f.help}</span>}
             {f.max && (f.kind === "text" || f.kind === "textarea") && <span className="mt-0.5 block text-right text-[11px] font-normal text-muted-foreground">{String(values[f.name]).length}/{f.max}</span>}
           </label>);
       })}
       {error && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{error}</p>}
       <div className="flex gap-2 sm:col-span-2">
-        <button disabled={pending} className="h-11 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50">{pending ? "Saving…" : row ? "Save and publish" : `Create ${c.singular}`}</button>
+        <button disabled={pending || preview} className="h-11 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50">{pending ? "Saving…" : row ? "Save and publish" : `Create ${c.singular}`}</button>
         <button type="button" onClick={() => onDone("")} className="h-11 rounded-xl border bg-card px-5 text-sm font-semibold">Cancel</button>
       </div>
     </form>
@@ -169,22 +171,23 @@ export function CollectionEditor({ c, rows, hasSeed, preview }: { c: CmsCollecti
         {c.canCreate && rows.length > 0 && <button type="button" onClick={() => setEditing("new")} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white"><Plus className="size-4" />New {c.singular}</button>}
       </div>
       {message && <p role="status" className={`rounded-xl px-4 py-2.5 text-sm ${message.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>{message.text}</p>}
-      {preview && <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">Sign in with a content editor account and connect Supabase to edit content.</p>}
 
       {c.key === "hero-slides" && rows.length > 0 && <SlideshowPreview slides={rows.filter((r) => r.is_active)} />}
 
-      {!preview && rows.length === 0 && (
+      {rows.length === 0 && editing !== "new" && (
         <section className="rounded-[24px] border bg-card p-6">
-          <h3 className="font-display text-lg font-bold">The site is showing its launch content</h3>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Nothing has been saved for {c.label.toLowerCase()} yet, so the site uses the content it launched with. Import it to start editing; adding a single new item without importing would replace all of it.</p>
+          <h3 className="font-display text-lg font-bold">{hasSeed ? "The site is showing its launch content" : `No ${c.singular} yet`}</h3>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{hasSeed
+            ? `Nothing has been saved for ${c.label.toLowerCase()} yet, so the site uses the content it launched with. Import it to start editing; adding a single new item without importing would replace all of it.`
+            : `The site says there is nothing open. Add the first ${c.singular}; it stays hidden until you switch it on.`}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {hasSeed && <button type="button" disabled={pending} onClick={() => act(() => importCmsSeed({ collection: c.key }))} className="h-11 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50">{pending ? "Importing…" : "Import launch content"}</button>}
-            {c.canCreate && <button type="button" onClick={() => setEditing("new")} className="h-11 rounded-xl border px-5 text-sm font-semibold">Start empty</button>}
+            {c.canCreate && <button type="button" onClick={() => setEditing("new")} className={`h-11 rounded-xl px-5 text-sm font-semibold ${hasSeed ? "border" : "bg-blue-700 text-white"}`}>{hasSeed ? "Start empty" : `Add a ${c.singular}`}</button>}
           </div>
         </section>
       )}
 
-      {editing === "new" && <RowForm c={c} row={null} onDone={done} />}
+      {editing === "new" && <RowForm c={c} row={null} preview={preview} onDone={done} />}
 
       {rows.length > 0 && (
         <ul className="divide-y rounded-[24px] border bg-card">
@@ -205,6 +208,8 @@ export function CollectionEditor({ c, rows, hasSeed, preview }: { c: CmsCollecti
                       <span className="font-mono">{id}</span>
                       {Boolean(row.placeholder) && <span className="rounded-full bg-amber-100 px-2 font-semibold text-amber-900">Placeholder</span>}
                       {Boolean(row.featured) && <span className="rounded-full bg-blue-100 px-2 font-semibold text-blue-800">Featured</span>}
+                      {typeof row.employment_type === "string" && <span>{row.employment_type}, {String(row.location)}</span>}
+                      {typeof row.closes_at === "string" && <span>{row.closes_at < new Date().toISOString().slice(0, 10) ? "Closed" : "Closes"} {new Date(`${row.closes_at}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>}
                       {typeof row.category === "string" && <span>{row.category}</span>}
                       {typeof row.severity === "string" && <span className={`rounded-full px-2 font-semibold ${row.severity === "prohibited" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>{row.severity}</span>}
                     </p>
@@ -224,7 +229,7 @@ export function CollectionEditor({ c, rows, hasSeed, preview }: { c: CmsCollecti
                     {c.canCreate && <button type="button" aria-label="Delete" disabled={pending} onClick={async () => { if (await confirmDialog({ title: `Delete this ${c.singular}?`, description: "This cannot be undone.", confirmLabel: "Delete", danger: true })) act(() => deleteCmsRow({ collection: c.key, id })); }} className="grid size-9 place-items-center rounded-lg border text-red-700"><Trash2 className="size-4" /></button>}
                   </div>
                 </div>
-                {editing === id && <div className="mt-4"><RowForm c={c} row={row} onDone={done} /></div>}
+                {editing === id && <div className="mt-4"><RowForm c={c} row={row} preview={preview} onDone={done} /></div>}
               </li>
             );
           })}

@@ -10,7 +10,6 @@ import { MessageSquareText, PencilLine } from "lucide-react";
 import { phoneLoginSchema } from "@/lib/auth/schemas";
 import { maskPhone } from "@/lib/auth-flows/next-context";
 import { sendPhoneCode, verifyPhoneCode } from "@/server/actions/auth";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { OtpField } from "@/components/ui/otp-field";
@@ -154,11 +153,7 @@ export function VerifyPhoneForm({ initialPhone, next }: { initialPhone: string |
         <MessageSquareText className="mt-0.5 size-4.5 shrink-0 text-blue-700" aria-hidden />
         <div className="flex flex-col gap-1.5">
           <p>
-            The code arrives by SMS from sender ID <strong className="text-slate-900">“JMS”</strong>{" "}
-            <Badge variant="placeholder" className="align-middle">
-              [PLACEHOLDER: SMS sender ID to be registered]
-            </Badge>
-            . It expires after a few minutes. Never share it with anyone, including people who say they work for JMS.
+            The code arrives by SMS from sender ID <strong className="text-slate-900">“JMS”</strong>. It expires after a few minutes. Never share it with anyone, including people who say they work for JMS.
           </p>
           <p>On iPhone and Android, the code can fill in automatically from the message.</p>
         </div>

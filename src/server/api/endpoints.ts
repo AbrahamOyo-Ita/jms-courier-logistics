@@ -9,7 +9,8 @@ import { PARCEL_TYPES, quoteRequestSchema } from "@/lib/quotes/schema";
 import { EXCEPTIONS, MILESTONES, STATUS_META, type ShipmentStatus } from "@/lib/tracking/statuses";
 import { TRACKING_ID_PATTERN } from "@/lib/tracking/tracking-id";
 import { adminDb } from "@/server/db";
-import { loadShipmentLabels, renderLabels, type LabelData } from "@/server/documents/labels";
+import { sizeText } from "@/lib/labels/ticket";
+import { labelParty, loadShipmentLabels, renderLabels, type LabelData } from "@/server/documents/labels";
 import { bookOnAccount, lockQuotes, priceAccountBookings, type PricedBooking } from "@/server/merchant/booking";
 import { getNetwork } from "@/server/network/repository";
 import { quoteShipment } from "@/server/quotes/quote-service";
@@ -432,24 +433,20 @@ export async function getLabel(ctx: ApiKeyContext, trackingId: string, request: 
     const req = (
       await adminDb().from("api_sandbox_shipments").select("request").eq("id", s.sandbox.id).single()
     ).data?.request as z.infer<typeof shipmentCreateSchema>;
-    const addr = (c: z.infer<typeof contact>) => ({
-      name: c.name,
-      phone: c.phone,
-      line1: c.address.line1,
-      line2: c.address.line2,
-      city: c.address.city,
-      countryCode: c.address.countryCode,
-    });
+    const party = (cityId: string, c: z.infer<typeof contact>) => labelParty(cityId, { ...c.address, name: c.name, phone: c.phone });
+    const sizes = new Set(req.parcels.map((p) => sizeText(p.lengthCm * 10, p.widthCm * 10, p.heightCm * 10)));
     labels = [
       {
         trackingId: s.sandbox.tracking_id,
-        originCityId: s.sandbox.origin_city_id,
-        destinationCityId: s.sandbox.destination_city_id,
-        from: addr(req.sender),
-        to: addr(req.recipient),
+        tier: req.tier,
+        pieces: req.parcels.length,
+        from: party(s.sandbox.origin_city_id, req.sender),
+        to: party(s.sandbox.destination_city_id, req.recipient),
+        weightKg: req.parcels.reduce((n, p) => n + p.weightKg, 0),
+        size: sizes.size > 1 ? "Mixed sizes" : ([...sizes][0] ?? null),
         reference: s.sandbox.client_reference,
-        parcels: req.parcels.length,
-        weightGrams: Math.round(req.parcels.reduce((n, p) => n + p.weightKg, 0) * 1000),
+        handover: "pickup",
+        marks: [],
         sandbox: true,
       },
     ];

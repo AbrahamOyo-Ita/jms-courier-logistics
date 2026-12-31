@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { tooWide } from "./fits";
+
 test.setTimeout(120_000);
 
 const persona = (value: string, url: string) => [{ name: "jms-dev-persona", value, url }];
@@ -27,7 +29,7 @@ test("courier wizard walks the first steps in preview mode", async ({ page, cont
   await page.getByRole("button", { name: /continue/i }).click();
 
   await expect(page.getByRole("heading", { name: "Operating licence", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  expect(await tooWide(page)).toBeLessThanOrEqual(0);
 });
 
 test("pending applicants see their review status", async ({ page, context, baseURL }) => {

@@ -1,14 +1,12 @@
-import { Suspense } from "react";
 import { Globe2, MapPinned, Store } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { showPlaceholders } from "@/lib/content/visibility";
 import { formatTransit, transitWindowByTier } from "@/lib/network/serviceability";
 import { SERVICE_TIERS, TIER_META } from "@/lib/network/types";
 import { buildRouteRows } from "@/lib/network-pages/routes";
-import { getCorridors, getNetwork, getOffices } from "@/server/network/repository";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { getCorridors, getLiveMap, getNetwork, getOffices } from "@/server/network/repository";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -23,27 +21,30 @@ import { CoverageSection } from "@/components/marketing/home/coverage-section";
 import { RoutesTable } from "@/components/marketing/network/routes-table";
 import { RouteRequestForm } from "@/components/marketing/network/route-request-form";
 import { OfficeCard } from "@/components/marketing/network/office-card";
+import { fill } from "@/lib/cms/fill";
+import { pageSeo, pageText, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Network and coverage",
-  eyebrow: "Our network",
-  path: "/network",
-  description:
-    "Where JMS delivers today: active routes by road and air across Nigeria and between Nigeria and Ghana, our offices, drop-off points and the corridors opening next.",
-});
+export const generateMetadata = () =>
+  pageSeo("network", {
+    title: "Delivery coverage: cities, routes and offices",
+    eyebrow: "Our network",
+    path: "/network",
+    description:
+      "Where JMS delivers: every state in Nigeria and abroad, the routes you can book online by road and air, our offices and drop-off points.",
+  });
 
 const FAQS = [
   {
     question: "Can I book a route that isn't in the table?",
     answer:
-      "No. We only take bookings on active routes, so every shipment has a confirmed price, transit time and partner before you pay. Use the request form on this page and we'll email you when the route opens.",
+      "Not online: online booking is only for active routes, so every shipment has a confirmed price and transit time before you pay. We still deliver in every state in Nigeria, so ask us and we'll price it for you.",
   },
   {
     question: "Are the prices in the table final?",
     answer:
-      "They are sample prices for a 1 kg parcel. Your exact price depends on weight, size and service, and is confirmed when the parcel is weighed at the hub. Duties and taxes for international shipments are extra.",
+      "They are for a parcel of 1 kg. Your exact price depends on weight, size and service, and is confirmed when the parcel is weighed at the hub. Duties and taxes for international shipments are extra.",
   },
   {
     question: "Do you collect from my door?",
@@ -57,13 +58,15 @@ const FAQS = [
   },
 ];
 
-export default async function NetworkPage() {
-  const [net, offices, corridors] = await Promise.all([getNetwork(), getOffices(), getCorridors()]);
+async function NetworkPage() {
+  const [net, offices, corridors, map] = await Promise.all([getNetwork(), getOffices(), getCorridors(), getLiveMap()]);
   const rows = buildRouteRows(net);
+  const t = await pageText("network");
   const placeholders = showPlaceholders();
   const windows = transitWindowByTier(net);
   const cityById = new Map(net.cities.map((c) => [c.id, c]));
   const servedCities = new Set(rows.flatMap((r) => [r.originCityId, r.destinationCityId]));
+  const onRequest = corridors.filter((c) => c.status === "on_request");
   const comingSoon = corridors.filter((c) => c.status === "coming_soon");
   const activeCorridors = corridors.filter((c) => c.status === "active");
 
@@ -72,10 +75,13 @@ export default async function NetworkPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Network", href: "/network" }]}
-        eyebrow="Network and coverage"
         title="See exactly where we deliver today."
-        highlight={["where we deliver"]}
-        description={`${rows.length} active routes across ${servedCities.size} cities today, by road and air. Every route listed here can be booked online, with one tracking ID from pickup to doorstep.`}
+        description={fill(
+          t(
+            "{routes} active routes across {cities} cities can be booked online, by road and air. We deliver everywhere else in Nigeria too: ask us for a price.",
+          ),
+          { routes: rows.length, cities: servedCities.size },
+        )}
         image={{
           src: "/images/hero/golden-sunrise-highway-big-rig.jpg",
           alt: "A cargo truck on an open highway at sunrise",
@@ -87,31 +93,29 @@ export default async function NetworkPage() {
       />
 
       {/* 2. Coverage map (same component as the home page) */}
-      <Suspense fallback={<BelowFold />}>
-        <CoverageSection net={net} offices={offices} corridors={corridors} showPlaceholderLabel={placeholders} />
-      </Suspense>
+      <Part first>
+        <CoverageSection model={map} offices={offices} quoteHref="/ship#quote" />
+      </Part>
 
       {/* 3. Active routes with filters */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="routes"
-          eyebrow="Active routes"
+          label="Active routes"
           title="Every route you can book today."
-          highlight={["book today"]}
           description="Filter by where you're sending from, where it's going and the service you need. This is the same route list the quote form uses."
         >
           <RoutesTable rows={rows} showPlaceholderLabel={placeholders} />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Services and transit windows */}
-      <Suspense>
+      <Part>
         <TableSection
           id="services"
           tone="white"
-          eyebrow="Services on our routes"
+          label="Services on our routes"
           title="Choose speed or savings on every lane."
-          highlight={["speed or savings"]}
           caption="JMS service tiers with typical transit windows across active routes"
           columns={["Service", "How it moves", "Best for", "Typical transit"]}
           rows={SERVICE_TIERS.map((t) => {
@@ -140,16 +144,15 @@ export default async function NetworkPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 5. How a parcel moves through the network */}
-      <Suspense>
+      <Part>
         <Steps
           id="how-it-moves"
           tone="dark"
-          eyebrow="How the network works"
+          label="How the network works"
           title="Hubs, partners and riders, run as one network."
-          highlight={["run as one network"]}
           description="Operations are run centrally. Approved partner fleets carry the line haul and verified riders handle the first and last mile."
           steps={[
             {
@@ -170,16 +173,15 @@ export default async function NetworkPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Offices and hubs */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="offices"
           tone="white"
-          eyebrow="Offices and hubs"
+          label="Offices and hubs"
           title="Where to find us in person."
-          highlight={["in person"]}
           description="Drop off parcels, pay, collect documents or speak to the team. More offices and hubs will be listed here as they are confirmed."
         >
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
@@ -193,7 +195,7 @@ export default async function NetworkPage() {
                 />
               </li>
             ))}
-            <li className="flex flex-col justify-center gap-3 rounded-[24px] border border-dashed border-slate-400/40 p-6 md:p-8">
+            <li className="flex flex-col justify-center gap-3 rounded-3xl border border-dashed border-slate-400/40 p-6 md:p-8">
               <h3 className="font-display text-xl font-bold text-slate-900">Hubs in other cities</h3>
               <p className="text-slate-600">
                 Parcels travelling beyond our office cities are handled with approved partners. Hub addresses and hours
@@ -203,15 +205,14 @@ export default async function NetworkPage() {
             </li>
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 7. Drop-off points */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="drop-off"
-          eyebrow="Drop-off points"
+          label="Drop-off points"
           title="Prefer to drop off? Hand it in near you."
-          highlight={["near you"]}
           description="Book online, print or show your label, and hand your parcel in at a JMS office or partner drop-off point."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
@@ -232,7 +233,7 @@ export default async function NetworkPage() {
                 body: "From that scan onward your parcel shows on the tracking page, by city, to the doorstep.",
               },
             ].map((s) => (
-              <div key={s.title} className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+              <div key={s.title} className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
                 <s.icon aria-hidden className="size-6 text-blue-700" />
                 <h3 className="font-display text-lg font-bold text-slate-900">{s.title}</h3>
                 <p className="text-slate-600">{s.body}</p>
@@ -245,26 +246,25 @@ export default async function NetworkPage() {
             <PlaceholderBadge>[PLACEHOLDER: drop-off point list, addresses and hours]</PlaceholderBadge>
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. Corridors */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="corridors"
           tone="white"
-          eyebrow="Corridors"
-          title="Open now, and opening next."
-          highlight={["opening next"]}
-          description="We open a corridor only when partners, customs processes and pricing are in place, so you can book it with confidence."
+          label="Corridors"
+          title="Beyond Nigeria."
+          description="Some corridors can be booked online today. For the others, our team prices the shipment and handles the customs paperwork with you."
         >
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[...activeCorridors, ...comingSoon].map((c) => (
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {[...activeCorridors, ...onRequest, ...comingSoon].map((c) => (
               <li
                 key={c.id}
                 className={
                   c.status === "active"
-                    ? "flex flex-col gap-3 rounded-[24px] bg-navy-900 p-6 text-white"
-                    : "flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-6"
+                    ? "flex flex-col gap-3 rounded-3xl bg-navy-900 p-6 text-white"
+                    : "flex flex-col gap-3 border-t border-slate-900/20 pt-6"
                 }
               >
                 <span
@@ -274,13 +274,15 @@ export default async function NetworkPage() {
                       : "w-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600"
                   }
                 >
-                  {c.status === "active" ? "Open now" : "Coming soon"}
+                  {c.status === "active" ? "Book online" : c.status === "on_request" ? "On request" : "Coming soon"}
                 </span>
                 <h3 className="font-display text-xl font-bold">{c.label}</h3>
                 <p className={c.status === "active" ? "text-white/75" : "text-slate-600"}>
                   {c.status === "active"
                     ? "Book today. See the routes table for cities and services."
-                    : "Not bookable yet. Request it below to hear first when it opens."}
+                    : c.status === "on_request"
+                      ? "We price each shipment for you. Tell us what you are sending and we will reply with a quote."
+                      : "Not open yet. Request it below to hear first when it opens."}
                 </p>
               </li>
             ))}
@@ -289,37 +291,29 @@ export default async function NetworkPage() {
             <PlaceholderBadge className="w-fit">[PLACEHOLDER: launch dates for upcoming corridors]</PlaceholderBadge>
           ) : null}
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 9. Request a route */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="request-route"
-          eyebrow="Request a route"
+          label="Request a route"
           title="Don't see your route? Tell us where you ship."
-          highlight={["Tell us where you ship."]}
           description="Requests help us decide which routes to open next. We'll email you once, when your route goes live."
         >
           <RouteRequestForm />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 10. FAQ */}
-      <Suspense>
-        <FaqSection
-          id="network-faq"
-          eyebrow="Network FAQ"
-          title="Questions about coverage."
-          highlight={["coverage"]}
-          faqs={FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection id="network-faq" label="Network FAQ" title="Questions about coverage." faqs={FAQS} />
+      </Part>
 
       {/* 11. CTA */}
       <CtaBand
         id="network-cta"
         title="Wherever it needs to go, we'll get it there."
-        highlight="we'll get it there."
         body={brand.lines.global}
         actions={[
           { href: "/ship", label: "Get a quote" },
@@ -329,3 +323,5 @@ export default async function NetworkPage() {
     </main>
   );
 }
+
+export default withText("network", NetworkPage);

@@ -7,6 +7,7 @@ import { ArrowRight, PackageSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { normaliseTrackingId } from "@/lib/tracking/tracking-id";
 import { Button } from "@/components/ui/button";
+import { useWords } from "@/components/marketing/words";
 
 /** Same key as the home page tracker, so recent IDs follow the customer around the site. */
 const RECENT_KEY = "jms.recentTracking";
@@ -29,6 +30,7 @@ function readRecent(): string[] {
  * same way, so the page itself can stay static.
  */
 export function TrackSearch({ defaultValue = "", autoFocus = false }: { defaultValue?: string; autoFocus?: boolean }) {
+  const t = useWords();
   const router = useRouter();
   const params = useSearchParams();
   const id = React.useId();
@@ -65,7 +67,7 @@ export function TrackSearch({ defaultValue = "", autoFocus = false }: { defaultV
   }, [queryId, track]);
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-4 rounded-[28px] bg-white p-4 text-slate-900 shadow-lift md:p-5">
+    <div className="flex w-full max-w-3xl flex-col gap-4 rounded-2xl bg-white p-4 text-slate-900 shadow-lift md:p-5">
       <form
         noValidate
         role="search"
@@ -86,7 +88,7 @@ export function TrackSearch({ defaultValue = "", autoFocus = false }: { defaultV
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <label htmlFor={id} className="text-sm font-medium">
-            Tracking ID
+            {t("Tracking ID")}
           </label>
           <input
             ref={inputRef}
@@ -112,17 +114,17 @@ export function TrackSearch({ defaultValue = "", autoFocus = false }: { defaultV
             aria-live="polite"
             className={cn("text-sm", error ? "font-medium text-[#a51b1b]" : "text-slate-600")}
           >
-            {error ?? "Find it on your receipt, booking email or SMS. Dashes and capitals are optional."}
+            {error ?? t("Find it on your receipt, booking email or SMS. Dashes and capitals are optional.")}
           </p>
         </div>
         <Button type="submit" size="lg" loading={pending} className="h-16 px-8 sm:mt-[26px]">
           <PackageSearch aria-hidden />
-          Track
+          {t("Track")}
         </Button>
       </form>
       {recent.length > 0 ? (
         <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
-          <p className="text-sm font-medium text-slate-900">Recently tracked on this device</p>
+          <p className="text-sm font-medium text-slate-900">{t("Recently tracked on this device")}</p>
           <ul className="flex flex-wrap gap-2">
             {recent.map((r) => (
               <li key={r}>

@@ -12,11 +12,13 @@ import { registerRouteInterest } from "@/server/actions/marketing";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useWords } from "@/components/marketing/words";
 
 type Out = z.output<typeof routeInterestSchema>;
 
 /** "Request a route": stores interest in `route_interest` via the shared server action. */
 export function RouteRequestForm() {
+  const t = useWords();
   const [result, setResult] = React.useState<{ ok: boolean; text: string } | null>(null);
   const form = useForm<RouteInterestInput, unknown, Out>({
     resolver: zodResolver(routeInterestSchema),
@@ -42,21 +44,21 @@ export function RouteRequestForm() {
       noValidate
       onSubmit={onSubmit}
       aria-label="Request a new route"
-      className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-[24px] border border-slate-100 bg-white p-6 md:grid-cols-2 md:p-8"
+      className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-3xl border border-slate-900/15 bg-white p-6 md:grid-cols-2 md:p-8"
     >
-      <Field label="Pickup city" error={errors.originCity?.message} required>
+      <Field label={t("Pickup city")} error={errors.originCity?.message} required>
         {(p) => (
-          <Input {...p} {...form.register("originCity")} autoComplete="address-level2" placeholder="e.g. Owerri" />
+          <Input {...p} {...form.register("originCity")} autoComplete="address-level2" placeholder={t("e.g. Owerri")} />
         )}
       </Field>
-      <Field label="Destination city" error={errors.destinationCity?.message} required>
-        {(p) => <Input {...p} {...form.register("destinationCity")} placeholder="e.g. London" />}
+      <Field label={t("Destination city")} error={errors.destinationCity?.message} required>
+        {(p) => <Input {...p} {...form.register("destinationCity")} placeholder={t("e.g. London")} />}
       </Field>
       <Field
-        label="Email"
+        label={t("Email")}
         error={errors.email?.message}
         required
-        hint="We only use it to tell you when this route opens."
+        hint={t("We only use it to tell you when this route opens.")}
         className="md:col-span-2"
       >
         {(p) => <Input {...p} {...form.register("email")} type="email" autoComplete="email" inputMode="email" />}
@@ -82,7 +84,7 @@ export function RouteRequestForm() {
           {result?.text ?? ""}
         </p>
         <Button type="submit" loading={isSubmitting} arrow className="w-full md:ml-auto md:w-auto">
-          Request this route
+          {t("Request this route")}
         </Button>
       </div>
     </form>

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { tooWide } from "./fits";
+
 test.setTimeout(90_000);
 
 test("login methods remain clear and usable", async ({ page }) => {
@@ -10,7 +12,7 @@ test("login methods remain clear and usable", async ({ page }) => {
   await expect(page.getByRole("form", { name: "Sign in with your phone" })).toBeVisible();
   await page.getByRole("tab", { name: "Email" }).click();
   await expect(page.getByRole("form", { name: "Sign in with email" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  expect(await tooWide(page)).toBeLessThanOrEqual(0);
 });
 
 test("onboarding can move through all three steps and back", async ({ page, context, baseURL }) => {
@@ -27,5 +29,5 @@ test("onboarding can move through all three steps and back", async ({ page, cont
   await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByRole("heading", { name: "Step 3 of 3: Install" })).toHaveText("Step 3 of 3: Install");
   await expect(page.getByText("First address")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  expect(await tooWide(page)).toBeLessThanOrEqual(0);
 });

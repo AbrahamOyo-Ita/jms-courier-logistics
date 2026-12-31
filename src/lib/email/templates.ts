@@ -26,7 +26,7 @@ export function trackingEmail(p: {
   eta?: string | null;
   url: string;
   /** The receiver has no account: they were given as the contact for this parcel. */
-  guest?: boolean;
+  guest?: "sender" | "receiver";
 }): EmailMessage {
   const step = STEP[p.status];
   const rows: [string, string][] = [
@@ -47,7 +47,7 @@ export function trackingEmail(p: {
     ],
     cta: { label: p.status === "delivered" ? "View delivery" : "Track this parcel", url: p.url },
     reason: p.guest
-      ? "You received this because you are the receiver of this parcel."
+      ? `You received this because you are the ${p.guest} of this parcel.`
       : "You received this because shipment emails are on in your JMS notification settings.",
   };
 }

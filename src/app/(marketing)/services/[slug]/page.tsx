@@ -4,32 +4,39 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { siteUrl } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { quoteFormOptions } from "@/lib/quotes/form-options";
 import { routesForScope, tiersIn, transitRows } from "@/lib/services/network-scope";
 import { priceExample } from "@/lib/services/sample-prices";
 import { serviceJsonLd } from "@/lib/services/json-ld";
 import { getNetwork } from "@/server/network/repository";
-import { getService, SERVICES, type ServiceContent } from "@/content/services";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { getService, SERVICES } from "@/content/services";
+import type { ServiceIconName, ServiceSlug } from "@/content/services/types";
+import { Part } from "@/components/marketing/page/part";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
 import {
   BlockSection,
-  Callout,
-  ChecklistColumns,
   CtaBand,
   FaqSection,
   FeatureGrid,
   PlaceholderBadge,
   SplitFeature,
-  Steps,
 } from "@/components/marketing/page/blocks";
+import { Section } from "@/components/marketing/section";
+import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SERVICE_ICONS } from "@/components/marketing/services/icons";
-import { PriceExample } from "@/components/marketing/services/price-example";
+import { AudiencePanels } from "@/components/marketing/services/audience-panels";
+import { FeatureBoard } from "@/components/marketing/services/feature-board";
+import { PackGuide } from "@/components/marketing/services/pack-guide";
+import { PendingFees, PriceExample } from "@/components/marketing/services/price-example";
+import { Restrictions } from "@/components/marketing/services/restrictions";
 import { RouteInterestForm } from "@/components/marketing/services/route-interest-form";
+import { StepPath } from "@/components/marketing/services/step-path";
 import { TransitTable } from "@/components/marketing/services/transit-table";
+import { fill } from "@/lib/cms/fill";
+import { pageSeo, pageText, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -43,7 +50,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = getService((await params).slug);
   if (!s) return {};
-  return pageMetadata({
+  return pageSeo(`services/${s.slug}`, {
     title: s.meta.title,
     description: s.meta.description,
     path: `/services/${s.slug}`,
@@ -51,14 +58,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const cards = (items: ServiceContent["features"]) =>
-  items.map((i) => ({ icon: SERVICE_ICONS[i.icon], title: i.title, body: i.body }));
+/** What rides the arrows between the steps. */
+const VEHICLE: Record<ServiceSlug, ServiceIconName> = {
+  "air-express": "plane",
+  "road-freight": "truck",
+  "sea-cargo": "ship",
+  "local-delivery": "bike",
+  "nationwide-delivery": "truck",
+  "buy-and-ship": "package",
+  "ecommerce-fulfilment": "package",
+};
 
-export default async function ServicePage({ params }: Props) {
+async function ServicePage({ params }: Props) {
   const s = getService((await params).slug);
   if (!s) notFound();
 
-  const net = await getNetwork();
+  const [t, net] = await Promise.all([pageText(`services/${s.slug}`), getNetwork()]);
   const routes = routesForScope(net, s.network.scope);
   const rows = transitRows(net, routes);
   const tiers = tiersIn(routes);
@@ -82,15 +97,13 @@ export default async function ServicePage({ params }: Props) {
           { name: "Services", href: "/services" },
           { name: s.name, href: `/services/${s.slug}` },
         ]}
-        eyebrow={s.hero.eyebrow}
         title={s.hero.title}
-        highlight={s.hero.highlight}
         description={s.hero.description}
         image={s.hero.image}
         actions={
           routes.length
             ? [
-                { href: "#pricing", label: "Get a price" },
+                { href: "#your-price", label: "Get a price" },
                 { href: "#transit", label: "See transit times" },
               ]
             : [
@@ -101,19 +114,18 @@ export default async function ServicePage({ params }: Props) {
       />
 
       {/* 2. Overview */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <SplitFeature
           id="overview"
           tone="white"
-          eyebrow="Overview"
+          label="Overview"
           title={s.overview.title}
-          highlight={s.overview.highlight}
           body={
             <>
               {s.overview.paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 rounded-[20px] border border-slate-100 bg-slate-50 p-5 text-base sm:grid-cols-2">
+              <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 rounded-2xl border border-slate-900/15 bg-slate-50 p-5 text-base sm:grid-cols-2">
                 {s.overview.facts.map((f) => (
                   <div key={f.label} className="flex flex-col gap-0.5">
                     <dt className="text-sm text-slate-600">{f.label}</dt>
@@ -127,58 +139,56 @@ export default async function ServicePage({ params }: Props) {
           }
           image={s.overview.image}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Who it is for */}
-      <Suspense>
-        <FeatureGrid
+      <Part>
+        <AudiencePanels
           id="who-for"
-          eyebrow="Who it's for"
-          title={`Who uses ${s.name}.`}
-          highlight={[s.name]}
-          columns={4}
-          items={cards(s.audiences)}
+          label="Who it's for"
+          title={fill(t("Who uses {service}."), { service: s.name })}
+          items={s.audiences}
         />
-      </Suspense>
+      </Part>
 
       {/* 4. Features */}
-      <Suspense>
-        <FeatureGrid
+      <Part>
+        <FeatureBoard
           id="features"
-          tone="dark"
-          eyebrow="What you get"
+          label="What you get"
           title="Everything included, nothing hidden."
-          highlight={["nothing hidden."]}
-          items={cards(s.features)}
+          items={s.features}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. How it works */}
-      <Suspense>
-        <Steps
+      <Part>
+        <StepPath
           id="how-it-works"
-          eyebrow="How it works"
-          title="Four steps, start to finish."
-          highlight={["start to finish."]}
+          label="How it works"
+          title={s.stepsTitle}
           steps={s.steps}
+          vehicle={VEHICLE[s.slug]}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Transit times by route (from active routes) */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="transit"
-          tone="white"
-          eyebrow="Transit times by route"
+          label="Transit times by route"
           title={
             routes.length ? "Where it goes, and how long it takes." : (s.network.comingSoon?.title ?? "Coming soon.")
           }
-          highlight={routes.length ? ["how long it takes."] : []}
           description={routes.length ? s.network.intro : s.network.comingSoon?.body}
         >
           {routes.length ? (
             <>
-              <TransitTable rows={rows} tiers={tiers} caption={`${s.name} transit times by route`} />
+              <TransitTable
+                rows={rows}
+                tiers={tiers}
+                caption={fill(t("{service} transit times by route"), { service: s.name })}
+              />
               <p className="text-sm text-slate-600">
                 Only active routes are listed. Need a route that is not here?{" "}
                 <Link
@@ -213,132 +223,90 @@ export default async function ServicePage({ params }: Props) {
             </div>
           )}
         </BlockSection>
-      </Suspense>
+      </Part>
 
-      {/* 7. Pricing example with calculator */}
-      <Suspense>
-        <BlockSection
-          id="pricing"
-          eyebrow="Pricing"
-          title="How it's priced, with a real example."
-          highlight={["a real example."]}
-        >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 lg:gap-10">
-            <div className="flex flex-col gap-4 text-lg leading-relaxed text-slate-600">
-              {s.pricing.basis.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-              <p className="text-base">
-                <Link
-                  href="/pricing"
-                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
-                >
-                  See how pricing works
-                </Link>
-              </p>
+      {/* 7. Pricing: how it works on the left, a worked example level with it on the right */}
+      <Part>
+        <Section id="pricing" labelledBy="pricing-heading" tone="white" className="md:py-16">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="flex flex-col items-start gap-6">
+              <SectionHeading
+                headingId="pricing-heading"
+                label="Pricing"
+                title={example ? "How it's priced, with a real example." : "How it's priced."}
+                layout="stack"
+              />
+              <div className="flex max-w-[62ch] flex-col gap-4 text-lg leading-relaxed text-slate-600">
+                {s.pricing.basis.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button asChild arrow>
+                  <Link href="#your-price">Price your shipment</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/pricing">See how pricing works</Link>
+                </Button>
+              </div>
             </div>
             {example && s.pricing.example ? (
               <PriceExample example={example} label={s.pricing.example.label} />
             ) : s.pricing.pendingFees?.length ? (
-              <div className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
-                <p className="font-display text-lg font-bold text-slate-900">Fees to be confirmed</p>
-                <dl className="flex flex-col divide-y divide-slate-100 border-y border-slate-100">
-                  {s.pricing.pendingFees.map((f) => (
-                    <div
-                      key={f.label}
-                      className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <dt className="text-slate-700">{f.label}</dt>
-                      <dd>
-                        <PlaceholderBadge>{f.detail}</PlaceholderBadge>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="text-sm text-slate-600">
-                  We publish every fee before this service opens. No price is shown until it is confirmed.
-                </p>
-              </div>
+              <PendingFees fees={s.pricing.pendingFees} />
             ) : null}
           </div>
-          <div className="rounded-[28px] bg-white p-5 md:p-8">
-            <h3 className="mb-2 font-display text-xl font-bold text-slate-900">Price your own shipment</h3>
-            <p className="mb-6 text-slate-600">
-              {routes.length
-                ? `Enter your route and parcel. ${s.name} appears wherever the route offers it.`
-                : "This service is not bookable yet, but you can price delivery on any of our live routes."}
-            </p>
-            <Suspense>
-              <QuickQuote options={quoteFormOptions(net)} />
-            </Suspense>
-          </div>
-        </BlockSection>
-      </Suspense>
+        </Section>
+      </Part>
 
-      {/* 8. Packaging guidelines */}
-      <Suspense>
-        <ChecklistColumns
-          id="packaging"
-          tone="white"
-          eyebrow="Packaging guidelines"
-          title="Pack it right, and it arrives right."
-          highlight={["arrives right."]}
-          columns={[
-            { title: "Do", items: s.packaging.do, kind: "do" },
-            { title: "Don't", items: s.packaging.dont, kind: "dont" },
-          ]}
-          footer={
-            <p className="text-slate-600">
-              Every parcel is weighed and measured at the hub. If it differs from the booking, we tell you the new price
-              before it moves.
-            </p>
-          }
-        />
-      </Suspense>
-
-      {/* 9. Restrictions */}
-      <Suspense>
+      {/* 8. Calculator */}
+      <Part>
         <BlockSection
-          id="restrictions"
-          eyebrow="Restrictions"
-          title="What can't go, and why."
-          highlight={["and why."]}
-          description="Every item description is screened against our prohibited items list before you pay, so there are no surprises at the hub."
+          id="your-price"
+          label="Your price"
+          title="Price your own shipment."
+          description={
+            routes.length
+              ? `Enter your route and parcel. ${s.name} appears wherever the route offers it.`
+              : "This service is not bookable yet, but you can price delivery on any of our live routes."
+          }
         >
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-            {s.restrictions.map((r) => (
-              <li key={r} className="flex gap-3 rounded-[20px] border border-slate-100 bg-white p-5 text-slate-700">
-                <span
-                  aria-hidden
-                  className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-danger/10 text-xs font-bold text-[#a51b1b]"
-                >
-                  !
-                </span>
-                {r}
-              </li>
-            ))}
-          </ul>
-          <Callout title="Read the full list">
-            The{" "}
-            <Link
-              href="/legal/prohibited-items"
-              className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
-            >
-              prohibited items page
-            </Link>{" "}
-            lists everything we cannot carry. If you are unsure about an item, ask us before you book.
-          </Callout>
+          <Suspense>
+            <QuickQuote options={quoteFormOptions(net)} />
+          </Suspense>
         </BlockSection>
-      </Suspense>
+      </Part>
 
-      {/* 10. Related services */}
-      <Suspense>
+      {/* 9. Packaging guidelines */}
+      <Part>
+        <PackGuide
+          id="packaging"
+          label="Packaging guidelines"
+          title="Pack it right, and it arrives right."
+          note="We weigh and measure every parcel at the hub. If it differs from your booking, we tell you the new price before it moves."
+          good={s.packaging.do}
+          bad={s.packaging.dont}
+        />
+      </Part>
+
+      {/* 10. Restrictions */}
+      <Part>
+        <Restrictions
+          id="restrictions"
+          label="Restrictions"
+          title="What can't go, and why."
+          description="We check every item description against our prohibited list before you pay, so there are no surprises at the hub."
+          items={s.restrictions}
+        />
+      </Part>
+
+      {/* 11. Related services */}
+      <Part>
         <FeatureGrid
           id="related"
           tone="white"
-          eyebrow="Related services"
+          label="Related services"
           title="Other ways to send."
-          highlight={["send."]}
           items={related.map((r) => ({
             icon: SERVICE_ICONS[r.icon],
             title: r.name,
@@ -346,25 +314,23 @@ export default async function ServicePage({ params }: Props) {
             href: `/services/${r.slug}`,
           }))}
         />
-      </Suspense>
+      </Part>
 
-      {/* 11. FAQ */}
-      <Suspense>
+      {/* 12. FAQ */}
+      <Part>
         <FaqSection
           tone="light"
           id="faq"
-          eyebrow="FAQ"
-          title={`${s.name} questions, answered.`}
-          highlight={["answered."]}
+          label="FAQ"
+          title={fill(t("{service} questions, answered."), { service: s.name })}
           faqs={s.faqs}
         />
-      </Suspense>
+      </Part>
 
-      {/* 12. CTA */}
+      {/* 13. CTA */}
       <CtaBand
         id="service-cta"
         title={s.cta.title}
-        highlight={s.cta.highlight}
         body={s.cta.body}
         actions={
           routes.length
@@ -381,3 +347,5 @@ export default async function ServicePage({ params }: Props) {
     </main>
   );
 }
+
+export default withText(async ({ params }) => `services/${(await params).slug}`, ServicePage);

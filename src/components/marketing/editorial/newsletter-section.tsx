@@ -13,9 +13,9 @@ export function NewsletterSection({ id = "newsletter" }: { id?: string }) {
           <SectionHeading
             headingId={`${id}-heading`}
             tone="dark"
-            eyebrow="Newsletter"
+            layout="stack"
+            label="Newsletter"
             title="Shipping tips in your inbox, once a month."
-            highlight={["once a month"]}
             description="New guides, route launches and practical advice for sending at home and abroad."
           />
           <ul className="flex flex-col gap-3 text-white/85">
@@ -31,7 +31,7 @@ export function NewsletterSection({ id = "newsletter" }: { id?: string }) {
             ))}
           </ul>
         </div>
-        <div className="rounded-[24px] border border-white/10 bg-white/5 p-6 md:p-8">
+        <div className="rounded-3xl border border-white/10 bg-white/5 p-6 md:p-8">
           <NewsletterForm />
         </div>
       </div>

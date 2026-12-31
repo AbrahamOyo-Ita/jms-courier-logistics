@@ -10,6 +10,7 @@ import { filterProhibitedItems, type SeverityFilter } from "@/lib/screening/filt
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { SimpleTable } from "@/components/marketing/page/blocks";
+import { useWords } from "@/components/marketing/words";
 
 const EXAMPLES = ["Two power banks", "Hot glue gun", "Perfume gift set", "Fireworks", "Ankara fabric, 6 yards"];
 
@@ -23,6 +24,7 @@ function SeverityBadge({ severity }: { severity: ProhibitedItem["severity"] }) {
 
 /** "Check an item" box: runs the same screening as the booking flow, in the browser. */
 export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
+  const t = useWords();
   const id = React.useId();
   const [text, setText] = React.useState("");
   const deferred = React.useDeferredValue(text);
@@ -31,13 +33,13 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
   const empty = deferred.trim() === "";
 
   return (
-    <div className="flex flex-col gap-5 rounded-[28px] border border-slate-100 bg-white p-6 md:p-8">
+    <div className="flex flex-col gap-5 rounded-3xl border border-slate-900/15 bg-white p-6 md:p-8">
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-input`} className="font-display text-xl font-bold text-slate-900">
-          Check an item
+          {t("Check an item")}
         </label>
         <p id={`${id}-hint`} className="text-slate-600">
-          Type what you plan to send, the way you would describe it at booking.
+          {t("Type what you plan to send, the way you would describe it at booking.")}
         </p>
       </div>
       <Input
@@ -45,12 +47,12 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={300}
-        placeholder="For example: 2 bottles of perfume and a power bank"
+        placeholder={t("For example: 2 bottles of perfume and a power bank")}
         aria-describedby={`${id}-hint ${id}-result`}
         autoComplete="off"
       />
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-slate-600">Try:</span>
+        <span className="text-sm text-slate-600">{t("Try:")}</span>
         {EXAMPLES.map((ex) => (
           <button
             key={ex}
@@ -64,22 +66,23 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
       </div>
       <div id={`${id}-result`} aria-live="polite" aria-atomic="true">
         {empty ? (
-          <p className="rounded-[20px] bg-slate-50 p-5 text-slate-600">Your result will appear here as you type.</p>
+          <p className="rounded-2xl bg-slate-50 p-5 text-slate-600">{t("Your result will appear here as you type.")}</p>
         ) : outcome === "clear" ? (
-          <div className="flex gap-3 rounded-[20px] border border-success/30 bg-success/5 p-5">
+          <div className="flex gap-3 rounded-2xl border border-success/30 bg-success/5 p-5">
             <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-[#0f6b32]" />
             <div className="flex flex-col gap-1">
-              <p className="font-semibold text-slate-900">No match on our list</p>
+              <p className="font-semibold text-slate-900">{t("No match on our list")}</p>
               <p className="text-slate-700">
-                This description does not match a prohibited or restricted item. Our team can still check the parcel at
-                check-in, so describe the contents accurately.
+                {t(
+                  "This description does not match a prohibited or restricted item. Our team can still check the parcel at check-in, so describe the contents accurately.",
+                )}
               </p>
             </div>
           </div>
         ) : (
           <div
             className={cn(
-              "flex gap-3 rounded-[20px] border p-5",
+              "flex gap-3 rounded-2xl border p-5",
               outcome === "prohibited" ? "border-danger/30 bg-danger/5" : "border-warning/30 bg-gold-100",
             )}
           >
@@ -101,7 +104,7 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
                       {m.category}
                     </span>
                     <span className="text-sm text-slate-600">
-                      Matched: {m.keywords.map((k) => `"${k}"`).join(", ")}. {m.note}
+                      {t("Matched:")} {m.keywords.map((k) => `"${k}"`).join(", ")}. {m.note}
                     </span>
                   </li>
                 ))}
@@ -116,6 +119,7 @@ export function ItemChecker({ items }: { items: ProhibitedItem[] }) {
 
 /** Searchable, filterable list of prohibited and restricted items. */
 export function ProhibitedTable({ items }: { items: ProhibitedItem[] }) {
+  const t = useWords();
   const id = React.useId();
   const [query, setQuery] = React.useState("");
   const [severity, setSeverity] = React.useState<SeverityFilter>("all");
@@ -131,7 +135,7 @@ export function ProhibitedTable({ items }: { items: ProhibitedItem[] }) {
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="relative w-full md:max-w-md">
           <label htmlFor={`${id}-search`} className="sr-only">
-            Search the list
+            {t("Search the list")}
           </label>
           <Search
             aria-hidden
@@ -142,7 +146,7 @@ export function ProhibitedTable({ items }: { items: ProhibitedItem[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search, for example batteries or perfume"
+            placeholder={t("Search, for example batteries or perfume")}
             className="pl-10"
             autoComplete="off"
           />
@@ -171,7 +175,7 @@ export function ProhibitedTable({ items }: { items: ProhibitedItem[] }) {
       </p>
       {rows.length ? (
         <SimpleTable
-          caption="Prohibited and restricted items"
+          caption={t("Prohibited and restricted items")}
           columns={["Category", "Status", "Examples", "What it means"]}
           rows={rows.map((r) => ({
             key: r.id,
@@ -188,9 +192,9 @@ export function ProhibitedTable({ items }: { items: ProhibitedItem[] }) {
           }))}
         />
       ) : (
-        <div className="rounded-[24px] border border-dashed border-slate-400/60 bg-white p-8 text-center text-slate-600">
+        <div className="rounded-3xl border border-dashed border-slate-400/60 bg-white p-8 text-center text-slate-600">
           <p className="font-semibold text-slate-900">No categories match &ldquo;{query}&rdquo;.</p>
-          <p className="mt-1">Try another word, or use the checker above to test a full description.</p>
+          <p className="mt-1">{t("Try another word, or use the checker above to test a full description.")}</p>
         </div>
       )}
     </div>

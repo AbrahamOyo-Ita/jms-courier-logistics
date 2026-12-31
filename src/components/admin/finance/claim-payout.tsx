@@ -11,10 +11,12 @@ import { confirmDialog } from "@/components/ui/confirm-dialog";
 
 type Currency = "NGN" | "GHS";
 
-export function ClaimPayout({ claimId, status, amountMinor, currency, canPay, refundable, refunds }: {
+export function ClaimPayout({ claimId, status, amountMinor, currency, canPay, refundable, counter, refunds }: {
   claimId: string; status: string; amountMinor: number | null; currency: Currency | null; canPay: boolean;
   /** Can the original card or bank payment take this refund? */
   refundable: boolean;
+  /** Paid by hand at a JMS counter, so it is handed back by hand. */
+  counter: boolean;
   refunds: { id: string; status: string; amount_minor: number; currency: Currency; created_at: string }[];
 }) {
   const router = useRouter();
@@ -24,7 +26,7 @@ export function ClaimPayout({ claimId, status, amountMinor, currency, canPay, re
   const amount = amountMinor && currency ? formatMoney(amountMinor, currency) : null;
 
   const pay = async (method: "refund" | "wallet") => {
-    const where = method === "refund" ? "back to the original card or bank account" : "to the customer's JMS wallet";
+    const where = method === "refund" ? counter ? "back to the customer by hand. Confirm only once they have it" : "back to the original card or bank account" : "to the customer's JMS wallet";
     if (!(await confirmDialog({ title: `Pay ${amount}?`, description: `The money goes ${where}.`, confirmLabel: "Pay claim" }))) return;
     start(async () => {
       const r = await payClaim({ claimId, method });
@@ -45,7 +47,7 @@ export function ClaimPayout({ claimId, status, amountMinor, currency, canPay, re
       {status === "approved" && amount && (canPay ? (
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" disabled={pending || !refundable} onClick={() => pay("refund")} title={refundable ? undefined : "The original payment cannot take this refund"}
-            className="h-11 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50">Refund to original payment</button>
+            className="h-11 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50">{counter ? "Record as paid back by hand" : "Refund to original payment"}</button>
           <button type="button" disabled={pending} onClick={() => pay("wallet")} className="h-11 rounded-xl border px-5 text-sm font-bold">Credit customer wallet</button>
         </div>
       ) : <p className="mt-4 text-sm text-muted-foreground">A finance officer pays approved claims.</p>)}

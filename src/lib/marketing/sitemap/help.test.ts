@@ -16,9 +16,9 @@ describe("helpPaths", () => {
 
   it("includes real active roles and never placeholder roles", () => {
     const paths = helpPaths([
-      { slug: "real", placeholder: false, isActive: true },
-      { slug: "sample", placeholder: true, isActive: true },
-      { slug: "closed", placeholder: false, isActive: false },
+      { slug: "real", placeholder: false, isActive: true, postedAt: "2026-12-30" },
+      { slug: "sample", placeholder: true, isActive: true, postedAt: "2026-12-30" },
+      { slug: "closed", placeholder: false, isActive: false, postedAt: "2026-12-30" },
     ]).map((p) => p.path);
     expect(paths).toContain("/careers/real");
     expect(paths).not.toContain("/careers/sample");

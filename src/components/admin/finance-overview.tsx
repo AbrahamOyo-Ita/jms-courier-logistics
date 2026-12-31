@@ -4,6 +4,7 @@ import * as React from "react";
 import { FinanceNav } from "@/components/admin/finance/finance-shell";
 import { Wallet, Receipt, ArrowDownToLine } from "lucide-react";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { COUNTER_METHOD_META, isCounterMethod } from "@/lib/payments/counter";
 import { formatMoney } from "@/lib/pricing/engine";
 
 export type PaymentRow = { id: string; reference: string; provider: string; amount_minor: number; currency: "NGN" | "GHS";
@@ -12,7 +13,7 @@ export type InvoiceRow = { id: string; invoice_number: string; currency: "NGN" |
 
 const paymentColumns: DataTableColumn<PaymentRow>[] = [
   { accessorKey: "reference", header: "Reference", meta: { label: "Reference" }, cell: ({row}) => <span className="font-mono text-xs">{row.original.reference}</span> },
-  { accessorKey: "provider", header: "Provider", meta: { label: "Provider" }, cell: ({row}) => <span className="capitalize">{row.original.provider}</span> },
+  { accessorKey: "provider", header: "Provider", meta: { label: "Provider" }, cell: ({row}) => isCounterMethod(row.original.provider) ? `Counter: ${COUNTER_METHOD_META[row.original.provider].label}` : <span className="capitalize">{row.original.provider}</span> },
   { accessorKey: "amount_minor", header: "Amount", meta: { label: "Amount", csv: r => r.amount_minor }, cell: ({row}) => <span className="font-mono text-sm font-semibold">{formatMoney(row.original.amount_minor,row.original.currency)}</span> },
   { accessorKey: "currency", header: "Currency", meta: { label: "Currency" } },
   { accessorKey: "status", header: "Status", meta: { label: "Status" }, cell: ({row}) => <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${row.original.status === "verified" ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground"}`}>{row.original.status}</span> },

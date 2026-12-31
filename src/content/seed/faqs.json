@@ -20,7 +20,7 @@
   {
     "id": "where-deliver",
     "question": "Where do you deliver?",
-    "answer": "We move goods by road, air and sea: locally, nationwide across Nigeria and internationally on the routes we have opened. The Quick Quote only lists destinations we can serve today. If yours is missing, leave your details and we will tell you when the route opens.",
+    "answer": "In every state in Nigeria, in cities and towns, and to other countries by road, air and sea. The Quick Quote lists the destinations you can price and book online. If yours is not in the list, ask us and we will price it for you.",
     "category": "coverage",
     "featured": true,
     "sortOrder": 3,
@@ -137,7 +137,7 @@
   {
     "id": "coverage-countries",
     "question": "Which countries do you ship to?",
-    "answer": "The Network page lists every route that is open today, and the Quick Quote only shows destinations we can serve. New routes are added as they open.",
+    "answer": "The International map on the Network page shows every country we deliver to. The Quick Quote lists the ones you can price and book online; for the others, ask us for a price.",
     "category": "coverage",
     "featured": false,
     "sortOrder": 16,

@@ -1,10 +1,11 @@
 import type { Stat } from "./schema";
 
 /**
- * Placeholder content (stand-in photos, sample reviews, unconfirmed figures) is shown
- * in development and in preview builds with SHOW_PLACEHOLDER_CONTENT=true, always
- * visibly labelled. In production it is hidden, so nothing unconfirmed reaches the
- * public as if it were real (CLAUDE.md §A5 rule 12).
+ * Sample content (a sample figure, sample rates, draft articles) fills local and preview
+ * builds (SHOW_PLACEHOLDER_CONTENT=true) so the design can be judged. It carries no label,
+ * so it must never reach the public: production leaves it out until staff enter the real
+ * thing (CLAUDE.md §A5 rule 12). Sample reviews, people, jobs and partner logos are never
+ * shown anywhere, because nobody should mistake one for a real person or company.
  */
 export function showPlaceholders(env: Record<string, string | undefined> = process.env): boolean {
   if (env.SHOW_PLACEHOLDER_CONTENT === "true") return true;
@@ -15,11 +16,6 @@ export function showPlaceholders(env: Record<string, string | undefined> = proce
 /** Keeps real rows always, and placeholder rows only when placeholders may be shown. */
 export function visibleRows<T extends { placeholder: boolean }>(rows: readonly T[], allowPlaceholders: boolean): T[] {
   return rows.filter((r) => allowPlaceholders || !r.placeholder);
-}
-
-/** Once JMS has added real items to a list, the stand-ins for it are no longer shown. */
-export function preferReal<T extends { placeholder: boolean }>(rows: T[]): T[] {
-  return rows.some((r) => !r.placeholder) ? rows.filter((r) => !r.placeholder) : rows;
 }
 
 /**
@@ -37,3 +33,14 @@ export function withLiveCount(stat: Stat, delivered: number | null): Stat {
   return { ...stat, value: `${(baseline + delivered).toLocaleString("en-GB")}${suffix}`, placeholder: false };
 }
 
+/** The figure the site is designed around until JMS enters its own (local and preview builds only). */
+const SAMPLE_FIGURES: Record<string, string> = { "parcels-delivered": "1,007" };
+
+/** Gives an unconfirmed stat its sample figure; drops it when there is none. */
+export function withSampleFigures(rows: Stat[]): Stat[] {
+  return rows.flatMap((s) => {
+    if (!s.placeholder) return [s];
+    const value = SAMPLE_FIGURES[s.id];
+    return value ? [{ ...s, value }] : [];
+  });
+}

@@ -16,10 +16,7 @@ export function PhoneFrame({
     <div
       role={label ? "img" : undefined}
       aria-label={label}
-      className={cn(
-        "relative mx-auto w-[300px] rounded-[48px] bg-navy-950 p-3 shadow-[0_40px_80px_-30px_rgba(6,18,46,0.55)] ring-1 ring-white/10",
-        className,
-      )}
+      className={cn("relative mx-auto w-[300px] rounded-[48px] bg-navy-950 p-3 ring-1 ring-white/10", className)}
     >
       <div className="relative h-[600px] overflow-hidden rounded-[38px] bg-slate-50">
         <div

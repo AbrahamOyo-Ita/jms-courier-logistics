@@ -11,16 +11,13 @@ export const airExpress: ServiceContent = {
       "Send urgent documents and parcels across borders by air with JMS Air Express. Door-to-door tracking, customs handled for you and clear prices before you pay.",
   },
   hero: {
-    eyebrow: "Air Express",
     title: "When it can't wait, send it by air.",
-    highlight: ["by air."],
     description:
       "JMS Air Express is our fastest way to move documents and parcels across borders. We collect, clear customs and deliver to the door, with one tracking ID the whole way.",
     image: SERVICE_IMAGES.airApron,
   },
   overview: {
     title: "The fastest option on every international route we serve.",
-    highlight: ["fastest option"],
     paragraphs: [
       "Air Express is built for shipments where time matters more than cost: signed contracts, passports and visa papers, samples for a buyer, spare parts that keep a business running, or a gift that has to arrive on the day.",
       "We handle the whole journey. A rider collects from your door or you drop off at a JMS office, we book the air leg with an approved partner, prepare the customs paperwork, and a verified rider delivers at the other end.",
@@ -79,7 +76,7 @@ export const airExpress: ServiceContent = {
       body: "SMS, email and push notifications at each milestone, set to your preferences.",
     },
     {
-      icon: "shield-check",
+      icon: "camera",
       title: "Proof of delivery",
       body: "Every delivery is confirmed with a one-time code, a signature or a photo.",
     },
@@ -89,20 +86,29 @@ export const airExpress: ServiceContent = {
       body: "Base rate, weight charge, fuel and customs handling are shown before you pay.",
     },
   ],
+  stepsTitle: "From your door to the runway, and on to theirs.",
   steps: [
     {
+      icon: "search",
+      where: "On your phone",
       title: "Get a quote",
       body: "Enter the pickup and destination cities, weight and box size. Air Express appears when the route offers it.",
     },
     {
+      icon: "credit-card",
+      where: "At checkout",
       title: "Book and pay",
       body: "Add sender, receiver and item details. Item descriptions are screened against our prohibited items list before payment.",
     },
     {
+      icon: "bike",
+      where: "At your door",
       title: "Pickup or drop-off",
       body: "A verified rider collects from your door, or you bring the parcel to a JMS office. It is weighed and labelled at the hub.",
     },
     {
+      icon: "plane",
+      where: "In the air",
       title: "Fly, clear, deliver",
       body: "The parcel flies with an approved partner, clears customs and is delivered by a rider who confirms with a code or photo.",
     },
@@ -156,7 +162,7 @@ export const airExpress: ServiceContent = {
     {
       question: "Which countries can I send to by Air Express?",
       answer:
-        "Only the routes listed on this page are open today. We add new international routes as they launch. If yours is not listed, use the notify-me form and we'll email you when it opens.",
+        "The routes listed on this page can be priced and booked online. The International map on the Network page shows every country we deliver to; for the ones that aren't online yet, ask us for a price.",
     },
     {
       question: "Are customs duties included in the price?",
@@ -181,7 +187,6 @@ export const airExpress: ServiceContent = {
   ],
   cta: {
     title: "Need it there fast? Price it by air.",
-    highlight: "Price it by air.",
     body: "Get an Air Express quote in seconds, then book and track in one place.",
   },
 };

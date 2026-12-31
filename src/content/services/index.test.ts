@@ -4,6 +4,8 @@ import { SERVICE_PAGES } from "@/lib/marketing/site-map";
 import { CITIES, COUNTRIES, ROUTES } from "@/lib/network/seed";
 import { priceExample } from "@/lib/services/sample-prices";
 
+import { TRANSPORT_STEPS } from "@/content/transport/marketing";
+
 import { getService, listServices, SERVICE_SLUGS, SERVICES } from "./index";
 
 const net = { countries: COUNTRIES, cities: CITIES, routes: ROUTES };
@@ -46,6 +48,11 @@ describe("service content", () => {
     for (const s of listServices()) {
       if (s.network.scope.kind === "none") expect(s.network.comingSoon).toBeDefined();
     }
+  });
+
+  it("the upright label on each step fits its card", () => {
+    const steps = [...listServices().flatMap((s) => s.steps), ...TRANSPORT_STEPS];
+    expect(steps.filter((s) => s.where.length > 14).map((s) => s.where)).toEqual([]);
   });
 
   it("copy avoids em dashes", () => {

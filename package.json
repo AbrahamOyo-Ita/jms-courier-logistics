@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "site": "node scripts/site.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -25,6 +26,7 @@
     "brand:assets": "node scripts/prepare-brand-assets.mjs",
     "hero:images": "node scripts/prepare-hero-images.mjs",
     "placeholders:scan": "node scripts/scan-placeholders.mjs",
+    "content:scan": "node scripts/scan-page-text.mjs",
     "audit:secrets": "node scripts/audit-secrets.mjs",
     "demo:seed": "node scripts/demo-data.mjs",
     "lhci": "npx --yes @lhci/cli@0.15.x autorun"

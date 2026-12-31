@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import "@/app/marketing.css";
 import { AuthFrame } from "@/components/auth/auth-frame";
 
 export const metadata: Metadata = {

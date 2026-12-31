@@ -1,7 +1,6 @@
 import "server-only";
 
 import { cache } from "react";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import {
@@ -24,8 +23,8 @@ import {
   type Stat,
   type Testimonial,
 } from "@/lib/content/schema";
-import { preferReal, showPlaceholders, visibleRows, withLiveCount } from "@/lib/content/visibility";
-import { supabaseEnv } from "@/lib/supabase/env";
+import { showPlaceholders, visibleRows, withLiveCount, withSampleFigures } from "@/lib/content/visibility";
+import { contentDb } from "@/server/content/public-db";
 import blogSeed from "@/content/seed/blog-posts.json";
 import faqSeed from "@/content/seed/faqs.json";
 import heroSeed from "@/content/seed/hero-slides.json";
@@ -44,13 +43,7 @@ import testimonialSeed from "@/content/seed/testimonials.json";
  * production (see `showPlaceholders`).
  */
 
-let anon: SupabaseClient | null | undefined;
-function anonClient(): SupabaseClient | null {
-  if (anon !== undefined) return anon;
-  const env = supabaseEnv();
-  anon = env ? createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
-  return anon;
-}
+const anonClient = contentDb;
 
 /** snake_case row keys → camelCase, so rows parse with the same schemas as the seeds. */
 function camel(row: Record<string, unknown>): Record<string, unknown> {
@@ -87,6 +80,9 @@ async function fromCms<T>(table: string, schema: z.ZodType<T>, order: string, se
 
 const allow = () => showPlaceholders();
 
+/** Reviews, people, jobs, milestones and partners: only ever the real ones. */
+const realRows = <T extends { placeholder: boolean }>(rows: T[]) => visibleRows(rows, false);
+
 async function deliveredCount(): Promise<number | null> {
   const client = anonClient();
   if (!client) return null;
@@ -119,23 +115,18 @@ export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
 });
 
 export const getPartnerLogos = cache(async (): Promise<PartnerLogo[]> =>
-  visibleRows(
-    preferReal((await fromCms("partner_logos", partnerLogoSchema, "sort_order", logoSeed)).filter((l) => l.isActive)),
-    allow(),
-  ),
+  realRows(await fromCms("partner_logos", partnerLogoSchema, "sort_order", logoSeed)).filter((l) => l.isActive),
 );
 
 export const getStats = cache(async (): Promise<Stat[]> => {
   const [rows, delivered] = await Promise.all([fromCms("stats", statSchema, "sort_order", statSeed), deliveredCount()]);
-  return visibleRows(
-    rows.filter((s) => s.isActive).map((s) => withLiveCount(s, delivered)).sort((a, b) => a.sortOrder - b.sortOrder),
-    allow(),
-  );
+  const active = rows.filter((s) => s.isActive).map((s) => withLiveCount(s, delivered));
+  return withSampleFigures(visibleRows(active, allow())).sort((a, b) => a.sortOrder - b.sortOrder);
 });
 
 export const getTestimonials = cache(async (): Promise<Testimonial[]> => {
   const rows = await fromCms("testimonials", testimonialSchema, "sort_order", testimonialSeed);
-  return visibleRows(preferReal(rows.filter((t) => t.isApproved || t.placeholder)), allow());
+  return realRows(rows).filter((t) => t.isApproved);
 });
 
 export const getFaqs = cache(async (): Promise<Faq[]> =>
@@ -148,22 +139,52 @@ export const getLatestPosts = cache(async (limit = 3): Promise<BlogPostCard[]> =
 });
 
 export const getMilestones = cache(async (): Promise<Milestone[]> =>
-  visibleRows(
-    preferReal((await fromCms("milestones", milestoneSchema, "sort_order", milestoneSeed)).filter((m) => m.isActive)),
-    allow(),
-  ).sort((a, b) => a.sortOrder - b.sortOrder),
+  realRows(await fromCms("milestones", milestoneSchema, "sort_order", milestoneSeed))
+    .filter((m) => m.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder),
 );
 
 export const getTeam = cache(async (): Promise<TeamMember[]> =>
-  visibleRows(
-    preferReal((await fromCms("team_members", teamMemberSchema, "sort_order", teamSeed)).filter((m) => m.isActive)),
-    allow(),
-  ).sort((a, b) => a.sortOrder - b.sortOrder),
+  realRows(await fromCms("team_members", teamMemberSchema, "sort_order", teamSeed))
+    .filter((m) => m.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder),
 );
 
+const lagosToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+
 export const getJobOpenings = cache(async (): Promise<JobOpening[]> =>
-  visibleRows(
-    preferReal((await fromCms("job_openings", jobOpeningSchema, "posted_at", jobSeed)).filter((j) => j.isActive)),
-    allow(),
-  ).sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
+  realRows(await fromCms("job_openings", jobOpeningSchema, "posted_at", jobSeed))
+    // The database hides a job after its closing date; this covers a page kept from the day before.
+    .filter((j) => j.isActive && (!j.closesAt || j.closesAt >= lagosToday()))
+    .sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
 );
+
+export type InsuranceOption = {
+  id: string;
+  name: string;
+  premiumBps: number;
+  maxCoverMinor: number;
+  currency: "NGN" | "GHS";
+};
+
+/** Cover levels switched on in /admin/settings/insurance. Empty until JMS confirms its terms. */
+export const getInsuranceOptions = cache(async (): Promise<InsuranceOption[]> => {
+  const client = anonClient();
+  if (!client) return [];
+  try {
+    const { data, error } = await client
+      .from("insurance_options")
+      .select("id,name,premium_bps,max_cover_minor,currency")
+      .order("premium_bps");
+    if (error || !data) return [];
+    return data.map((o) => ({
+      id: o.id,
+      name: o.name,
+      premiumBps: o.premium_bps,
+      maxCoverMinor: Number(o.max_cover_minor),
+      currency: o.currency,
+    }));
+  } catch {
+    return [];
+  }
+});

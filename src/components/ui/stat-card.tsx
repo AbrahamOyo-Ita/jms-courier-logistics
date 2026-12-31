@@ -29,7 +29,7 @@ function StatCard({ label, value, delta, hint, icon, variant = "portal", placeho
         data-slot="stat-card"
         className={cn("flex flex-col justify-between gap-6 rounded-3xl border bg-card p-7 shadow-soft", className)}
       >
-        {placeholder ? <Badge variant="placeholder">[PLACEHOLDER: real figure needed]</Badge> : null}
+        {placeholder ? <Badge variant="warning">Not confirmed yet</Badge> : null}
         <p className="font-display text-[clamp(3.5rem,8vw,6rem)] leading-none font-extrabold tracking-tight text-outline text-blue-700">
           {value}
         </p>
@@ -64,7 +64,7 @@ function StatCard({ label, value, delta, hint, icon, variant = "portal", placeho
           </span>
         ) : null}
         {hint ? <span className="text-muted-foreground">{hint}</span> : null}
-        {placeholder ? <Badge variant="placeholder">[PLACEHOLDER]</Badge> : null}
+        {placeholder ? <Badge variant="warning">Not confirmed yet</Badge> : null}
       </div>
     </div>
   );

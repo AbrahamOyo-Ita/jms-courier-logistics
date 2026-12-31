@@ -2,11 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { brand, siteUrl } from "@/lib/config/brand";
-import { showPlaceholders } from "@/lib/content/visibility";
-import { socialLinks } from "@/lib/marketing/site-map";
 import { transitWindowByTier, type NetworkSnapshot } from "@/lib/network/serviceability";
 import { quoteFormOptions } from "@/lib/quotes/form-options";
-import { localBusinessJsonLd, organizationJsonLd } from "@/lib/seo/json-ld";
+import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
 import {
   getFaqs,
   getHeroSlides,
@@ -15,17 +13,17 @@ import {
   getStats,
   getTestimonials,
 } from "@/server/content/repository";
-import { qrSvg } from "@/server/content/qr";
-import { getCorridors, getNetwork, getOffices } from "@/server/network/repository";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { getLiveMap, getNetwork, getOffices } from "@/server/network/repository";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Section } from "@/components/marketing/section";
+import { Part } from "@/components/marketing/page/part";
+import { WhenNear } from "@/components/marketing/when-near";
 import { CoverageSection } from "@/components/marketing/home/coverage-section";
 import { HeroSlideshow } from "@/components/marketing/home/hero/hero-slideshow";
-import { LogoMarquee, MarqueeBand, ProofRow, Statement } from "@/components/marketing/home/intro-sections";
+import { LogoMarquee, PromiseBand, Statement, ThreeWays } from "@/components/marketing/home/intro-sections";
 import { HowItWorks, TierComparison, type TierWindow } from "@/components/marketing/home/process-sections";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
-import { ServicesCarousel } from "@/components/marketing/home/services-carousel";
+import { ServicesIndex } from "@/components/marketing/home/services-index";
 import { BusinessBand, BuyAndShip, InstallApp, TrackingShowcase } from "@/components/marketing/home/showcase-sections";
 import {
   BlogCards,
@@ -35,25 +33,33 @@ import {
   Testimonials,
   WhyJms,
 } from "@/components/marketing/home/trust-sections";
+import { seoText, withText } from "@/server/content/page-text";
+import { getSocialLinks } from "@/server/content/settings";
 
 /** CMS content is refreshed at most every 5 minutes; the page itself is static. */
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: { absolute: `${brand.name} | ${brand.tagline}` },
-  description:
-    "Global logistics by road, air and sea: local delivery, nationwide parcel delivery across Nigeria, and international shipping. Get an instant quote and track every step.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: "/",
-    title: `${brand.name}: ${brand.tagline}`,
-    description: brand.lines.reach,
-    siteName: brand.name,
-    locale: "en_NG",
-  },
-  twitter: { card: "summary_large_image" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = await seoText("home", {
+    title: `${brand.name}: delivery in Nigeria and abroad`,
+    description:
+      "Send parcels and cargo by road, air and sea: across town, across Nigeria and abroad. Get an instant quote, book online and track every step.",
+  });
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      url: "/",
+      title: `${brand.name}: ${brand.tagline}`,
+      description: brand.lines.reach,
+      siteName: brand.name,
+      locale: "en_NG",
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 /** Local delivery window: routes that start and end in the same city. */
 function localWindow(net: NetworkSnapshot): TierWindow {
@@ -66,8 +72,8 @@ function localWindow(net: NetworkSnapshot): TierWindow {
   };
 }
 
-export default async function HomePage() {
-  const [slides, logos, stats, testimonials, faqs, posts, net, offices, corridors] = await Promise.all([
+async function HomePage() {
+  const [slides, logos, stats, testimonials, faqs, posts, net, offices, map, socials] = await Promise.all([
     getHeroSlides(),
     getPartnerLogos(),
     getStats(),
@@ -76,136 +82,143 @@ export default async function HomePage() {
     getLatestPosts(3),
     getNetwork(),
     getOffices(),
-    getCorridors(),
+    getLiveMap(),
+    getSocialLinks(),
   ]);
-  const placeholders = showPlaceholders();
   const windows = transitWindowByTier(net);
   const url = siteUrl();
 
   return (
-    <main id="main" tabIndex={-1} className="outline-none">
+    <main id="main" tabIndex={-1} className="home-page outline-none">
       <JsonLd
         data={[
           organizationJsonLd(
             url,
-            socialLinks().map((s) => s.href),
+            socials.map((s) => s.href),
           ),
           localBusinessJsonLd(url),
+          webSiteJsonLd(url),
         ]}
       />
 
       {/* Each section below the hero sits in its own Suspense boundary: React hydrates
           dehydrated boundaries at a lower, time-sliced priority, so the static page no
-          longer hydrates in one long blocking task (Lighthouse TBT). */}
+          longer hydrates in one long blocking task (Lighthouse TBT). From the quote form down
+          they wait until the reader is near (WhenNear). */}
       {/* 1 */}
-      <HeroSlideshow slides={slides} showPlaceholderLabel={placeholders} />
+      <HeroSlideshow slides={slides} />
       {/* 2 */}
-      <Suspense>
-        <LogoMarquee logos={logos} />
-      </Suspense>
+      <Part first>
+        <Statement model={map} />
+      </Part>
       {/* 3 */}
-      <Suspense>
-        <Statement />
-      </Suspense>
+      <Part>
+        <LogoMarquee logos={logos} />
+      </Part>
       {/* 4 */}
-      <Suspense>
-        <ProofRow stat={stats[0]} />
-      </Suspense>
+      <Part>
+        <ThreeWays stat={stats[0]} model={map} />
+      </Part>
       {/* 5 */}
-      <Suspense>
-        <Section id="quote" labelledBy="quote-heading" tone="white" className="scroll-mt-28">
-          <div className="flex flex-col gap-10">
-            <SectionHeading
-              headingId="quote-heading"
-              eyebrow="Quick quote"
-              title="Price it, then book it."
-              highlight={["book it"]}
-              description="Only routes we serve today are listed, and every price comes from the same pricing engine used at checkout."
+      <WhenNear section="quote">
+        <Section id="quote" labelledBy="quote-heading" tone="blue" className="scroll-mt-14 md:py-24 lg:pt-28">
+          <Suspense>
+            <QuickQuote
+              options={quoteFormOptions(net)}
+              intro={
+                <div className="flex flex-col gap-6">
+                  <h2 id="quote-heading" className="rise-in text-headline font-extrabold">
+                    Price it, <span className="block">then book it.</span>
+                  </h2>
+                  <p className="max-w-[38ch] text-lg leading-relaxed text-white/85">
+                    Choose two cities and a size. Prices appear here, worked out the same way as at checkout.
+                  </p>
+                </div>
+              }
             />
-            <Suspense>
-              <QuickQuote options={quoteFormOptions(net)} />
-            </Suspense>
-          </div>
+          </Suspense>
         </Section>
-      </Suspense>
+      </WhenNear>
       {/* 6 */}
-      <Suspense>
-        <MarqueeBand />
-      </Suspense>
+      <Part>
+        <PromiseBand />
+      </Part>
       {/* 7 */}
-      <Suspense>
-        <Section labelledBy="services-heading" tone="dark">
-          <div className="flex flex-col gap-4">
-            <SectionHeading
-              headingId="services-heading"
-              tone="dark"
-              eyebrow="Our services"
-              title="Everything you need to move goods and people."
-              highlight={["goods and people"]}
+      <WhenNear section="services-heading">
+        <Section labelledBy="services-heading" tone="dark" className="overflow-x-clip md:py-24 lg:pt-28 lg:pb-20">
+          <Suspense>
+            <ServicesIndex
+              heading={
+                <h2
+                  id="services-heading"
+                  className="rise-in max-w-[26ch] text-display font-extrabold tracking-[-0.035em] text-balance lg:text-[clamp(2rem,3.1vw,3.1rem)]"
+                >
+                  Everything you need to move goods and people.
+                </h2>
+              }
             />
-            <Suspense>
-              <ServicesCarousel />
-            </Suspense>
-          </div>
+          </Suspense>
         </Section>
-      </Suspense>
+      </WhenNear>
       {/* 8 */}
-      <Suspense>
+      <WhenNear section="how-heading">
         <HowItWorks />
-      </Suspense>
+      </WhenNear>
       {/* 9 */}
-      <Suspense>
+      <WhenNear section="tiers-heading">
         <TierComparison
           air={windows.get("air_express") ?? null}
           road={windows.get("road") ?? null}
           sea={windows.get("sea") ?? null}
           local={localWindow(net)}
         />
-      </Suspense>
+      </WhenNear>
       {/* 10 */}
-      <Suspense>
-        <CoverageSection net={net} offices={offices} corridors={corridors} showPlaceholderLabel={placeholders} />
-      </Suspense>
+      <WhenNear section="coverage-heading">
+        <CoverageSection model={map} offices={offices} />
+      </WhenNear>
       {/* 11 */}
-      <Suspense>
+      <WhenNear section="tracking-heading">
         <TrackingShowcase />
-      </Suspense>
+      </WhenNear>
       {/* 12 */}
-      <Suspense>
+      <WhenNear section="business-heading">
         <BusinessBand />
-      </Suspense>
+      </WhenNear>
       {/* 13 */}
-      <Suspense>
+      <WhenNear section="buyship-heading">
         <BuyAndShip />
-      </Suspense>
+      </WhenNear>
       {/* 14 */}
-      <Suspense>
-        <InstallApp qrSvg={qrSvg(url)} siteUrl={url} />
-      </Suspense>
+      <WhenNear section="install-heading">
+        <InstallApp url={url} />
+      </WhenNear>
       {/* 15 */}
-      <Suspense>
+      <WhenNear section="why-heading">
         <WhyJms />
-      </Suspense>
+      </WhenNear>
       {/* 16 */}
-      <Suspense>
+      <WhenNear section="testimonials-heading">
         <Testimonials items={testimonials} />
-      </Suspense>
+      </WhenNear>
       {/* 17 */}
-      <Suspense>
+      <WhenNear section="partner-heading">
         <PartnerCta />
-      </Suspense>
+      </WhenNear>
       {/* 18 */}
-      <Suspense>
+      <WhenNear section="faq-heading">
         <FaqPreview faqs={faqs} />
-      </Suspense>
+      </WhenNear>
       {/* 19 */}
-      <Suspense>
+      <WhenNear section="blog-heading">
         <BlogCards posts={posts} />
-      </Suspense>
+      </WhenNear>
       {/* 20 */}
-      <Suspense>
+      <WhenNear section="final-cta-heading">
         <FinalCta />
-      </Suspense>
+      </WhenNear>
     </main>
   );
 }
+
+export default withText("home", HomePage);

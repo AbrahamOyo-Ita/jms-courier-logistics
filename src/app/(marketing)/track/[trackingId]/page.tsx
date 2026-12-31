@@ -4,20 +4,20 @@ import { redirect } from "next/navigation";
 import { FileText, Headphones, LifeBuoy, PackageSearch, ShieldCheck, Truck } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { normaliseTrackingId } from "@/lib/tracking/tracking-id";
 import { getPublicTracking } from "@/server/tracking/public-tracking";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { BlockSection, CtaBand, FaqSection, FeatureGrid } from "@/components/marketing/page/blocks";
 import { TrackSearch } from "@/components/marketing/network/track-search";
 import { TrackingNotFound, TrackingResult } from "@/components/marketing/network/tracking-result";
-import { SmsOptIn } from "@/components/marketing/network/sms-optin";
+import { ShareTracking } from "@/components/marketing/network/share-tracking";
 import {
   ExceptionExplainer,
   MilestoneExplainer,
   VisibilityTable,
 } from "@/components/marketing/network/tracking-sections";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 /** Tracking status must be fresh on every visit. */
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ function decode(raw: string): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { trackingId } = await params;
   const id = normaliseTrackingId(decode(trackingId));
-  return pageMetadata({
+  return pageSeo("track/result", {
     title: id ? `Tracking ${id}` : "Tracking result",
     eyebrow: "Tracking",
     path: `/track/${id ?? encodeURIComponent(decode(trackingId))}`,
@@ -102,11 +102,11 @@ const FAQS = [
   {
     question: "How do I share this tracking page?",
     answer:
-      "Copy the link from your browser and send it by SMS, WhatsApp or email. The person you share it with sees the same public view, with no personal details.",
+      "Use the copy or WhatsApp button on this page, or send the link by SMS, WhatsApp or email. The person you share it with sees the same public view, with no personal details.",
   },
 ];
 
-export default async function TrackingResultPage({ params }: Props) {
+async function TrackingResultPage({ params }: Props) {
   const { trackingId: raw } = await params;
   const input = decode(raw);
   const id = normaliseTrackingId(input);
@@ -125,9 +125,7 @@ export default async function TrackingResultPage({ params }: Props) {
           { name: "Track", href: "/track" },
           { name: id ?? "Result", href: `/track/${id ?? encodeURIComponent(input)}` },
         ]}
-        eyebrow="Tracking result"
         title={id ? `Tracking ${id}` : "Tracking result"}
-        highlight={id ? [id] : undefined}
         description={
           tracking
             ? "Live status, city-level timeline and estimated delivery. Personal details are only shown after sign-in."
@@ -147,75 +145,59 @@ export default async function TrackingResultPage({ params }: Props) {
       )}
 
       {/* 3. Receiver SMS opt-in, only for a real shipment */}
-      {tracking ? <SmsOptIn trackingId={tracking.trackingId} /> : null}
+      {tracking ? <ShareTracking trackingId={tracking.trackingId} /> : null}
 
       {/* 4. Track another parcel */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
           id="track-again"
-          eyebrow="Track another parcel"
+          label="Track another parcel"
           title="Have another tracking ID?"
-          highlight={["another"]}
           description="Dashes and capitals are optional. Recent IDs are remembered on this device only."
         >
-          <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-[28px] bg-white" aria-hidden />}>
+          <Suspense fallback={<div className="h-[148px] w-full max-w-3xl rounded-2xl bg-white" aria-hidden />}>
             <TrackSearch defaultValue={tracking ? "" : input} />
           </Suspense>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Public vs signed-in detail */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="full-detail"
           tone="white"
-          eyebrow="Full shipment detail"
+          label="Full shipment detail"
           title="Sender, receiver or merchant? Sign in for everything."
-          highlight={["Sign in for everything."]}
           description="Addresses, the rider's contact while out for delivery and the proof of delivery photo are only shown to the people on the shipment."
         >
           <VisibilityTable />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 6. Milestones */}
-      <Suspense>
+      <Part>
         <MilestoneExplainer tone="dark" />
-      </Suspense>
+      </Part>
 
       {/* 7. Exceptions */}
-      <Suspense>
+      <Part>
         <ExceptionExplainer />
-      </Suspense>
+      </Part>
 
       {/* 8. Help links */}
-      <Suspense>
-        <FeatureGrid
-          id="help"
-          tone="white"
-          eyebrow="Get help"
-          title="Need a hand with this shipment?"
-          highlight={["this shipment"]}
-          items={HELP}
-        />
-      </Suspense>
+      <Part>
+        <FeatureGrid id="help" tone="white" label="Get help" title="Need a hand with this shipment?" items={HELP} />
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
-        <FaqSection
-          id="result-faq"
-          eyebrow="Tracking FAQ"
-          title="Common questions."
-          highlight={["questions"]}
-          faqs={FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection id="result-faq" label="Tracking FAQ" title="Common questions." faqs={FAQS} />
+      </Part>
 
       {/* 10. CTA */}
       <CtaBand
         id="result-cta"
         title="Sending something next? We'll get it there."
-        highlight="We'll get it there."
         body={brand.lines.global}
         actions={[
           { href: "/ship", label: "Get a quote" },
@@ -225,3 +207,5 @@ export default async function TrackingResultPage({ params }: Props) {
     </main>
   );
 }
+
+export default withText("track/result", TrackingResultPage);

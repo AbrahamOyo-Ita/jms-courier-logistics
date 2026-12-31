@@ -6,6 +6,9 @@ export type ThemePreference = "light" | "dark" | "system";
 
 const STORAGE_KEY = "jms.portal.theme";
 
+/** Every dashboard opens light. Dark, or following the device, is each person's own choice. */
+const DEFAULT_THEME: ThemePreference = "light";
+
 type Ctx = { preference: ThemePreference; resolved: "light" | "dark"; setPreference: (p: ThemePreference) => void };
 const PortalThemeContext = React.createContext<Ctx | null>(null);
 
@@ -20,7 +23,7 @@ export function usePortalTheme() {
  * Rendered by portal layouts only, so the marketing site always stays light.
  */
 export function PortalThemeScript() {
-  const code = `(function(){try{var p=localStorage.getItem("${STORAGE_KEY}")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+  const code = `(function(){try{var p=localStorage.getItem("${STORAGE_KEY}")||"${DEFAULT_THEME}";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
   return <script dangerouslySetInnerHTML={{ __html: code }} />;
 }
 
@@ -29,7 +32,7 @@ export function PortalThemeScript() {
  * and sheets inherit it) and removes it again when the user leaves the portal.
  */
 export function PortalThemeProvider({ children }: { children: React.ReactNode }) {
-  const [preference, setPref] = React.useState<ThemePreference>("system");
+  const [preference, setPref] = React.useState<ThemePreference>(DEFAULT_THEME);
   const [systemDark, setSystemDark] = React.useState(false);
 
   React.useEffect(() => {

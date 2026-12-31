@@ -12,6 +12,14 @@ const job: JobOpening = {
   summary: "Plan pickups & deliveries.",
   responsibilities: ["Plan <daily> routes"],
   requirements: ["Experience"],
+  city: null,
+  countryCode: null,
+  workMode: "on_site",
+  salary: null,
+  benefits: [],
+  openings: 1,
+  closesAt: null,
+  applyEmail: null,
   postedAt: "2026-12-13",
   isActive: true,
   placeholder: false,
@@ -45,6 +53,21 @@ describe("jobPostingJsonLd", () => {
     expect(ld.url).toBe("https://x.test/careers/ops");
     expect(String(ld.description)).toContain("&lt;daily&gt;");
     expect(String(ld.description)).toContain("&amp;");
+  });
+
+  it("tells Google the city, the closing date, the pay and that the job is remote", () => {
+    const ld = jobPostingJsonLd("https://x.test", {
+      ...job,
+      city: "Accra",
+      countryCode: "GH",
+      workMode: "remote",
+      salary: "GH₵3,000 a month",
+      closesAt: "2027-01-31",
+    })!;
+    expect(ld.jobLocation).toMatchObject({ address: { addressLocality: "Accra", addressCountry: "GH" } });
+    expect(ld).toMatchObject({ validThrough: "2027-01-31T23:59:59+01:00", jobLocationType: "TELECOMMUTE" });
+    expect(String(ld.description)).toContain("Pay: GH₵3,000 a month");
+    expect(String(ld.description)).not.toContain("Benefits");
   });
 
   it("omits an unknown employment type", () => {

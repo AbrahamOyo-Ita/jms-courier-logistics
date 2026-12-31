@@ -4,11 +4,10 @@ import { ArrowLeft, BookOpen, LifeBuoy, Mail, MessageCircle, Phone } from "lucid
 
 import { BizPage, Panel } from "@/components/biz/biz-shell";
 import { TicketForm, ReplyForm } from "@/components/cases/ticket-forms";
-import { Badge } from "@/components/ui/badge";
-import { brand } from "@/lib/config/brand";
 import { whatsappHref } from "@/lib/contact/whatsapp";
 import { ticketCategoryLabel, ticketRef } from "@/lib/support/cases";
 import { caseOwner } from "@/server/cases/scope";
+import { getContact } from "@/server/content/settings";
 import { adminDb } from "@/server/db";
 
 type Base = "/app" | "/biz";
@@ -23,8 +22,9 @@ export function TicketStatus({ status }: { status: string }) {
   return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${s.tone}`}>{s.label}</span>;
 }
 
-function Channels({ whatsappText }: { whatsappText: string }) {
-  const wa = whatsappHref(whatsappText);
+async function Channels({ whatsappText }: { whatsappText: string }) {
+  const { phone, email, whatsapp } = await getContact();
+  const wa = whatsappHref(whatsappText, whatsapp);
   const card = "flex h-full items-center gap-3 rounded-2xl border p-4 hover:bg-slate-50 dark:hover:bg-slate-900";
   return (
     <ul className="grid gap-3 sm:grid-cols-3">
@@ -34,7 +34,7 @@ function Channels({ whatsappText }: { whatsappText: string }) {
             <MessageCircle className="size-5 text-green-700" aria-hidden />
             <span className="min-w-0">
               <span className="block text-xs text-muted-foreground">WhatsApp</span>
-              <span className="block truncate text-sm font-semibold">{brand.contact.whatsapp}</span>
+              <span className="block truncate text-sm font-semibold">{whatsapp}</span>
             </span>
           </a>
         ) : (
@@ -42,26 +42,26 @@ function Channels({ whatsappText }: { whatsappText: string }) {
             <MessageCircle className="size-5 text-muted-foreground" aria-hidden />
             <span className="min-w-0">
               <span className="block text-xs text-muted-foreground">WhatsApp</span>
-              <Badge variant="placeholder">[PLACEHOLDER: WhatsApp number]</Badge>
+              <span className="block truncate text-sm font-semibold">Not available yet</span>
             </span>
           </div>
         )}
       </li>
       <li>
-        <a href={`tel:${brand.contact.phone.replace(/\s/g, "")}`} className={card}>
+        <a href={`tel:${phone.replace(/\s/g, "")}`} className={card}>
           <Phone className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
           <span className="min-w-0">
             <span className="block text-xs text-muted-foreground">Call us</span>
-            <span className="block truncate text-sm font-semibold">{brand.contact.phone}</span>
+            <span className="block truncate text-sm font-semibold">{phone}</span>
           </span>
         </a>
       </li>
       <li>
-        <a href={`mailto:${brand.contact.email}`} className={card}>
+        <a href={`mailto:${email}`} className={card}>
           <Mail className="size-5 text-blue-700 dark:text-highlight" aria-hidden />
           <span className="min-w-0">
             <span className="block text-xs text-muted-foreground">Email</span>
-            <span className="block truncate text-sm font-semibold">{brand.contact.email}</span>
+            <span className="block truncate text-sm font-semibold">{email}</span>
           </span>
         </a>
       </li>
@@ -87,27 +87,56 @@ export async function SupportIndex({
           .limit(30)
       ).data ?? [])
     : [];
-  let defaults: { subject?: string; category?: string; trackingId?: string; buyShipId?: string } = { trackingId: prefill?.trackingId };
+  let defaults: { subject?: string; category?: string; trackingId?: string; buyShipId?: string } = {
+    trackingId: prefill?.trackingId,
+  };
   if (owner && prefill?.buyShipId) {
-    const { data } = await adminDb().from("buy_ship_requests").select("id,reference").eq("id", prefill.buyShipId).eq("user_id", owner.userId).maybeSingle();
+    const { data } = await adminDb()
+      .from("buy_ship_requests")
+      .select("id,reference")
+      .eq("id", prefill.buyShipId)
+      .eq("user_id", owner.userId)
+      .maybeSingle();
     if (data) defaults = { subject: `Buy & Ship ${data.reference}`, category: "buy_and_ship", buyShipId: data.id };
   }
   if (owner && prefill?.claimId) {
-    const { data } = await adminDb().from("claims").select("id,shipments(tracking_id)").eq("id", prefill.claimId).eq("claimant_user_id", owner.userId).maybeSingle();
+    const { data } = await adminDb()
+      .from("claims")
+      .select("id,shipments(tracking_id)")
+      .eq("id", prefill.claimId)
+      .eq("claimant_user_id", owner.userId)
+      .maybeSingle();
     const tracking = (data?.shipments as unknown as { tracking_id: string } | null)?.tracking_id;
-    if (data) defaults = { subject: `Question about my claim on ${tracking ?? "a shipment"}`, category: "payments", trackingId: tracking };
+    if (data)
+      defaults = {
+        subject: `Question about my claim on ${tracking ?? "a shipment"}`,
+        category: "payments",
+        trackingId: tracking,
+      };
   }
   return (
-    <BizPage icon={LifeBuoy} eyebrow="Support" title="How can we help?" description="Send a request and the JMS support team replies here and by email. For urgent delivery problems, call or message us.">
+    <BizPage
+      icon={LifeBuoy}
+      eyebrow="Support"
+      title="How can we help?"
+      description="Send a request and the JMS support team replies here and by email. For urgent delivery problems, call or message us."
+    >
       <Panel>
         <Channels whatsappText="Hello JMS, I need help with " />
-        <Link href="/support" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-highlight">
+        <Link
+          href="/support"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-highlight"
+        >
           <BookOpen className="size-4" aria-hidden /> Browse the help centre
         </Link>
       </Panel>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,1fr)]">
         <Panel title="New request" id="new-request">
-          {owner ? <TicketForm basePath={basePath} defaults={defaults} /> : <p className="text-sm text-muted-foreground">Sign in to send a request.</p>}
+          {owner ? (
+            <TicketForm basePath={basePath} defaults={defaults} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Sign in to send a request.</p>
+          )}
         </Panel>
         <Panel title="Your requests">
           {tickets.length ? (
@@ -163,8 +192,16 @@ export async function TicketDetail({ basePath, id }: { basePath: Base; id: strin
   ];
   const wa = whatsappHref(`Hello JMS, about my support request ${ref}${tracking ? ` (${tracking})` : ""}: `);
   return (
-    <BizPage icon={LifeBuoy} eyebrow={`Request ${ref}`} title={t.subject} description={`${ticketCategoryLabel(t.category)}${tracking ? ` · ${tracking}` : ""}`}>
-      <Link href={`${basePath}/support`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight">
+    <BizPage
+      icon={LifeBuoy}
+      eyebrow={`Request ${ref}`}
+      title={t.subject}
+      description={`${ticketCategoryLabel(t.category)}${tracking ? ` · ${tracking}` : ""}`}
+    >
+      <Link
+        href={`${basePath}/support`}
+        className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-highlight"
+      >
         <ArrowLeft className="size-4" aria-hidden /> Support
       </Link>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)]">
@@ -172,9 +209,12 @@ export async function TicketDetail({ basePath, id }: { basePath: Base; id: strin
           <ol className="space-y-3">
             {messages.map((m) => (
               <li key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${m.mine ? "rounded-br-md bg-blue-700 text-white" : "rounded-bl-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100"}`}>
+                <div
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${m.mine ? "rounded-br-md bg-blue-700 text-white" : "rounded-bl-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100"}`}
+                >
                   <p className="text-[11px] font-semibold opacity-80">
-                    {m.mine ? "You" : "JMS support"} · {new Date(m.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+                    {m.mine ? "You" : "JMS support"} ·{" "}
+                    {new Date(m.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
                   </p>
                   <p className="mt-1 leading-6 whitespace-pre-wrap">{m.body}</p>
                 </div>
@@ -183,7 +223,9 @@ export async function TicketDetail({ basePath, id }: { basePath: Base; id: strin
           </ol>
           <div className="mt-5 border-t pt-5">
             {t.status === "closed" ? (
-              <p className="text-sm text-muted-foreground">This request is closed. Send a new one if you still need help.</p>
+              <p className="text-sm text-muted-foreground">
+                This request is closed. Send a new one if you still need help.
+              </p>
             ) : (
               <ReplyForm ticketId={t.id} />
             )}
@@ -192,10 +234,16 @@ export async function TicketDetail({ basePath, id }: { basePath: Base; id: strin
         <Panel title="Status">
           <TicketStatus status={t.status} />
           <p className="mt-3 text-sm text-muted-foreground">
-            Opened {new Date(t.created_at).toLocaleDateString("en-GB", { dateStyle: "long" })}. Quote <span className="font-mono">{ref}</span> if you contact us another way.
+            Opened {new Date(t.created_at).toLocaleDateString("en-GB", { dateStyle: "long" })}. Quote{" "}
+            <span className="font-mono">{ref}</span> if you contact us another way.
           </p>
           {wa ? (
-            <a href={wa} target="_blank" rel="noreferrer" className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-bold text-white">
+            <a
+              href={wa}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-bold text-white"
+            >
               <MessageCircle className="size-4" aria-hidden /> Continue on WhatsApp
             </a>
           ) : null}

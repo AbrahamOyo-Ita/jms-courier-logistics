@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { FileJson } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import {
   API_BASE_URL,
   API_BASE_URL_IS_PLACEHOLDER,
@@ -20,20 +19,22 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { MethodBadge } from "@/components/marketing/business/method-badge";
 import { OperationArticle, SchemaIndex, schemaAnchor } from "@/components/marketing/business/api-reference";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "API reference",
-  eyebrow: "JMS API",
-  path: "/business/developers/reference",
-  description:
-    "JMS API reference: every endpoint for quotes, shipments, labels, tracking and webhooks, with parameters, request and response schemas and examples. OpenAPI 3.1.",
-});
+export const generateMetadata = () =>
+  pageSeo("business/developers/reference", {
+    title: "Shipping API reference",
+    eyebrow: "JMS API",
+    path: "/business/developers/reference",
+    description:
+      "JMS API reference: every endpoint for quotes, shipments, labels, tracking and webhooks, with parameters, request and response schemas and examples. OpenAPI 3.1.",
+  });
 
 const tagId = (name: string) => `tag-${name.toLowerCase()}`;
 
-export default async function ApiReferencePage() {
+async function ApiReferencePage() {
   const doc = buildOpenApiDocument(await getNetwork());
   const groups = operationsByTag(doc);
   const webhookOps = listOperations({ ...doc, paths: doc.webhooks });
@@ -48,9 +49,7 @@ export default async function ApiReferencePage() {
           { name: "Developers", href: "/business/developers" },
           { name: "API reference", href: "/business/developers/reference" },
         ]}
-        eyebrow={`OpenAPI ${doc.openapi} · v${doc.info.version}`}
         title="JMS API reference."
-        highlight={["reference."]}
         description="Every endpoint, parameter and schema. Generated from the same OpenAPI document you can download."
         image={{
           src: "/images/hero/golden-route-on-a-smartphone-map.jpg",
@@ -112,15 +111,13 @@ export default async function ApiReferencePage() {
           <Suspense>
             <Section id="basics" labelledBy="basics-heading" tone="white" className="lg:mx-0">
               <div className="flex flex-col gap-8">
-                <SectionHeading
-                  headingId="basics-heading"
-                  eyebrow="Basics"
-                  title="Base URL, keys and conventions."
-                  highlight={["conventions"]}
-                />
+                <SectionHeading headingId="basics-heading" label="Basics" title="Base URL, keys and conventions." />
                 <Callout title="Getting keys">
                   Create test and live keys under Developers in the{" "}
-                  <Link href="/biz/developers" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                  <Link
+                    href="/biz/developers"
+                    className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                  >
                     business portal
                   </Link>
                   . Test keys work straight away; live keys work once JMS approves your business account.
@@ -155,7 +152,10 @@ export default async function ApiReferencePage() {
                       value: (
                         <>
                           Integer minor units with a currency code. See{" "}
-                          <a href={`#${schemaAnchor("Money")}`} className="font-medium text-blue-700 underline dark:text-highlight">
+                          <a
+                            href={`#${schemaAnchor("Money")}`}
+                            className="font-medium text-blue-700 underline dark:text-highlight"
+                          >
                             Money
                           </a>
                           .
@@ -170,7 +170,10 @@ export default async function ApiReferencePage() {
                             JMS-{"{ORIGIN}"}-{"{DEST}"}-{"{6 digits}"}
                           </code>
                           , ISO 3166-1 alpha-2 country codes. See{" "}
-                          <a href={`#${schemaAnchor("TrackingId")}`} className="font-medium text-blue-700 underline dark:text-highlight">
+                          <a
+                            href={`#${schemaAnchor("TrackingId")}`}
+                            className="font-medium text-blue-700 underline dark:text-highlight"
+                          >
                             TrackingId
                           </a>
                           .
@@ -206,7 +209,7 @@ export default async function ApiReferencePage() {
                 <div className="flex flex-col gap-10">
                   <SectionHeading
                     headingId={`${tagId(g.tag.name)}-heading`}
-                    eyebrow="Endpoints"
+                    label="Endpoints"
                     title={g.tag.name}
                     description={g.tag.description}
                   />
@@ -224,7 +227,7 @@ export default async function ApiReferencePage() {
               <div className="flex flex-col gap-8">
                 <SectionHeading
                   headingId="webhook-events-heading"
-                  eyebrow="Webhooks"
+                  label="Webhooks"
                   title="Webhook events."
                   description="JMS sends these as signed POST requests to your registered endpoints."
                 />
@@ -238,11 +241,17 @@ export default async function ApiReferencePage() {
                 </ul>
                 <p className="text-slate-600">
                   Every event body is a{" "}
-                  <a href={`#${schemaAnchor("WebhookEvent")}`} className="font-medium text-blue-700 underline dark:text-highlight">
+                  <a
+                    href={`#${schemaAnchor("WebhookEvent")}`}
+                    className="font-medium text-blue-700 underline dark:text-highlight"
+                  >
                     WebhookEvent
                   </a>
                   .{" "}
-                  <Link href="/business/developers#webhooks" className="font-medium text-blue-700 underline dark:text-highlight">
+                  <Link
+                    href="/business/developers#webhooks"
+                    className="font-medium text-blue-700 underline dark:text-highlight"
+                  >
                     How to verify signatures
                   </Link>
                   .
@@ -257,7 +266,7 @@ export default async function ApiReferencePage() {
               <div className="flex flex-col gap-10">
                 <SectionHeading
                   headingId="schemas-heading"
-                  eyebrow="Schemas"
+                  label="Schemas"
                   title="Objects and types."
                   description="Shared shapes used by requests, responses and webhook events."
                 />
@@ -272,7 +281,6 @@ export default async function ApiReferencePage() {
       <CtaBand
         id="reference-cta"
         title="Ready to build? Create a sandbox key."
-        highlight="Create a sandbox key."
         body="API access opens with business accounts. Tell us what you're building."
         actions={[
           { href: "/biz/developers", label: "Get API keys" },
@@ -282,3 +290,5 @@ export default async function ApiReferencePage() {
     </main>
   );
 }
+
+export default withText("business/developers/reference", ApiReferencePage);

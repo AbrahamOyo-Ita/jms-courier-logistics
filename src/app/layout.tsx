@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { brand, siteUrl } from "@/lib/config/brand";
+import { EARLY_INPUT } from "@/lib/forms/early-input";
 import { splashStartupImages } from "@/lib/pwa/splash";
 import { AppProviders } from "@/components/providers/app-providers";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <body className="min-h-svh">
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INPUT }} />
         <a
           href="#main"
           className="sr-only z-[100] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

@@ -52,6 +52,7 @@ export const ENV_VARS: EnvVar[] = [
     false,
     "Build output folder (lets several local dev servers run side by side); leave empty on Vercel",
   ),
+  v("NEXT_TSCONFIG", "App", "tooling", false, "TypeScript settings for `pnpm site`, which sets it itself; leave empty"),
   v(
     "SHOW_PLACEHOLDER_CONTENT",
     "App",

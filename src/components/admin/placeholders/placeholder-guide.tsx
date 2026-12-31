@@ -83,7 +83,7 @@ export function PlaceholderGuide({ tokens, lists, canEdit }: { tokens: TokenRow[
         </div>
         <div className="rounded-[22px] border bg-card p-5 text-sm text-muted-foreground">
           <p className="text-xs font-semibold text-muted-foreground uppercase">How it works</p>
-          <p className="mt-2">Type the real wording and save. The public site shows it in place of the yellow placeholder tag on the next page load. Clear it to bring the tag back.</p>
+          <p className="mt-2">Type the real wording and save. The public site shows it on the next page load. Until then visitors see a neutral sentence, or nothing. They never see an unfinished tag.</p>
         </div>
       </section>
 
@@ -111,7 +111,7 @@ export function PlaceholderGuide({ tokens, lists, canEdit }: { tokens: TokenRow[
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 id="tokens-heading" className="font-display text-lg font-bold">Wording and facts on the pages</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Every placeholder tag in the site&apos;s pages, grouped by where it appears.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Every fact the site&apos;s pages still need, grouped by where it belongs.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <div className="relative">

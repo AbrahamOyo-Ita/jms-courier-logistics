@@ -6,6 +6,7 @@ import {
   Briefcase,
   Bus,
   Gauge,
+  Globe,
   Siren,
   Star,
   Ticket,
@@ -37,6 +38,7 @@ import type { NavIcon } from "@/lib/auth/navigation";
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   home: House,
+  globe: Globe,
   "shopping-bag": ShoppingBag,
   "id-card": IdCard,
   "package-plus": PackagePlus,

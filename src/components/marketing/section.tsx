@@ -2,10 +2,18 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * Marketing section wrapper. `light` sits on the page background; `dark` and `white`
- * are inset rounded containers (A3 visual language).
- */
+export type SectionTone = "light" | "white" | "dark" | "blue" | "gold";
+
+/** Full-width colour fields. White and gold text pairs were checked for WCAG AA. */
+export const FIELD: Record<SectionTone, string> = {
+  light: "bg-slate-50",
+  white: "bg-white",
+  dark: "bg-navy-950 text-white",
+  blue: "bg-blue-700 text-white",
+  gold: "bg-gold-500 text-navy-950",
+};
+
+/** Marketing section: a full-width colour field with straight edges. */
 export function Section({
   id,
   labelledBy,
@@ -16,7 +24,7 @@ export function Section({
 }: {
   id?: string;
   labelledBy?: string;
-  tone?: "light" | "white" | "dark";
+  tone?: SectionTone;
   className?: string;
   innerClassName?: string;
   children: React.ReactNode;
@@ -25,14 +33,12 @@ export function Section({
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={cn(
-        tone === "light" ? "py-16 md:py-24" : "mx-3 my-3 rounded-[28px] py-16 md:mx-4 md:my-4 md:py-24",
-        tone === "dark" && "bg-navy-900 text-white",
-        tone === "white" && "bg-white",
-        className,
-      )}
+      data-field={tone}
+      // A dialog can mark the page `aria-hidden` while this part still sleeps (WhenNear).
+      suppressHydrationWarning
+      className={cn("relative py-16 md:py-24", FIELD[tone], className)}
     >
-      <div className={cn("mx-auto w-full max-w-[1440px] px-5 md:px-10", innerClassName)}>{children}</div>
+      <div className={cn("mx-auto w-full max-w-[1560px] px-5 md:px-10 lg:px-14", innerClassName)}>{children}</div>
     </section>
   );
 }

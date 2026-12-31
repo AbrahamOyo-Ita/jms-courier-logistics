@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import { NavigationProgress } from "@/components/providers/navigation-progress";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -32,13 +33,8 @@ function makeQueryClient() {
   });
 }
 
-/**
- * Client providers shared by every route group. Kept lean: whatever is imported here is
- * evaluated on every page before it becomes interactive. Animated screens wrap
- * themselves in `MotionConfig reducedMotion="user"` (app shell, install prompt).
- */
-/** True once the browser has finished starting the page (or after 3 s at the latest). */
-function useIdle(): boolean {
+/** The overlays, once the browser has finished starting the page (or after 3 s at the latest). */
+function IdleOverlays() {
   const [idle, setIdle] = React.useState(false);
   React.useEffect(() => {
     if ("requestIdleCallback" in window) {
@@ -48,19 +44,29 @@ function useIdle(): boolean {
     const t = setTimeout(() => setIdle(true), 1500);
     return () => clearTimeout(t);
   }, []);
-  return idle;
+  return idle ? <ClientOverlays /> : null;
 }
 
+/**
+ * Client providers shared by every route group. Kept lean: whatever is imported here is
+ * evaluated on every page before it becomes interactive. Animated screens wrap
+ * themselves in `MotionConfig reducedMotion="user"` (app shell, install prompt).
+ *
+ * None of these may hold state that changes after the page opens: a new context value here makes
+ * React rebuild every section that is not interactive yet, in one blocking pass.
+ */
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(makeQueryClient);
-  const idle = useIdle();
   return (
     <QueryClientProvider client={queryClient}>
       <PwaProvider>
         <TooltipProvider delayDuration={300}>
           {children}
+          <React.Suspense>
+            <NavigationProgress />
+          </React.Suspense>
           <AppToaster />
-          {idle ? <ClientOverlays /> : null}
+          <IdleOverlays />
         </TooltipProvider>
       </PwaProvider>
     </QueryClientProvider>

@@ -1,5 +1,6 @@
 import type { captureRouterTransitionStart } from "@sentry/nextjs";
 
+import { pageRequested } from "@/lib/navigation/progress";
 import { loadedSentry, loadSentry } from "@/lib/observability/sentry-client";
 import { sentryDsn } from "@/lib/observability/sentry-options";
 
@@ -26,5 +27,6 @@ if (sentryDsn && typeof window !== "undefined") {
 type TransitionArgs = Parameters<typeof captureRouterTransitionStart>;
 
 export function onRouterTransitionStart(...args: TransitionArgs) {
+  pageRequested(args[0]);
   loadedSentry()?.captureRouterTransitionStart(...args);
 }

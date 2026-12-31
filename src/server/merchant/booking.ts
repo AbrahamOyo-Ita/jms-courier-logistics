@@ -12,9 +12,12 @@ import { screenDescription, screeningOutcome } from "@/lib/screening/screen";
 import { adminDb } from "@/server/db";
 import { getProhibitedItems } from "@/server/screening/repository";
 
-export type PricedBooking = {
+/** What a price needs. Addresses are checked when they are there. */
+type Priceable = Pick<AccountBooking, "originCityId" | "destinationCityId" | "serviceTier" | "parcels"> &
+  Partial<Pick<AccountBooking, "pickupAddress" | "deliveryAddress">>;
+export type PricedBooking<B extends Priceable = AccountBooking> = {
   ok: true;
-  booking: AccountBooking;
+  booking: B;
   routeId: string;
   rateCardId: string;
   amountMinor: number;
@@ -25,7 +28,7 @@ export type PricedBooking = {
   /** Crosses a border: the duties and taxes disclosure must be accepted before payment. */
   international: boolean;
 };
-export type PriceResult = PricedBooking | ({ ok: false } & BookingProblem);
+export type PriceResult<B extends Priceable = AccountBooking> = PricedBooking<B> | ({ ok: false } & BookingProblem);
 
 type RateRow = Record<string, unknown> & { id: string; route_id: string };
 const cardOf = (rate: RateRow): RateCard => ({
@@ -41,28 +44,39 @@ const cardOf = (rate: RateRow): RateCard => ({
   minCharge: Number(rate.min_charge),
 });
 
-/**
- * Validates, checks serviceability (A5 rule 1), screens every item (rule 10) and prices
- * each booking on its route's current published rate card. Loads the network once, so
- * a 500-row upload costs a handful of queries. Nothing is written.
- */
+/** Validates each booking, then prices it (priceBookings). */
 export async function priceAccountBookings(inputs: unknown[]): Promise<PriceResult[]> {
   const parsed = inputs.map((input) => accountBookingSchema.safeParse(input));
-  const valid = parsed.flatMap((p) => (p.success ? [p.data] : []));
+  const priced = (await priceBookings(parsed.flatMap((p) => (p.success ? [p.data] : [])))).values();
+  return parsed.map((p) =>
+    p.success
+      ? priced.next().value!
+      : {
+          ok: false,
+          code: "invalid_request",
+          message: p.error.issues[0]?.message ?? "Check the booking details.",
+          fieldErrors: z.flattenError(p.error).fieldErrors as Record<string, string[]>,
+        },
+  );
+}
+
+/**
+ * Checks serviceability (A5 rule 1), screens every item (rule 10) and prices each booking on
+ * its route's current published rate card. Loads the network once, so a 500-row upload costs
+ * a handful of queries. Nothing is written.
+ */
+export async function priceBookings<B extends Priceable>(bookings: B[]): Promise<PriceResult<B>[]> {
+  if (!bookings.length) return [];
   const db = adminDb();
-  const cityIds = [...new Set(valid.flatMap((b) => [b.originCityId, b.destinationCityId]))];
+  const cityIds = [...new Set(bookings.flatMap((b) => [b.originCityId, b.destinationCityId]))];
   const now = new Date().toISOString();
   const [citiesResult, routesResult, list] = await Promise.all([
-    cityIds.length
-      ? db.from("cities").select("id,country_code").in("id", cityIds)
-      : Promise.resolve({ data: [] as { id: string; country_code: string }[], error: null }),
-    cityIds.length
-      ? db
-          .from("routes")
-          .select("id,origin_city_id,destination_city_id,service_tier,transit_days_min,transit_days_max")
-          .eq("is_active", true)
-          .in("origin_city_id", cityIds)
-      : Promise.resolve({ data: [] as Record<string, unknown>[], error: null }),
+    db.from("cities").select("id,country_code").in("id", cityIds),
+    db
+      .from("routes")
+      .select("id,origin_city_id,destination_city_id,service_tier,transit_days_min,transit_days_max")
+      .eq("is_active", true)
+      .in("origin_city_id", cityIds),
     getProhibitedItems(),
   ]);
   if (citiesResult.error || routesResult.error) throw new Error("The network could not be loaded.");
@@ -91,21 +105,18 @@ export async function priceAccountBookings(inputs: unknown[]): Promise<PriceResu
     : { data: [] as RateRow[], error: null };
   if (rateError) throw new Error("Rates could not be loaded.");
   const rateByRoute = new Map<string, RateRow>();
-  for (const rate of (rates ?? []) as RateRow[]) if (!rateByRoute.has(rate.route_id)) rateByRoute.set(rate.route_id, rate);
+  for (const rate of (rates ?? []) as RateRow[])
+    if (!rateByRoute.has(rate.route_id)) rateByRoute.set(rate.route_id, rate);
 
-  return parsed.map((p): PriceResult => {
-    if (!p.success)
-      return {
-        ok: false,
-        code: "invalid_request",
-        message: p.error.issues[0]?.message ?? "Check the booking details.",
-        fieldErrors: z.flattenError(p.error).fieldErrors as Record<string, string[]>,
-      };
-    const b = p.data;
+  return bookings.map((b): PriceResult<B> => {
     const origin = country.get(b.originCityId);
     const destination = country.get(b.destinationCityId);
-    if (!origin || !destination) return { ok: false, code: "route_not_serviceable", message: "Unknown origin or destination city." };
-    if (b.pickupAddress.countryCode !== origin || b.deliveryAddress.countryCode !== destination)
+    if (!origin || !destination)
+      return { ok: false, code: "route_not_serviceable", message: "Unknown origin or destination city." };
+    if (
+      (b.pickupAddress && b.pickupAddress.countryCode !== origin) ||
+      (b.deliveryAddress && b.deliveryAddress.countryCode !== destination)
+    )
       return { ok: false, code: "invalid_request", message: "Address countries must match the route's cities." };
     const route = routes.find(
       (r) =>
@@ -183,23 +194,28 @@ export function bookingData(b: AccountBooking, originCountry: string, dutiesAcce
   };
 }
 
-/** Locks a price for 30 minutes as quote rows owned by the member and the business. */
+/**
+ * Locks a price for 30 minutes as quote rows. They belong to the member and the business, or,
+ * for a walk-in customer without an account, to the staff member who serves them.
+ */
 export async function lockQuotes(
   priced: PricedBooking[],
-  owner: { userId: string; orgId: string },
+  owner: { userId: string; orgId: string } | { staffId: string; senderEmail: string | null },
   overrideAmounts?: (number | null)[],
 ): Promise<string[]> {
   if (!priced.length) return [];
   const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
   const rows = priced.map((p, i) => ({
-    user_id: owner.userId,
-    organization_id: owner.orgId,
+    ...("staffId" in owner ? { staff_id: owner.staffId } : { user_id: owner.userId, organization_id: owner.orgId }),
     route_id: p.routeId,
     rate_card_id: p.rateCardId,
     amount_minor: overrideAmounts?.[i] ?? p.amountMinor,
     currency: p.currency,
     breakdown: p.breakdown,
-    booking_data: bookingData(p.booking, p.booking.pickupAddress.countryCode, p.international ? new Date().toISOString() : null),
+    booking_data: {
+      ...bookingData(p.booking, p.booking.pickupAddress.countryCode, p.international ? new Date().toISOString() : null),
+      ...("staffId" in owner ? { senderEmail: owner.senderEmail } : {}),
+    },
     expires_at: expiresAt,
   }));
   const { data, error } = await adminDb().from("quotes").insert(rows).select("id");
@@ -217,7 +233,9 @@ export async function bookOnAccount(input: {
   orgId: string;
   channel: "web" | "bulk" | "api";
   batchId?: string | null;
-}): Promise<{ ok: true; shipments: { quoteId: string; shipmentId: string }[] } | { ok: false; error: AccountBookingError }> {
+}): Promise<
+  { ok: true; shipments: { quoteId: string; shipmentId: string }[] } | { ok: false; error: AccountBookingError }
+> {
   const { data, error } = await adminDb().rpc("book_quotes_on_account", {
     p_quote_ids: input.quoteIds,
     p_method: input.method,

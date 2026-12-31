@@ -120,10 +120,14 @@ function blockText(block: EmailBlock): string {
 }
 
 /** Renders the HTML and plain-text versions. `site` is the absolute site address, without a trailing slash. */
-export function renderEmail(content: EmailContent, site: string): { html: string; text: string } {
+export function renderEmail(
+  content: EmailContent,
+  site: string,
+  reach: { phone: string; email: string } = brand.contact,
+): { html: string; text: string } {
   const url = content.cta ? safeUrl(content.cta.url) : null;
   const address = `${brand.headOffice.street}, ${brand.headOffice.city}, ${brand.headOffice.region}, ${brand.headOffice.country}`;
-  const contact = [brand.contact.phone, brand.contact.email].filter((v) => !isPlaceholder(v));
+  const contact = [reach.phone, reach.email].filter((v) => !isPlaceholder(v));
   const href = url ? escapeHtml(url) : "";
   const button = url
     ? `<tr><td style="padding:4px 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${C.blue700}" style="border-radius:999px"><a href="${href}" style="display:inline-block;padding:15px 30px;font:600 16px/20px ${FONT};color:#FFFFFF;text-decoration:none;border-radius:999px">${escapeHtml(content.cta!.label)}</a></td></tr></table></td></tr><tr><td style="padding:0 0 8px;font:400 13px/20px ${FONT};color:${C.muted}">Button not working? Copy this link into your browser:<br><a href="${href}" style="color:${C.blue700};word-break:break-all">${href}</a></td></tr>`

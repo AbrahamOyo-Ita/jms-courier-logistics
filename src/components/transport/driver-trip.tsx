@@ -8,6 +8,7 @@ import { saveManifest, type ManifestEntry } from "@/lib/transport/driver-outbox"
 import { TRIP_STATUS_META, nextStatuses, primaryNext, type TripPhase } from "@/lib/transport/trip-status";
 import { recordTripLocation, updateTripStatus } from "@/server/actions/transport-ops";
 import { confirmDialog } from "@/components/ui/confirm-dialog";
+import { NumberInput } from "@/components/ui/number-input";
 
 /**
  * Trip controls for drivers and operator staff (Phase 12): the next status as one big
@@ -108,9 +109,8 @@ export function TripControls({
           {panel === "delay" ? (
             <label className="block text-sm font-medium">
               Minutes late
-              <input
+              <NumberInput
                 name="minutes"
-                type="number"
                 min={1}
                 max={4320}
                 required

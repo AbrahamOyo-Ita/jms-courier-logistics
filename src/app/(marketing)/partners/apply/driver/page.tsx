@@ -5,21 +5,22 @@ import { ApplyIntro } from "@/components/applications/apply-intro";
 import { ActionForm } from "@/components/transport/action-form";
 import { TransportApplicationStatus } from "@/components/transport/application-status";
 import type { DocRow } from "@/components/transport/doc-checklist";
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { MODES, MODE_META } from "@/lib/transport/modes";
 import { applyAsDriver } from "@/server/actions/transport-ops";
 import { adminConfigured } from "@/server/auth/availability";
 import { getPortalSession } from "@/server/auth/session";
 import { adminDb } from "@/server/db";
 import { driverFor, driverRequiredDocuments } from "@/server/transport/context";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Driver application",
-  eyebrow: "Partners · Apply",
-  path: "/partners/apply/driver",
-  description:
-    "Apply to drive passengers with a JMS transport operator. JMS checks every licence and ID before a driver is given a trip.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners/apply/driver", {
+    title: "Driver application",
+    eyebrow: "Partners · Apply",
+    path: "/partners/apply/driver",
+    description:
+      "Apply to drive passengers with a JMS transport operator. JMS checks every licence and ID before a driver is given a trip.",
+  });
 
 const NEEDS = [
   { icon: IdCard, title: "Driver's licence", body: "Valid for the vehicle class you drive, with its expiry date." },
@@ -34,7 +35,7 @@ const NEEDS = [
   { icon: ShieldCheck, title: "A clean record", body: "Safety incidents are investigated and can lead to suspension." },
 ];
 
-export default async function DriverApplyPage() {
+async function DriverApplyPage() {
   const session = await getPortalSession();
   const header = (
     <ApplyHeader
@@ -91,7 +92,7 @@ export default async function DriverApplyPage() {
           .order("name")
       : { data: [] as { id: string; name: string }[] };
     body = (
-      <section className="rounded-[28px] border bg-card p-6 shadow-soft sm:p-8" aria-labelledby="form-title">
+      <section className="rounded-3xl border bg-card p-6 shadow-soft sm:p-8" aria-labelledby="form-title">
         <h2 id="form-title" className="text-title font-bold">
           Your details
         </h2>
@@ -157,3 +158,5 @@ export default async function DriverApplyPage() {
     </main>
   );
 }
+
+export default withText("partners/apply/driver", DriverApplyPage);

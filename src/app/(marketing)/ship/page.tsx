@@ -2,13 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Bike, Building2, Check, MapPin, Navigation } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { quoteFormOptions } from "@/lib/quotes/form-options";
 import { formatTransit, transitWindowByTier } from "@/lib/network/serviceability";
 import { SERVICE_TIERS, TIER_META } from "@/lib/network/types";
 import { getNetwork, getOffices } from "@/server/network/repository";
 import { BEFORE_BOOKING, CUSTOMS_POINTS, INSURANCE, PACKAGING_TIPS, SHIP_FAQS } from "@/content/services/pages";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
 import {
   BlockSection,
@@ -25,18 +24,20 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { SERVICE_ICONS } from "@/components/marketing/services/icons";
 import { SelectedQuote, SignInToBook } from "@/components/marketing/services/selected-quote";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Get a quote and ship",
-  eyebrow: "Ship goods",
-  path: "/ship",
-  description:
-    "Get an instant JMS quote for local, nationwide and international delivery. Compare every service on your route, see the full price breakdown, then sign in to book.",
-});
+export const generateMetadata = () =>
+  pageSeo("ship", {
+    title: "Get a courier quote and book a delivery",
+    eyebrow: "Ship goods",
+    path: "/ship",
+    description:
+      "Get an instant quote for local, nationwide and international delivery. Compare every service on your route, see the full price, then book and pay online.",
+  });
 
-export default async function ShipPage() {
+async function ShipPage() {
   const [net, offices] = await Promise.all([getNetwork(), getOffices()]);
   const windows = transitWindowByTier(net);
   const cityNames = Object.fromEntries(net.cities.map((c) => [c.id, c.name]));
@@ -47,9 +48,7 @@ export default async function ShipPage() {
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Ship goods", href: "/ship" }]}
-        eyebrow="Ship goods"
         title="Price it in seconds. Ship it with confidence."
-        highlight={["Ship it with confidence."]}
         description="Enter where it's going and how big it is. We'll show every service on your route with its full price and delivery window, worked out by the same engine used at checkout."
         image={{
           src: "/images/hero/golden-route-on-a-smartphone-map.jpg",
@@ -62,14 +61,14 @@ export default async function ShipPage() {
       />
 
       {/* 2. Quote calculator */}
-      <Suspense fallback={<BelowFold />}>
-        <Section id="calculator" labelledBy="calculator-heading" tone="white" className="scroll-mt-28">
+      <Part first>
+        <Section id="calculator" labelledBy="calculator-heading" tone="blue" className="scroll-mt-28">
           <div className="flex flex-col gap-10">
             <SectionHeading
+              tone="dark"
               headingId="calculator-heading"
-              eyebrow="Quote calculator"
+              label="Quote calculator"
               title="Your route, your parcel, your price."
-              highlight={["your price."]}
               description="Only routes we serve today are listed. If yours is missing, ask to be notified when it opens."
             />
             <Suspense>
@@ -80,15 +79,14 @@ export default async function ShipPage() {
             </Suspense>
           </div>
         </Section>
-      </Suspense>
+      </Part>
 
       {/* 3. Service tiers explained */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="tiers"
-          eyebrow="Service tiers"
+          label="Service tiers"
           title="What your quote results mean."
-          highlight={["quote results"]}
           description="Each result is one service level on your route. Windows below cover all live routes for that level; your quote shows the window for your route."
         >
           {anyPlaceholder ? (
@@ -96,12 +94,12 @@ export default async function ShipPage() {
               [PLACEHOLDER transit times: awaiting JMS confirmation]
             </PlaceholderBadge>
           ) : null}
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 sm:grid-cols-2 xl:grid-cols-5">
             {SERVICE_TIERS.map((t) => {
               const w = windows.get(t);
               const meta = TIER_META[t];
               return (
-                <li key={t} className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+                <li key={t} className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
                   <h3 className="font-display text-lg font-bold text-slate-900">{meta.label}</h3>
                   <p className="text-slate-600">{meta.description}</p>
                   <p className="mt-auto text-sm text-slate-600">
@@ -115,16 +113,15 @@ export default async function ShipPage() {
             })}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. What you need before booking */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="before-booking"
           tone="white"
-          eyebrow="Before you book"
+          label="Before you book"
           title="Have these ready and booking takes minutes."
-          highlight={["takes minutes."]}
           columns={BEFORE_BOOKING.map((c) => ({ title: c.title, items: c.items }))}
           footer={
             <Callout title="Why we ask for ID">
@@ -133,41 +130,42 @@ export default async function ShipPage() {
             </Callout>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Packaging tips */}
-      <Suspense>
+      <Part>
         <Steps
           id="packaging"
-          eyebrow="Packaging tips"
+          label="Packaging tips"
           title="Pack it once, pack it right."
-          highlight={["pack it right."]}
           steps={PACKAGING_TIPS}
           footer={
             <p className="text-slate-600">
               Not sure about an item?{" "}
-              <Link href="/legal/prohibited-items" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link
+                href="/legal/prohibited-items"
+                className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+              >
                 Check the prohibited items list
               </Link>
               .
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Customs and duties */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="customs"
           tone="dark"
-          eyebrow="Customs and duties"
+          label="Customs and duties"
           title="Shipping across a border? Here's what to expect."
-          highlight={["what to expect."]}
           description="International shipments clear customs in the destination country. We prepare the paperwork; customs decides the duties."
         >
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
             {CUSTOMS_POINTS.map((p, i) => (
-              <li key={p.title} className="flex flex-col gap-3 rounded-[24px] border border-white/10 bg-white/5 p-6">
+              <li key={p.title} className="flex flex-col gap-3 border-t-2 border-gold-500 pt-6">
                 <span aria-hidden className="font-mono text-sm text-gold-400">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -177,16 +175,11 @@ export default async function ShipPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 7. Drop-off vs pickup, with offices */}
-      <Suspense>
-        <BlockSection
-          id="handover"
-          eyebrow="Drop-off or pickup"
-          title="Hand it over the way that suits you."
-          highlight={["the way that suits you."]}
-        >
+      <Part>
+        <BlockSection id="handover" label="Drop-off or pickup" title="Hand it over the way that suits you.">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             {[
               {
@@ -208,9 +201,9 @@ export default async function ShipPage() {
                 ],
               },
             ].map((o) => (
-              <div key={o.title} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
+              <div key={o.title} className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
                 <h3 className="flex items-center gap-3 font-display text-xl font-bold text-slate-900">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-accent text-blue-700">
+                  <span className="grid size-11 place-items-center rounded-full bg-accent text-blue-700">
                     <o.icon aria-hidden className="size-5" />
                   </span>
                   {o.title}
@@ -229,9 +222,9 @@ export default async function ShipPage() {
           <div className="flex flex-col gap-4">
             <h3 className="font-display text-xl font-bold text-slate-900">Drop-off offices</h3>
             {offices.length ? (
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 md:grid-cols-2">
                 {offices.map((o) => (
-                  <li key={o.id} className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+                  <li key={o.id} className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
                     <p className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
                       <MapPin aria-hidden className="size-5 text-blue-700" />
                       {o.name}
@@ -263,23 +256,25 @@ export default async function ShipPage() {
             )}
             <p className="text-sm text-slate-600">
               More drop-off points are added as our network grows.{" "}
-              <Link href="/network" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+              <Link
+                href="/network"
+                className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+              >
                 See the network
               </Link>
               .
             </p>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. Insurance */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="insurance"
           tone="white"
-          eyebrow="Insurance"
+          label="Insurance"
           title="Protect what matters."
-          highlight={["what matters."]}
           description={INSURANCE.intro}
           items={INSURANCE.cards.map((c) => ({ icon: SERVICE_ICONS[c.icon], title: c.title, body: c.body }))}
           footer={
@@ -291,7 +286,10 @@ export default async function ShipPage() {
               </div>
               <p className="text-slate-600">
                 Read the{" "}
-                <Link href="/legal/claims-policy" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+                <Link
+                  href="/legal/claims-policy"
+                  className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+                >
                   claims policy
                 </Link>
                 .
@@ -299,23 +297,16 @@ export default async function ShipPage() {
             </div>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
-        <FaqSection
-          tone="light"
-          id="faq"
-          eyebrow="FAQ"
-          title="Before you ship."
-          highlight={["ship."]}
-          faqs={SHIP_FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection tone="light" id="faq" label="FAQ" title="Before you ship." faqs={SHIP_FAQS} />
+      </Part>
 
       {/* 10. Sign in to book */}
       <section id="ship-cta" aria-labelledby="ship-cta-heading" className="mx-3 my-3 md:mx-4 md:my-4">
-        <div className="relative overflow-hidden rounded-[28px] bg-navy-900 px-6 py-16 text-white md:px-12 md:py-20">
+        <div className="relative overflow-hidden rounded-3xl bg-navy-900 px-6 py-16 text-white md:px-12 md:py-20">
           <div aria-hidden className="absolute -top-32 -right-24 size-[420px] rounded-full bg-blue-700/50 blur-3xl" />
           <div aria-hidden className="absolute -bottom-40 -left-20 size-[380px] rounded-full bg-gold-500/15 blur-3xl" />
           <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
@@ -346,3 +337,5 @@ export default async function ShipPage() {
     </main>
   );
 }
+
+export default withText("ship", ShipPage);

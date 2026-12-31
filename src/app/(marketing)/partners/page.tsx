@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Bike, Building2, Globe2, Handshake, Layers, ShieldCheck } from "lucide-react";
 
 import { brand } from "@/lib/config/brand";
-import { pageMetadata } from "@/lib/seo/page-metadata";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -25,14 +23,16 @@ import {
   RIDER_APPLY,
   TRUST,
 } from "@/components/marketing/partners/content";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Partner with JMS",
-  eyebrow: "Partners",
-  path: "/partners",
-  description:
-    "Grow with JMS as an independent rider or as a courier or freight company. How partnering works, what we ask for, how approval works and how you get paid.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners", {
+    title: "Partner with JMS: riders, couriers and freight",
+    eyebrow: "Partners",
+    path: "/partners",
+    description:
+      "Grow with JMS as an independent rider or as a courier or freight company. How partnering works, what we ask for, how approval works and how you get paid.",
+  });
 
 const PATHS = [
   {
@@ -80,15 +80,13 @@ const FAQS = [
   ...PARTNER_FAQS_COMMON,
 ];
 
-export default function PartnersPage() {
+function PartnersPage() {
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Partners", href: "/partners" }]}
-        eyebrow="Partner with JMS"
         title="Grow with a global logistics partner."
-        highlight={["global logistics partner."]}
         description="JMS owns the customer experience, tracking and orchestration. Verified riders and partner companies do the moving. Join them."
         image={{
           src: "/images/hero/sunset-cargo-apron-operations.jpg",
@@ -101,13 +99,12 @@ export default function PartnersPage() {
       />
 
       {/* 2. Why partner */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="why"
           tone="white"
-          eyebrow="Why partner with JMS"
+          label="Why partner with JMS"
           title="We bring the shipments. You bring the wheels."
-          highlight={["You bring the wheels."]}
           columns={4}
           items={[
             {
@@ -132,21 +129,16 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Choose your path */}
-      <Suspense>
-        <BlockSection
-          id="paths"
-          eyebrow="Two ways to partner"
-          title="Choose the partnership that fits you."
-          highlight={["fits you"]}
-        >
+      <Part>
+        <BlockSection id="paths" label="Two ways to partner" title="Choose the partnership that fits you.">
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
             {PATHS.map((p) => (
               <li
                 key={p.href}
-                className="group relative flex flex-col overflow-hidden rounded-[28px] border border-slate-100 bg-white"
+                className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-900/15 bg-white"
               >
                 <div className="relative aspect-[16/9]">
                   <Image
@@ -159,13 +151,13 @@ export default function PartnersPage() {
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-4 p-6 md:p-8">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+                  <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                     <p.icon aria-hidden className="size-6" />
                   </span>
                   <h3 className="font-display text-2xl font-bold text-slate-900">
                     <Link
                       href={p.href}
-                      className="outline-none after:absolute after:inset-0 after:rounded-[28px] focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
+                      className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
                     >
                       {p.title}
                     </Link>
@@ -183,16 +175,15 @@ export default function PartnersPage() {
             ))}
           </ul>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Comparison */}
-      <Suspense>
+      <Part>
         <TableSection
           id="compare"
           tone="white"
-          eyebrow="Side by side"
+          label="Side by side"
           title="Riders and companies compared."
-          highlight={["compared"]}
           caption="Comparison of rider and company partnerships"
           columns={["", "Independent riders", "Courier and freight companies"]}
           rows={[
@@ -250,15 +241,14 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 5. Earnings and benefits */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="earnings"
-          eyebrow="Earnings and benefits"
+          label="Earnings and benefits"
           title="How partners get paid."
-          highlight={["get paid"]}
           columns={[
             {
               title: "Riders",
@@ -284,16 +274,15 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 6. Requirements */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="requirements"
           tone="white"
-          eyebrow="Requirements"
+          label="Requirements"
           title="What we'll ask for."
-          highlight={["ask for"]}
           description="Full lists are on the rider and company pages. These are the essentials."
           columns={[
             {
@@ -316,15 +305,14 @@ export default function PartnersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Approval */}
-      <Suspense>
+      <Part>
         <Steps
           id="approval"
-          eyebrow="How approval works"
+          label="How approval works"
           title="JMS reviews every application."
-          highlight={["every application"]}
           description="Nobody carries a JMS shipment until our partner team approves them. That's how customers know who has their goods."
           steps={[
             {
@@ -339,16 +327,15 @@ export default function PartnersPage() {
             { title: "Start working", body: "Once approved, your account is switched on and jobs start appearing." },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. App features */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="app"
           tone="dark"
-          eyebrow="Apps for partners"
+          label="Apps for partners"
           title="Built for the road, not the office."
-          highlight={["the road"]}
           body={
             <p>
               Riders use the JMS rider app and companies use the partner portal. Both run in the browser and install to
@@ -371,42 +358,34 @@ export default function PartnersPage() {
             { href: "/partners/couriers#portal", label: "The partner portal" },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. Safety and conduct */}
-      <Suspense>
-        <FeatureGrid
-          id="conduct"
-          eyebrow="Safety and conduct"
-          title="Standards every partner keeps."
-          highlight={["every partner"]}
-          items={CONDUCT}
-        />
-      </Suspense>
+      <Part>
+        <FeatureGrid id="conduct" label="Safety and conduct" title="Standards every partner keeps." items={CONDUCT} />
+      </Part>
 
       {/* 10. Our commitments */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="trust"
           tone="white"
-          eyebrow="Our side of the deal"
+          label="Our side of the deal"
           title="What partners can expect from JMS."
-          highlight={["from JMS"]}
           columns={4}
           items={TRUST}
         />
-      </Suspense>
+      </Part>
 
       {/* 11. FAQ */}
-      <Suspense>
-        <FaqSection id="partner-faq" eyebrow="Questions" title="Partnering with JMS." highlight={["JMS"]} faqs={FAQS} />
-      </Suspense>
+      <Part>
+        <FaqSection id="partner-faq" label="Questions" title="Partnering with JMS." faqs={FAQS} />
+      </Part>
 
       {/* 12. CTA */}
       <CtaBand
         id="partners-cta"
         title="Wherever it needs to go, let's get it there together."
-        highlight="together."
         body={brand.tagline}
         actions={[
           { href: RIDER_APPLY, label: "Apply to ride" },
@@ -416,3 +395,5 @@ export default function PartnersPage() {
     </main>
   );
 }
+
+export default withText("partners", PartnersPage);

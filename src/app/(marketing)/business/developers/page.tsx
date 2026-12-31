@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -12,7 +11,6 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { formatMoney } from "@/lib/pricing/engine";
 import {
   API_BASE_URL,
@@ -28,7 +26,7 @@ import {
 } from "@/lib/developers/openapi";
 import { QUOTE_AND_TRACK_SAMPLES, WEBHOOK_VERIFY_SAMPLE } from "@/lib/developers/samples";
 import { getNetwork } from "@/server/network/repository";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -42,16 +40,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { CodeBlock, CodeTabs, CopyButton } from "@/components/marketing/business/code-tabs";
 import { MethodBadge } from "@/components/marketing/business/method-badge";
+import { pageSeo, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Developers and API",
-  eyebrow: "JMS API",
-  path: "/business/developers",
-  description:
-    "Build JMS shipping into your store or system: quotes, shipments, labels, tracking and webhooks over a REST API with test and live keys. Create sandbox keys in your business account.",
-});
+export const generateMetadata = () =>
+  pageSeo("business/developers", {
+    title: "Shipping API and integrations",
+    eyebrow: "JMS API",
+    path: "/business/developers",
+    description:
+      "Add JMS shipping to your store or system: quotes, shipments, labels, tracking and webhooks over a REST API, with test and live keys.",
+  });
 
 const FAQS = [
   {
@@ -86,7 +86,7 @@ const FAQS = [
   },
 ];
 
-export default async function DevelopersPage() {
+async function DevelopersPage() {
   const doc = buildOpenApiDocument(await getNetwork());
   const ops = listOperations(doc);
   const errorSample = JSON.stringify(
@@ -110,9 +110,7 @@ export default async function DevelopersPage() {
           { name: "Business", href: "/business" },
           { name: "Developers", href: "/business/developers" },
         ]}
-        eyebrow="JMS API"
         title="Build shipping into your store."
-        highlight={["your store."]}
         description="Quotes, shipments, labels, tracking and webhooks over a simple REST API. Create a sandbox key in your business account and start building today."
         image={{
           src: "/images/hero/golden-route-on-a-smartphone-map.jpg",
@@ -125,13 +123,12 @@ export default async function DevelopersPage() {
       />
 
       {/* 2. Overview */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
           id="overview"
           tone="white"
-          eyebrow="API overview"
+          label="API overview"
           title="One API for every route JMS serves."
-          highlight={["every route"]}
           description="The same engine that prices and tracks shipments on jmslogistics.com, available to your own systems."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -188,8 +185,9 @@ export default async function DevelopersPage() {
             />
             <div className="flex flex-col gap-4">
               <Callout title="Test first, then go live">
-                Create a test key under Developers in the business portal. Sandbox bookings are free and never collected.
-                Live keys book and pay from your business wallet or credit line once JMS approves your account.
+                Create a test key under Developers in the business portal. Sandbox bookings are free and never
+                collected. Live keys book and pay from your business wallet or credit line once JMS approves your
+                account.
               </Callout>
               <Callout title="Same rules as the website">
                 Every booking must match an active route (origin city, destination city and service). Every item
@@ -209,15 +207,14 @@ export default async function DevelopersPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 3. Authentication */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="authentication"
-          eyebrow="Authentication"
+          label="Authentication"
           title="API keys, with a safe test mode."
-          highlight={["safe test mode"]}
           description="Create keys in your business dashboard under Developers. Keep them on your server, never in an app or web page."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
@@ -235,8 +232,8 @@ export default async function DevelopersPage() {
                 body: "Books real shipments, paid from your wallet or credit line. Live keys are issued after your business is verified.",
               },
             ].map((m) => (
-              <div key={m.title} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
-                <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+              <div key={m.title} className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
+                <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                   <m.icon aria-hidden className="size-6" />
                 </span>
                 <h3 className="font-display text-xl font-bold text-slate-900">{m.title}</h3>
@@ -247,21 +244,20 @@ export default async function DevelopersPage() {
               </div>
             ))}
           </div>
-          <div className="relative min-w-0 overflow-hidden rounded-[24px] bg-navy-950">
+          <div className="relative min-w-0 overflow-hidden rounded-3xl bg-navy-950">
             <CopyButton text={`Authorization: Bearer ${API_KEY_PREFIX.test}xxxxxxxxxxxxxxxx`} label="Copy header" />
             <CodeBlock language="http" code={`Authorization: Bearer ${API_KEY_PREFIX.test}xxxxxxxxxxxxxxxx`} />
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Core endpoints */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="endpoints"
           tone="white"
-          eyebrow="Core endpoints"
+          label="Core endpoints"
           title="Quotes, shipments, labels, tracking and webhooks."
-          highlight={["tracking"]}
         >
           <SimpleTable
             caption="JMS API endpoints"
@@ -272,7 +268,7 @@ export default async function DevelopersPage() {
                 <Link
                   key="e"
                   href={`/business/developers/reference#${operationAnchor(op.operationId)}`}
-                  className="flex flex-wrap items-center gap-2 rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="flex flex-wrap items-center gap-2 rounded-sm transition-colors outline-none hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <MethodBadge method={method} />
                   <code className="font-mono text-sm break-all">{path}</code>
@@ -283,33 +279,31 @@ export default async function DevelopersPage() {
             }))}
           />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 5. Code samples */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="code-samples"
-          eyebrow="Code samples"
+          label="Code samples"
           title="Your first quote in a few lines."
-          highlight={["a few lines"]}
           description="Get a quote from Accra to Lagos, then track a shipment. Swap in your test key and run it."
         >
           <CodeTabs samples={QUOTE_AND_TRACK_SAMPLES} label="Programming language" />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 6. Webhooks */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="webhooks"
           tone="dark"
-          eyebrow="Webhooks"
+          label="Webhooks"
           title="Know the moment a parcel moves."
-          highlight={["the moment"]}
           description="Register an HTTPS endpoint and choose events. We send a signed POST for each one. Reply with any 2xx status within 10 seconds; failed deliveries are retried."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-            <ul className="flex flex-col divide-y divide-white/10 rounded-[24px] border border-white/10 bg-white/5">
+            <ul className="flex flex-col divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/5">
               {WEBHOOK_EVENTS.map((e) => (
                 <li key={e.type} className="flex flex-col gap-1 p-5">
                   <code className="font-mono text-sm font-semibold text-gold-400">{e.type}</code>
@@ -319,7 +313,7 @@ export default async function DevelopersPage() {
             </ul>
             <div className="flex min-w-0 flex-col gap-4">
               <h3 className="font-display text-lg font-bold text-white">Sample payload</h3>
-              <div className="relative min-w-0 overflow-hidden rounded-[24px] border border-white/10 bg-navy-950">
+              <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-navy-950">
                 <CopyButton text={payload} label="Copy sample payload" />
                 <CodeBlock language="json" code={payload} />
               </div>
@@ -329,22 +323,21 @@ export default async function DevelopersPage() {
                 Check it with your endpoint&apos;s secret before trusting the body, and use the event{" "}
                 <code className="font-mono text-sm text-white">id</code> to ignore duplicates.
               </p>
-              <div className="relative min-w-0 overflow-hidden rounded-[24px] border border-white/10 bg-navy-950">
+              <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-navy-950">
                 <CopyButton text={WEBHOOK_VERIFY_SAMPLE} label="Copy verification sample" />
                 <CodeBlock language="javascript" code={WEBHOOK_VERIFY_SAMPLE} />
               </div>
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 7. Rate limits and errors */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="errors"
-          eyebrow="Rate limits and errors"
+          label="Rate limits and errors"
           title="Predictable errors, every time."
-          highlight={["Predictable"]}
           description="Every error has the same shape: a stable code you can program against, a readable message and a request ID for support."
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -365,11 +358,11 @@ export default async function DevelopersPage() {
               }))}
             />
             <div className="flex min-w-0 flex-col gap-4">
-              <div className="relative min-w-0 overflow-hidden rounded-[24px] bg-navy-950">
+              <div className="relative min-w-0 overflow-hidden rounded-3xl bg-navy-950">
                 <CopyButton text={errorSample} label="Copy error sample" />
                 <CodeBlock language="json" code={errorSample} />
               </div>
-              <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
+              <div className="flex flex-col gap-3 border-t border-slate-900/20 pt-6">
                 <h3 className="font-display text-lg font-bold text-slate-900">Rate limits</h3>
                 <p className="leading-relaxed text-slate-600">
                   Each key can make {RATE_LIMIT_PER_MINUTE} requests a minute. Every response includes{" "}
@@ -383,16 +376,15 @@ export default async function DevelopersPage() {
             </div>
           </div>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. SDK and plugin roadmap */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="roadmap"
           tone="white"
-          eyebrow="SDKs and plugins"
+          label="SDKs and plugins"
           title="What's available, and what's next."
-          highlight={["what's next"]}
           columns={4}
           items={[
             {
@@ -422,26 +414,19 @@ export default async function DevelopersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
-        <FaqSection
-          id="developer-faq"
-          eyebrow="Developer questions"
-          title="Before you start building."
-          highlight={["start building"]}
-          faqs={FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection id="developer-faq" label="Developer questions" title="Before you start building." faqs={FAQS} />
+      </Part>
 
       {/* 10. Docs links */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="docs"
-          eyebrow="Documentation"
+          label="Documentation"
           title="Everything in one place."
-          highlight={["one place"]}
           items={[
             {
               icon: BookOpen,
@@ -463,13 +448,12 @@ export default async function DevelopersPage() {
             },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 11. Sandbox CTA */}
       <CtaBand
         id="sandbox-cta"
         title="Ready to build? Create a sandbox key."
-        highlight="Create a sandbox key."
         body="Open a business account, create a test key under Developers and book sandbox shipments in minutes. Go live once JMS approves your account."
         actions={[
           { href: "/biz/developers", label: "Get API keys" },
@@ -479,3 +463,5 @@ export default async function DevelopersPage() {
     </main>
   );
 }
+
+export default withText("business/developers", DevelopersPage);

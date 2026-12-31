@@ -144,7 +144,7 @@ function EmailLogin({ next, status, setStatus }: { next: string | null; status: 
         </Field>
         <Link
           href="/forgot-password"
-          className="self-end rounded text-sm font-medium text-blue-700 underline dark:text-highlight-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-blue-500/20"
+          className="self-end rounded text-sm font-medium text-blue-700 underline outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 transition-colors hover:text-slate-900"
         >
           Forgot password?
         </Link>

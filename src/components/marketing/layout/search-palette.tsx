@@ -15,6 +15,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
+import { useWords } from "@/components/marketing/words";
 
 const GROUPS = [...new Set(SEARCH_PAGES.map((p) => p.group))];
 
@@ -24,6 +25,7 @@ const GROUPS = [...new Set(SEARCH_PAGES.map((p) => p.group))];
  */
 export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
+  const t = useWords();
   const [query, setQuery] = React.useState("");
   const trackingId = normaliseTrackingId(query);
 
@@ -48,19 +50,19 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Search JMS"
-      description="Search pages and help topics, or paste a tracking ID."
+      title={t("Search JMS")}
+      description={t("Search pages and help topics, or paste a tracking ID.")}
     >
-      <CommandInput value={query} onValueChange={setQuery} placeholder="Search, or paste a tracking ID…" />
+      <CommandInput value={query} onValueChange={setQuery} placeholder={t("Search, or paste a tracking ID…")} />
       <CommandList className="max-h-[min(60svh,420px)]">
-        <CommandEmpty>No matches. Try “quote”, “Ghana” or a tracking ID like JMS-NG-NG-000431.</CommandEmpty>
+        <CommandEmpty>{t("No matches. Try “quote”, “Ghana” or a tracking ID like JMS-NG-NG-000431.")}</CommandEmpty>
         {trackingId ? (
           <>
             <CommandGroup heading="Tracking">
               <CommandItem value={`track ${trackingId} ${query}`} onSelect={() => go(`/track/${trackingId}`)}>
                 <PackageSearch aria-hidden />
                 <span>
-                  Track <span className="font-mono">{trackingId}</span>
+                  {t("Track")} <span className="font-mono">{trackingId}</span>
                 </span>
                 <CornerDownLeft aria-hidden className="ml-auto opacity-60" />
               </CommandItem>
@@ -75,11 +77,11 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
               return (
                 <CommandItem
                   key={`${group}-${p.href}`}
-                  value={`${p.label} ${p.description ?? ""} ${(p.keywords ?? []).join(" ")}`}
+                  value={`${t(p.label)} ${p.description ?? ""} ${(p.keywords ?? []).join(" ")}`}
                   onSelect={() => go(p.href)}
                 >
                   {Icon ? <Icon aria-hidden /> : null}
-                  <span>{p.label}</span>
+                  <span>{t(p.label)}</span>
                 </CommandItem>
               );
             })}

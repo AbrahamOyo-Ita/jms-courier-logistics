@@ -1,4 +1,4 @@
-import { TRANSPORT_STAFF_ROLES, type Role, type PortalId } from "./roles";
+import { LABEL_ROLES, TRANSPORT_STAFF_ROLES, type Role, type PortalId } from "./roles";
 
 const TRANSPORT: Role[] = [...TRANSPORT_STAFF_ROLES];
 
@@ -10,6 +10,7 @@ const TRANSPORT: Role[] = [...TRANSPORT_STAFF_ROLES];
 
 export type NavIcon =
   | "home"
+  | "globe"
   | "shopping-bag"
   | "id-card"
   | "package-plus"
@@ -138,6 +139,7 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
       fab: true,
       roles: ["super_admin", "country_admin", "office_manager", "logistics_manager", "dispatch_officer"],
     },
+    { href: "/admin/labels", label: "Shipping tickets", icon: "ticket", roles: [...LABEL_ROLES] },
     {
       href: "/admin/exceptions",
       label: "Exceptions",
@@ -150,6 +152,18 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
       label: "Routes & rates",
       icon: "route",
       roles: ["super_admin", "country_admin", "operations_manager", "logistics_manager"],
+    },
+    {
+      href: "/admin/pricing",
+      label: "Prices on the site",
+      icon: "receipt",
+      roles: ["super_admin", "country_admin", "operations_manager"],
+    },
+    {
+      href: "/admin/live-map",
+      label: "Live map",
+      icon: "globe",
+      roles: ["super_admin", "country_admin"],
     },
     {
       href: "/admin/partners",
@@ -220,7 +234,8 @@ export const PORTAL_NAV: Record<PortalId, NavItem[]> = {
       icon: "wallet",
       roles: ["super_admin", "finance_officer"],
     },
-    { href: "/admin/cms", label: "Content", icon: "file-text", roles: ["super_admin", "country_admin"] },
+    { href: "/admin/cms", label: "Website content", icon: "file-text", roles: ["super_admin", "country_admin"] },
+    { href: "/admin/careers", label: "Careers", icon: "briefcase", roles: ["super_admin", "country_admin"] },
     {
       href: "/admin/placeholders",
       label: "Placeholders",

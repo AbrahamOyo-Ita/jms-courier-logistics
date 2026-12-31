@@ -16,8 +16,13 @@ const nextConfig: NextConfig = {
   // A dedicated dev output directory prevents simultaneous builds or previews
   // from replacing the client reference manifests of a running server.
   distDir: process.env.NEXT_BUILD_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
+  // `pnpm site` has its own: each build folder holds generated route types, and those of two
+  // folders contradict each other as soon as a page is added.
+  typescript: { tsconfigPath: process.env.NEXT_TSCONFIG || "tsconfig.json" },
   reactStrictMode: true,
   poweredByHeader: false,
+  // Printed labels read the logo from disk (server/documents/labels.tsx).
+  outputFileTracingIncludes: { "/api/**/*": ["./public/brand/jms-logo.png"] },
   experimental: {
     // `radix-ui` is a barrel of every primitive; without this, one <Slot> pulls them all
     // into the client bundle.
@@ -62,12 +67,17 @@ const withSerwist = withSerwistInit({
 // set (Vercel build); otherwise the build is unchanged apart from the runtime SDK.
 const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT);
 
-export default withSentryConfig(withSerwist(nextConfig), {
-  org: process.env.SENTRY_ORG || undefined,
-  project: process.env.SENTRY_PROJECT || undefined,
-  authToken: process.env.SENTRY_AUTH_TOKEN || undefined,
-  silent: !process.env.CI,
-  telemetry: false,
-  sourcemaps: { disable: !sentryUpload, deleteSourcemapsAfterUpload: true },
-  widenClientFileUpload: sentryUpload,
-});
+const finished = () =>
+  withSentryConfig(withSerwist(nextConfig), {
+    org: process.env.SENTRY_ORG || undefined,
+    project: process.env.SENTRY_PROJECT || undefined,
+    authToken: process.env.SENTRY_AUTH_TOKEN || undefined,
+    silent: !process.env.CI,
+    telemetry: false,
+    sourcemaps: { disable: !sentryUpload, deleteSourcemapsAfterUpload: true },
+    widenClientFileUpload: sentryUpload,
+  });
+
+// Both wrappers only matter to a finished build. In `next dev` they would add a step to
+// every file it compiles, while someone waits for the page.
+export default process.env.NODE_ENV === "development" ? nextConfig : finished();

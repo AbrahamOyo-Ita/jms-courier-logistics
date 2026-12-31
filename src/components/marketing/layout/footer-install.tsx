@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Download } from "lucide-react";
+import { useWords } from "@/components/marketing/words";
 
 // The install flow depends on browser-only state (beforeinstallprompt, standalone).
 const InstallAppButton = dynamic(() => import("@/components/pwa/install-prompt").then((m) => m.InstallAppButton), {
@@ -10,10 +11,11 @@ const InstallAppButton = dynamic(() => import("@/components/pwa/install-prompt")
 });
 
 export function FooterInstall() {
+  const t = useWords();
   return (
     <InstallAppButton variant="glass">
       <Download aria-hidden />
-      Install the JMS app
+      {t("Install the JMS app")}
     </InstallAppButton>
   );
 }

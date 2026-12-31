@@ -1,15 +1,14 @@
 import { Suspense } from "react";
+import { WhenKnown } from "@/components/marketing/placeholder-values";
 import Link from "next/link";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
 import { formatKg, formatMoney, volumetricGrams } from "@/lib/pricing/engine";
 import { quoteFormOptions } from "@/lib/quotes/form-options";
-import { formatTransit } from "@/lib/network/serviceability";
-import { samplePrices, type SampleRoute } from "@/lib/services/sample-prices";
+import { samplePrices } from "@/lib/services/sample-prices";
 import { divisorGroups } from "@/lib/services/volumetric";
 import { getNetwork } from "@/server/network/repository";
 import { INSURANCE, PRICING_FAQS, PRICING_SUMMARY } from "@/content/services/pages";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { QuickQuote } from "@/components/marketing/home/quick-quote";
 import {
   BlockSection,
@@ -23,43 +22,66 @@ import {
 import { PageHero } from "@/components/marketing/page/page-hero";
 import { Section } from "@/components/marketing/section";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PriceBoard } from "@/components/marketing/pricing/price-board";
+import { PriceFormula } from "@/components/marketing/pricing/price-formula";
+import { PriceScope } from "@/components/marketing/pricing/price-scope";
 import { VolumetricCalculator } from "@/components/marketing/services/volumetric-calculator";
+import { getInsuranceOptions } from "@/server/content/repository";
+import { getPriceExamples } from "@/server/content/settings";
+import { fill } from "@/lib/cms/fill";
+import { pageSeo, pageText, withText } from "@/server/content/page-text";
 
 export const revalidate = 300;
 
-export const metadata = pageMetadata({
-  title: "Pricing",
-  eyebrow: "How pricing works",
-  path: "/pricing",
-  description:
-    "How JMS prices every shipment: base rate, chargeable weight, route rate, fuel surcharge, customs handling and service fee. Try the volumetric calculator and see sample prices.",
-});
+export const generateMetadata = () =>
+  pageSeo("pricing", {
+    title: "Delivery prices: courier and cargo rates by route",
+    eyebrow: "How pricing works",
+    path: "/pricing",
+    description:
+      "See what it costs to send a parcel with JMS on each route, what makes up the price, and work out the cost of your own shipment before you book.",
+  });
 
-/** Routes used for the sample table: one of each kind of route on the live network. */
-const SAMPLE_ROUTES: SampleRoute[] = [
-  { originCityId: "calabar", destinationCityId: "calabar" },
-  { originCityId: "lagos", destinationCityId: "ibadan" },
-  { originCityId: "lagos", destinationCityId: "abuja" },
-  { originCityId: "port-harcourt", destinationCityId: "kano" },
-  { originCityId: "lagos", destinationCityId: "accra" },
-  { originCityId: "accra", destinationCityId: "lagos" },
+/** One line for each part of the formula, in the same order as PRICING_SUMMARY, then the total. */
+const PRICE_SUM = [
+  { sign: "₦", label: "Base rate", detail: "Fixed for the route and service" },
+  { sign: "+", label: "Weight charge", detail: "Chargeable weight × rate per kg" },
+  { sign: "×", label: "Route rate", detail: "Applied to the weight charge" },
+  { sign: "+", label: "Fuel", detail: "A percentage of the lines above" },
+  { sign: "+", label: "Customs handling", detail: "International shipments only" },
+  { sign: "+", label: "Service fee", detail: "A percentage of everything above" },
+  { sign: "=", label: "Your price", detail: "Never less than the route's minimum charge" },
 ];
-const SAMPLE_PARCEL = { actualKg: 2, lengthCm: 30, widthCm: 20, heightCm: 15 };
 
-export default async function PricingPage() {
-  const net = await getNetwork();
-  const samples = samplePrices(net, SAMPLE_ROUTES, SAMPLE_PARCEL);
+const INCLUDED = [
+  "Base rate, weight or volume charge and route rate",
+  "Fuel surcharge",
+  "Customs and handling fee for international shipments",
+  "Service fee",
+];
+const NOT_INCLUDED = [
+  "Import duties and taxes set by the destination country's customs",
+  "Charges for permits or licences some goods need",
+  "Optional insurance cover, unless you add it at checkout",
+];
+
+async function PricingPage() {
+  const [t, net, examples, cover] = await Promise.all([
+    pageText("pricing"),
+    getNetwork(),
+    getPriceExamples(),
+    getInsuranceOptions(),
+  ]);
+  const box = examples.parcel;
+  const samples = samplePrices(net, examples.routes, box);
   const groups = divisorGroups();
-  const anyPlaceholder = samples.some((s) => s.placeholder);
 
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       {/* 1. Hero */}
       <PageHero
         crumbs={[{ name: "Pricing", href: "/pricing" }]}
-        eyebrow="How pricing works"
         title="Clear prices, worked out the same way for everyone."
-        highlight={["the same way for everyone."]}
         description="Every JMS price comes from one formula and the rate card for your route. You see every line before you pay: no surprises, no hidden fees."
         image={{
           src: "/images/hero/warehouse-worker-scanning-package.jpg",
@@ -72,56 +94,31 @@ export default async function PricingPage() {
       />
 
       {/* 2. Formula */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <BlockSection
+          compact
           id="formula"
           tone="white"
-          eyebrow="The formula"
+          label="The formula"
           title="Six parts, in plain words."
-          highlight={["in plain words."]}
           description="Each route and service level has its own rate card. The engine applies the same steps to every shipment."
         >
-          <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {PRICING_SUMMARY.map((p, i) => (
-              <li key={p.title} className="flex flex-col gap-2 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
-                <span aria-hidden className="font-mono text-sm font-semibold text-blue-700">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="font-display text-lg font-bold text-slate-900">{p.title}</h3>
-                <p className="leading-relaxed text-slate-600">{p.body}</p>
-              </li>
-            ))}
-          </ol>
-          <div
-            className="overflow-x-auto rounded-[24px] bg-navy-900 p-6 text-white md:p-8"
-            tabIndex={0}
-            role="region"
-            aria-label="Pricing formula"
-          >
-            <pre className="font-mono text-sm leading-7 whitespace-pre text-white/90 md:text-base">
-              {`chargeable weight = higher of (actual weight, volumetric weight)
-subtotal          = base rate + chargeable weight × rate per kg × route rate
-fuel              = subtotal × fuel surcharge %
-customs handling  = fixed fee (international only)
-total             = (subtotal + fuel + customs handling) × (1 + service fee %)
-                    and never less than the route's minimum charge`}
-            </pre>
-          </div>
-          <p className="text-slate-600">
-            Sea cargo follows the same steps but uses volume in cubic metres instead of weight. Money is calculated in
-            kobo and pesewas and rounded once per line, so totals always add up.
-          </p>
+          <PriceFormula
+            parts={PRICING_SUMMARY}
+            sum={PRICE_SUM}
+            note="Sea cargo follows the same steps, but uses volume in cubic metres instead of weight. Every line is worked out to the kobo or pesewa and rounded once."
+          />
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 3. Chargeable weight + volumetric calculator */}
-      <Suspense>
+      <Part>
         <BlockSection
+          compact
           id="volumetric"
-          eyebrow="Chargeable weight"
+          label="Chargeable weight"
           title="Big, light boxes are charged for their space."
-          highlight={["for their space."]}
-          description="Volumetric weight is length × width × height in centimetres, divided by the service's divisor. We charge whichever is higher: the actual weight or the volumetric weight."
+          description="We charge the higher of two weights: what the box weighs, or its length × width × height in cm divided by the service's divisor."
         >
           <VolumetricCalculator groups={groups} />
           <SimpleTable
@@ -142,17 +139,17 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
             Sea Cargo is priced by volume in cubic metres (length × width × height in cm ÷ 1,000,000), not by weight.
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Calculator */}
-      <Suspense>
-        <Section id="calculator" labelledBy="calculator-heading" tone="white" className="scroll-mt-28">
+      <Part>
+        <Section id="calculator" labelledBy="calculator-heading" tone="blue" className="scroll-mt-28">
           <div className="flex flex-col gap-10">
             <SectionHeading
+              tone="dark"
               headingId="calculator-heading"
-              eyebrow="Price calculator"
+              label="Price calculator"
               title="Try it on your own shipment."
-              highlight={["your own shipment."]}
               description="Only routes we serve today are listed, and every figure comes from the same engine used at checkout."
             />
             <Suspense>
@@ -160,71 +157,50 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
             </Suspense>
           </div>
         </Section>
-      </Suspense>
+      </Part>
 
       {/* 5. Sample prices from rate cards */}
-      <Suspense>
+      <Part>
         <BlockSection
+          compact
           id="sample-prices"
-          eyebrow="Sample prices"
-          title="What a 2 kg box costs on our routes."
-          highlight={["2 kg box"]}
-          description={`Prices for a ${SAMPLE_PARCEL.actualKg} kg box measuring ${SAMPLE_PARCEL.lengthCm} × ${SAMPLE_PARCEL.widthCm} × ${SAMPLE_PARCEL.heightCm} cm, computed live from each route's rate card. One example of each kind of route: local, short and long domestic, and international.`}
+          label="Prices by route"
+          title={fill(t("What a {kg} kg box costs on our routes."), { kg: box.actualKg })}
+          description={fill(
+            t("Live prices for a {kg} kg box measuring {size} cm. The lowest price on each route is marked in gold."),
+            { kg: box.actualKg, size: `${box.lengthCm} × ${box.widthCm} × ${box.heightCm}` },
+          )}
         >
-          {anyPlaceholder ? (
-            <PlaceholderBadge className="w-fit">[PLACEHOLDER rates: awaiting JMS rate cards]</PlaceholderBadge>
-          ) : null}
           {samples.length ? (
-            <SimpleTable
-              caption="Sample prices by route and service level"
-              columns={["Route", "Service", "Delivery window", "Charged on", "Price"]}
-              rows={samples.map((s) => ({
-                key: s.key,
-                cells: [
-                  s.originName === s.destinationName
-                    ? `Within ${s.originName}`
-                    : `${s.originName} → ${s.destinationName}`,
-                  s.tierLabel,
-                  <span key="t" className="font-mono">
-                    {formatTransit(s.transitDaysMin, s.transitDaysMax)}
-                    {s.international ? " + customs" : ""}
-                  </span>,
-                  <span key="w" className="font-mono">
-                    {formatKg(s.breakdown.chargeableGrams)}
-                  </span>,
-                  <span key="p" className="font-mono font-semibold text-slate-900">
-                    {formatMoney(s.breakdown.total, s.breakdown.currency)}
-                  </span>,
-                ],
-              }))}
-            />
+            <PriceBoard prices={samples} caption="Prices by route and service level" />
           ) : (
-            <p className="text-slate-600">Sample prices appear here once routes are live. Use the calculator above.</p>
+            <p className="text-slate-600">Prices appear here as routes open. Use the calculator above.</p>
           )}
           <p className="text-sm text-slate-600">
             International prices include the customs and handling fee but not duties and taxes. Prices starting in Ghana
             are in cedis.
           </p>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 6. Business volume pricing */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="volume"
           tone="dark"
-          eyebrow="Business volume pricing"
+          label="Business volume pricing"
           title="Ship more, pay less per parcel."
-          highlight={["pay less per parcel."]}
           body={
             <>
               <p>
                 Businesses that ship regularly can apply for volume pricing on a business account. Rates are agreed per
                 account, based on your routes and monthly volume, and applied automatically to every booking.
               </p>
-              <p>
-                <PlaceholderBadge>[PLACEHOLDER: volume discount tiers and qualifying volumes]</PlaceholderBadge>
-              </p>
+              <WhenKnown token="[PLACEHOLDER: volume discount tiers and qualifying volumes]">
+                <p>
+                  <PlaceholderBadge>[PLACEHOLDER: volume discount tiers and qualifying volumes]</PlaceholderBadge>
+                </p>
+              </WhenKnown>
             </>
           }
           bullets={[
@@ -242,97 +218,62 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
             { href: "/contact", label: "Talk to sales" },
           ]}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Insurance pricing */}
-      <Suspense>
+      <Part>
         <BlockSection
+          compact
           id="insurance"
           tone="white"
-          eyebrow="Insurance pricing"
+          label="Insurance pricing"
           title="Optional cover, priced on what your goods are worth."
-          highlight={["what your goods are worth."]}
           description={INSURANCE.intro}
         >
           <SimpleTable
             caption="Insurance pricing details"
-            columns={["Item", "Detail"]}
-            rows={[
-              { key: "basis", cells: ["How it's priced", "On the declared value of the goods"] },
-              {
-                key: "rate",
-                cells: [
-                  "Rate",
-                  <PlaceholderBadge key="r">[PLACEHOLDER: insurance rate and minimum premium]</PlaceholderBadge>,
-                ],
-              },
-              {
-                key: "max",
-                cells: [
-                  "Maximum insured value",
-                  <PlaceholderBadge key="m">[PLACEHOLDER: maximum insured value per shipment]</PlaceholderBadge>,
-                ],
-              },
-              {
-                key: "liability",
-                cells: [
-                  "Without cover",
-                  <PlaceholderBadge key="l">[PLACEHOLDER: standard liability without cover]</PlaceholderBadge>,
-                ],
-              },
-              { key: "add", cells: ["How to add it", "Choose cover at checkout, before you pay"] },
-            ]}
+            columns={cover.length ? ["Cover", "Price", "Covers up to"] : ["Item", "Detail"]}
+            rows={
+              cover.length
+                ? cover.map((c) => ({
+                    key: c.id,
+                    cells: [
+                      c.name,
+                      `${(c.premiumBps / 100).toLocaleString("en-NG")}% of the declared value`,
+                      formatMoney(c.maxCoverMinor, c.currency),
+                    ],
+                  }))
+                : [
+                    { key: "basis", cells: ["How it's priced", "On the declared value of the goods"] },
+                    { key: "rate", cells: ["Rate and limits", "Shown before you pay"] },
+                    { key: "add", cells: ["How to add it", "Choose cover at checkout, before you pay"] },
+                  ]
+            }
           />
           <p className="text-slate-600">
             Claims follow our{" "}
-            <Link href="/legal/claims-policy" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+            <Link
+              href="/legal/claims-policy"
+              className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight"
+            >
               claims policy
             </Link>
             .
           </p>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 8. Duties and taxes */}
-      <Suspense>
+      <Part>
         <BlockSection
+          compact
           id="duties"
-          eyebrow="Duties and taxes"
+          label="Duties and taxes"
           title="What our price includes, and what it doesn't."
-          highlight={["what it doesn't."]}
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
-              <h3 className="font-display text-lg font-bold text-slate-900">Included in the JMS price</h3>
-              <ul className="flex flex-col gap-2 text-slate-700">
-                {[
-                  "Base rate, weight or volume charge and route rate",
-                  "Fuel surcharge",
-                  "Customs and handling fee for international shipments",
-                  "Service fee",
-                ].map((i) => (
-                  <li key={i} className="flex gap-2">
-                    <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-blue-600" />
-                    {i}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-white p-6">
-              <h3 className="font-display text-lg font-bold text-slate-900">Not included</h3>
-              <ul className="flex flex-col gap-2 text-slate-700">
-                {[
-                  "Import duties and taxes set by the destination country's customs",
-                  "Charges for permits or licences some goods need",
-                  "Optional insurance cover, unless you add it at checkout",
-                ].map((i) => (
-                  <li key={i} className="flex gap-2">
-                    <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-warning" />
-                    {i}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-4">
+            <PriceScope tone="in" title="Included in the JMS price" items={INCLUDED} />
+            <PriceScope tone="out" title="Not included" items={NOT_INCLUDED} />
           </div>
           <Callout title="Who pays duties?" tone="warning">
             Duties and taxes are decided by customs, not by JMS, and depend on the goods, their value and the
@@ -340,25 +281,17 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
             <PlaceholderBadge>[PLACEHOLDER: JMS duties payment process (sender or receiver pays)]</PlaceholderBadge>
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
-        <FaqSection
-          tone="light"
-          id="faq"
-          eyebrow="FAQ"
-          title="Pricing questions, answered."
-          highlight={["answered."]}
-          faqs={PRICING_FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection tone="light" id="faq" label="FAQ" title="Pricing questions, answered." faqs={PRICING_FAQS} />
+      </Part>
 
       {/* 10. CTA */}
       <CtaBand
         id="pricing-cta"
         title="Know the price before you ship."
-        highlight="before you ship."
         body="Get a full quote for your route in seconds, then book when you're ready."
         actions={[
           { href: "/ship", label: "Get a quote" },
@@ -368,3 +301,5 @@ total             = (subtotal + fuel + customs handling) × (1 + service fee %)
     </main>
   );
 }
+
+export default withText("pricing", PricingPage);

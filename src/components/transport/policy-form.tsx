@@ -7,6 +7,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { describePolicy, type PolicyTier } from "@/lib/transport/fares";
 import { saveCancellationPolicy } from "@/server/actions/transport-admin";
 import { SelectField } from "@/components/ui/form-fields";
+import { NumberInput } from "@/components/ui/number-input";
 
 const input = "mt-1 h-10 w-full rounded-xl border bg-background px-3 text-sm";
 
@@ -114,8 +115,7 @@ export function PolicyForm({
               <li key={i} className="flex flex-wrap items-end gap-2 text-sm">
                 <label className="block">
                   At least (hours before)
-                  <input
-                    type="number"
+                  <NumberInput
                     min={0}
                     max={720}
                     value={t.min_hours}
@@ -125,8 +125,7 @@ export function PolicyForm({
                 </label>
                 <label className="block">
                   Fee kept (%)
-                  <input
-                    type="number"
+                  <NumberInput
                     min={0}
                     max={100}
                     step="0.5"

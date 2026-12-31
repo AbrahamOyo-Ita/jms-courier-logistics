@@ -8,19 +8,16 @@ export const buyAndShip: ServiceContent = {
   meta: {
     title: "Buy & Ship: shop abroad, delivered home",
     description:
-      "Shop from overseas online stores that don't ship to you. JMS Buy & Ship can buy on your behalf, receive your orders, consolidate them and deliver to your door, tracked all the way.",
+      "Shop from overseas online stores that don't ship to you. JMS can buy for you, combine your orders and deliver them to your door, tracked all the way.",
   },
   hero: {
-    eyebrow: "Buy & Ship",
     title: "Shop from stores abroad. We'll bring it home.",
-    highlight: ["bring it home."],
     description:
       "Found something online that won't ship to you? With JMS Buy & Ship we buy it for you or receive your order, combine your parcels and deliver them to your door.",
     image: SERVICE_IMAGES.handoff,
   },
   overview: {
     title: "Overseas shopping without the stress of foreign cards and shipping.",
-    highlight: ["without the stress"],
     paragraphs: [
       "Many international stores do not accept Nigerian or Ghanaian cards, or will not ship to West Africa. Buy & Ship solves both. Send us the product link and we can buy it for you, or shop yourself and send the order to a JMS receiving address.",
       "We check each order when it arrives, combine several orders into one shipment to save on cost, handle export and import paperwork, and deliver to your door or a JMS office.",
@@ -89,20 +86,29 @@ export const buyAndShip: ServiceContent = {
       body: "Item cost, service fee, shipping, duties and delivery are listed before you pay.",
     },
   ],
+  stepsTitle: "From a shop abroad to your front door.",
   steps: [
     {
+      icon: "link",
+      where: "On your phone",
       title: "Send us the link or your order",
       body: "Share product links for us to buy, or shop yourself and use your JMS receiving address.",
     },
     {
+      icon: "wallet",
+      where: "At the store",
       title: "Pay and we buy",
       body: "For assisted purchases you pay JMS, and we place the order with the store.",
     },
     {
+      icon: "boxes",
+      where: "At our address",
       title: "We receive and combine",
       body: "Orders are received, checked and combined into one shipment when you are ready.",
     },
     {
+      icon: "home",
+      where: "At your door",
       title: "Ship and deliver",
       body: "The shipment flies or travels by road, clears customs and is delivered to your door.",
     },
@@ -169,7 +175,6 @@ export const buyAndShip: ServiceContent = {
   ],
   cta: {
     title: "Want to shop abroad? Be first in line.",
-    highlight: "Be first in line.",
     body: "Register your interest and we'll tell you as soon as Buy & Ship opens.",
   },
 };

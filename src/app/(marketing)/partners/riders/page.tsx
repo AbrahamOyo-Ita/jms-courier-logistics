@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import {
   Bell,
   Bike,
@@ -12,8 +11,7 @@ import {
   WifiOff,
 } from "lucide-react";
 
-import { pageMetadata } from "@/lib/seo/page-metadata";
-import { BelowFold } from "@/components/marketing/page/below-fold";
+import { Part } from "@/components/marketing/page/part";
 import { PageHero } from "@/components/marketing/page/page-hero";
 import {
   BlockSection,
@@ -27,14 +25,16 @@ import {
   Steps,
 } from "@/components/marketing/page/blocks";
 import { approvalSteps, CONDUCT, PARTNER_FAQS_COMMON, RIDER_APPLY } from "@/components/marketing/partners/content";
+import { pageSeo, withText } from "@/server/content/page-text";
 
-export const metadata = pageMetadata({
-  title: "Become a JMS rider",
-  eyebrow: "Partners · Riders",
-  path: "/partners/riders",
-  description:
-    "Deliver with JMS on your own schedule. Earn a commission on every completed delivery, paid into your JMS wallet. See requirements, how approval works and the rider app.",
-});
+export const generateMetadata = () =>
+  pageSeo("partners/riders", {
+    title: "Become a dispatch rider with JMS",
+    eyebrow: "Partners · Riders",
+    path: "/partners/riders",
+    description:
+      "Deliver with JMS on your own schedule and earn a commission on every completed delivery. See the requirements, how approval works and the rider app.",
+  });
 
 const WHY = [
   {
@@ -87,7 +87,7 @@ const FAQS = [
   ...PARTNER_FAQS_COMMON,
 ];
 
-export default function RidersPage() {
+function RidersPage() {
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       {/* 1. Hero */}
@@ -96,9 +96,7 @@ export default function RidersPage() {
           { name: "Partners", href: "/partners" },
           { name: "Riders", href: "/partners/riders" },
         ]}
-        eyebrow="Become a rider"
         title="Ride with JMS. Earn on every delivery."
-        highlight={["Earn on every delivery."]}
         description="Join verified JMS riders delivering parcels across town. Work when you choose, see what each job pays before you accept, and get paid into your JMS wallet."
         image={{
           src: "/images/hero/golden-hour-delivery-ride.jpg",
@@ -111,25 +109,23 @@ export default function RidersPage() {
       />
 
       {/* 2. Why ride with JMS */}
-      <Suspense fallback={<BelowFold />}>
+      <Part first>
         <FeatureGrid
           id="why"
           tone="white"
-          eyebrow="Why ride with JMS"
+          label="Why ride with JMS"
           title="Your bike. Your hours. Our deliveries."
-          highlight={["Our deliveries."]}
           columns={4}
           items={WHY}
         />
-      </Suspense>
+      </Part>
 
       {/* 3. Earnings and benefits */}
-      <Suspense>
+      <Part>
         <BlockSection
           id="earnings"
-          eyebrow="Earnings and benefits"
+          label="Earnings and benefits"
           title="A commission on every job, straight to your wallet."
-          highlight={["straight to your wallet"]}
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             {[
@@ -152,8 +148,8 @@ export default function RidersPage() {
                 note: "[PLACEHOLDER: withdrawal timing, limits and any fees]",
               },
             ].map((c) => (
-              <div key={c.title} className="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-6">
-                <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+              <div key={c.title} className="flex flex-col gap-4 border-t border-slate-900/20 pt-6">
+                <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
                   <c.icon aria-hidden className="size-6" />
                 </span>
                 <h3 className="font-display text-xl font-bold text-slate-900">{c.title}</h3>
@@ -167,16 +163,15 @@ export default function RidersPage() {
             how many jobs you take and where.
           </Callout>
         </BlockSection>
-      </Suspense>
+      </Part>
 
       {/* 4. Requirements */}
-      <Suspense>
+      <Part>
         <ChecklistColumns
           id="requirements"
           tone="white"
-          eyebrow="Requirements"
+          label="Requirements"
           title="What we'll ask for when you apply."
-          highlight={["when you apply"]}
           description="Have these ready. You can photograph documents with your phone during the application."
           columns={[
             {
@@ -212,15 +207,14 @@ export default function RidersPage() {
             </PlaceholderBadge>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 5. How approval works */}
-      <Suspense>
+      <Part>
         <Steps
           id="approval"
-          eyebrow="How approval works"
+          label="How approval works"
           title="JMS reviews every application."
-          highlight={["every application"]}
           description="You can't take jobs until a member of the JMS team approves you. It keeps customers, parcels and riders safe."
           steps={approvalSteps("rider")}
           footer={
@@ -230,16 +224,15 @@ export default function RidersPage() {
             </p>
           }
         />
-      </Suspense>
+      </Part>
 
       {/* 6. App features */}
-      <Suspense>
+      <Part>
         <SplitFeature
           id="app"
           tone="dark"
-          eyebrow="The rider app"
+          label="The rider app"
           title="Everything for the job, in one app."
-          highlight={["one app"]}
           body={
             <p>
               The JMS rider app runs in your phone&apos;s browser and installs to your home screen. No app store
@@ -259,16 +252,15 @@ export default function RidersPage() {
             alt: "A courier in blue and gold checking a delivery on a phone",
           }}
         />
-      </Suspense>
+      </Part>
 
       {/* 7. Honest limits */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="good-to-know"
           tone="white"
-          eyebrow="Good to know"
+          label="Good to know"
           title="How the app works on your phone."
-          highlight={["on your phone"]}
           items={[
             {
               icon: Smartphone,
@@ -293,36 +285,28 @@ export default function RidersPage() {
           ]}
           columns={4}
         />
-      </Suspense>
+      </Part>
 
       {/* 8. Safety and conduct */}
-      <Suspense>
+      <Part>
         <FeatureGrid
           id="conduct"
-          eyebrow="Safety and conduct"
+          label="Safety and conduct"
           title="The JMS rider standards."
-          highlight={["rider standards"]}
           description="Customers trust JMS with their goods because every rider keeps these standards."
           items={CONDUCT}
         />
-      </Suspense>
+      </Part>
 
       {/* 9. FAQ */}
-      <Suspense>
-        <FaqSection
-          id="rider-faq"
-          eyebrow="Rider questions"
-          title="Questions from riders."
-          highlight={["riders"]}
-          faqs={FAQS}
-        />
-      </Suspense>
+      <Part>
+        <FaqSection id="rider-faq" label="Rider questions" title="Questions from riders." faqs={FAQS} />
+      </Part>
 
       {/* 10. Apply CTA */}
       <CtaBand
         id="rider-cta"
         title="Ready to ride? Apply in minutes."
-        highlight="Apply in minutes."
         body="JMS reviews every application. We'll let you know as soon as you're approved."
         actions={[
           { href: RIDER_APPLY, label: "Apply to ride" },
@@ -332,3 +316,5 @@ export default function RidersPage() {
     </main>
   );
 }
+
+export default withText("partners/riders", RidersPage);

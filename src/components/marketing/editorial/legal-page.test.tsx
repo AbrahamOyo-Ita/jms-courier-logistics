@@ -13,12 +13,12 @@ const show = (values: Record<string, string>) =>
   );
 
 describe("legal pages", () => {
-  it("say they are drafts until staff record the lawyer's review", () => {
+  it("say they are not final until staff record the lawyer's review", () => {
     const { unmount } = show({});
-    expect(screen.getByText("Draft for legal review")).toBeTruthy();
+    expect(screen.getByText("This page is not final yet")).toBeTruthy();
     unmount();
     show({ "[PLACEHOLDER: legal review required]": "Reviewed by the JMS lawyer" });
-    expect(screen.queryByText("Draft for legal review")).toBeNull();
+    expect(screen.queryByText("This page is not final yet")).toBeNull();
     expect(screen.getByText("Reviewed by the JMS lawyer")).toBeTruthy();
   });
 });

@@ -4,8 +4,9 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, PackageSearch, Search } from "lucide-react";
+import { PackageSearch, Search } from "lucide-react";
 
+import { useWords } from "@/components/marketing/words";
 import { cn } from "@/lib/utils";
 import { PRIMARY_CTA, type SocialLink } from "@/lib/marketing/site-map";
 import { Logo } from "@/components/brand/logo";
@@ -15,42 +16,48 @@ import { SocialIcons } from "./social-icons";
 
 // Loaded on first use only: keeps cmdk and the sheet out of the initial bundle.
 const SearchPalette = dynamic(() => import("./search-palette").then((m) => m.SearchPalette), { ssr: false });
-const MobileMenu = dynamic(() => import("./mobile-menu").then((m) => m.MobileMenu), { ssr: false });
+const loadMenu = () => import("./mobile-menu").then((m) => m.MobileMenu);
+const MobileMenu = dynamic(loadMenu, { ssr: false });
+
+/** How far the page moves before the bar turns white, in pixels. */
+const SCROLL_THRESHOLD = 24;
 
 /**
- * Every marketing page opens with a full-bleed photo hero (home: HeroSlideshow, others:
- * PageHero), so the header always starts transparent over it.
+ * Marks the page as scrolled on <html>. Every colour in the header follows that mark in CSS
+ * (the `scrolled:` variant), so nothing has to render again. It also runs as a plain script
+ * in the page, because on a slow phone people scroll well before React is ready.
  */
-const SCROLL_THRESHOLD = 80;
+const MARK_SCROLLED = `(function(){var d=document.documentElement,m=function(){d.toggleAttribute("data-scrolled",window.scrollY>${SCROLL_THRESHOLD})};m();["scroll","resize","pageshow"].forEach(function(e){window.addEventListener(e,m,{passive:true})})})()`;
 
-/**
- * Marketing header. On hero pages it floats inside the inset hero with a glass pill;
- * elsewhere it is a white bar. After 80px of scroll it becomes a blurred floating bar.
- */
+function useScrolledMark() {
+  React.useEffect(() => {
+    const mark = () => document.documentElement.toggleAttribute("data-scrolled", window.scrollY > SCROLL_THRESHOLD);
+    mark();
+    // Not only `scroll`: turning a phone or resizing the window moves the page as well.
+    const on = ["scroll", "resize", "pageshow"] as const;
+    for (const type of on) window.addEventListener(type, mark, { passive: true });
+    return () => {
+      for (const type of on) window.removeEventListener(type, mark);
+      document.documentElement.removeAttribute("data-scrolled");
+    };
+  }, []);
+}
+
+/** Marketing header: a floating bar of dark glass over the hero, white as soon as the page moves. */
 export function SiteHeader({ socials }: { socials: SocialLink[] }) {
   const pathname = usePathname() ?? "/";
-  const overlay = true;
-  const [scrolled, setScrolled] = React.useState(false);
+  useScrolledMark();
+  const t = useWords();
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [searchLoaded, setSearchLoaded] = React.useState(false);
   const [menuLoaded, setMenuLoaded] = React.useState(false);
 
+  // Fetched while nothing else is happening, so the menu opens on the first press.
   React.useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      setScrolled(window.scrollY > SCROLL_THRESHOLD);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
+    if (!window.matchMedia("(max-width: 1279px)").matches) return;
+    const timer = setTimeout(() => void loadMenu(), 1500);
+    return () => clearTimeout(timer);
   }, []);
 
   // ⌘K must work before the palette chunk has loaded.
@@ -76,118 +83,81 @@ export function SiteHeader({ socials }: { socials: SocialLink[] }) {
     setMenuOpen(true);
   };
 
-  const tone: "dark" | "light" = overlay && !scrolled ? "dark" : "light";
-  // Home on phones: the hero is light, so the header is always the white floating pill
-  // with three icons (search, track, menu). Tablet, desktop and other pages: unchanged.
-  const homePill = pathname === "/";
-  const dark = tone === "dark";
-  const iconBtn = cn(
-    "grid size-11 place-items-center rounded-full transition-colors outline-none focus-visible:ring-2",
-    dark
-      ? "text-white hover:bg-white/10 focus-visible:ring-white/70"
-      : "text-slate-900 hover:bg-slate-100 focus-visible:ring-blue-500",
-    homePill && "max-md:text-blue-700 max-md:hover:bg-blue-50 max-md:focus-visible:ring-blue-500",
-  );
+  const iconBtn =
+    "grid size-11 place-items-center rounded-full text-white transition-colors outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/70 scrolled:text-slate-900 scrolled:hover:bg-slate-100 scrolled:focus-visible:ring-blue-500";
 
   return (
     <>
-      <header
-        data-tone={tone}
-        className={cn(
-          "fixed inset-x-0 top-0 z-40 px-3 transition-[padding] duration-300 md:px-4",
-          overlay && !scrolled
-            ? "pt-[calc(var(--safe-top)+12px)] md:pt-[calc(var(--safe-top)+16px)]"
-            : "pt-[calc(var(--safe-top)+8px)]",
-        )}
-      >
-        <div
-          className={cn(
-            "mx-auto flex h-16 max-w-[1720px] items-center justify-between gap-3 rounded-[22px] px-3 transition-[background-color,box-shadow,border-color] duration-300 md:h-[72px] md:px-5",
-            dark
-              ? "border border-transparent"
-              : "border border-slate-100 bg-white/85 shadow-soft backdrop-blur-xl supports-[backdrop-filter]:bg-white/75",
-            !overlay && !scrolled && "bg-white shadow-none backdrop-blur-none",
-            homePill &&
-              "max-md:h-[60px] max-md:rounded-[22px] max-md:border-blue-500/20 max-md:bg-white/80 max-md:pr-1.5 max-md:shadow-[0_12px_30px_-16px_rgba(6,18,46,0.35)] max-md:backdrop-blur-xl",
-          )}
-        >
+      <script dangerouslySetInnerHTML={{ __html: MARK_SCROLLED }} />
+      <header className="fixed inset-x-0 top-0 z-40 px-3 pt-[calc(var(--safe-top)+10px)] md:px-4">
+        <div className="mx-auto flex h-16 max-w-[1720px] items-center justify-between gap-3 rounded-[22px] border border-white/15 bg-navy-950/45 px-3 backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-200 md:h-[72px] md:px-5 scrolled:border-slate-100 scrolled:bg-white scrolled:shadow-soft scrolled:backdrop-blur-none">
           <Link
             href="/"
             aria-label="JMS Courier & Logistics, home"
-            className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="shrink-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
-            {homePill && dark ? (
-              <>
-                <Logo tone="colour" priority className="h-10 md:hidden" />
-                <Logo tone="white" priority className="h-11 max-md:hidden md:h-12" />
-              </>
-            ) : (
-              <Logo tone={dark ? "white" : "colour"} priority className="h-11 md:h-12" />
-            )}
+            {/* Both are loaded, so the swap on scroll never shows white on white. */}
+            <span className="relative block">
+              <Logo tone="white" priority className="h-11 transition-opacity duration-200 md:h-12 scrolled:opacity-0" />
+              <span
+                aria-hidden
+                className="absolute inset-0 opacity-0 transition-opacity duration-200 scrolled:opacity-100"
+              >
+                <Logo tone="colour" className="h-11 md:h-12" />
+              </span>
+            </span>
           </Link>
 
-          <DesktopNav tone={tone} pathname={pathname} />
+          <DesktopNav pathname={pathname} />
 
           <div className="flex items-center gap-1">
             <SocialIcons
               links={socials}
               className="hidden 2xl:flex"
-              itemClassName={
-                dark
-                  ? "text-white/80 hover:bg-white/10 hover:text-white"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-              }
+              itemClassName="text-white/80 hover:bg-white/10 hover:text-white scrolled:text-slate-600 scrolled:hover:bg-slate-100 scrolled:hover:text-slate-900"
             />
             <button
               type="button"
               onClick={openSearch}
-              className={cn(iconBtn, homePill ? "max-md:size-10" : "hidden md:grid")}
+              className={cn(iconBtn, "hidden md:grid")}
               aria-label="Search (Ctrl K)"
             >
               <Search aria-hidden className="size-5" />
             </button>
             <Link
               href="/login"
-              className={cn(
-                "hidden h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 lg:inline-flex",
-                dark
-                  ? "text-white hover:bg-white/10 focus-visible:ring-white/70"
-                  : "text-slate-900 hover:bg-slate-100 focus-visible:ring-blue-500",
-              )}
+              className="hidden h-11 items-center rounded-full px-4 text-sm font-semibold text-white transition-colors outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/70 lg:inline-flex scrolled:text-slate-900 scrolled:hover:bg-slate-100 scrolled:focus-visible:ring-blue-500"
             >
               Log in
             </Link>
-            <Button
-              asChild
-              variant={dark ? "white" : "primary"}
-              arrow
-              className={cn("hidden sm:inline-flex", homePill && "max-md:hidden")}
-            >
-              <Link href={PRIMARY_CTA.href}>{PRIMARY_CTA.label}</Link>
+            <Button asChild variant="gold" arrow className="hidden sm:inline-flex">
+              <Link href={PRIMARY_CTA.href}>{t(PRIMARY_CTA.label)}</Link>
             </Button>
-            <Link
-              href="/track"
-              className={cn(iconBtn, homePill ? "max-md:size-10 md:hidden" : "sm:hidden")}
-              aria-label="Track a parcel"
-            >
+            <Link href="/track" className={cn(iconBtn, "sm:hidden")} aria-label="Track a parcel">
               <PackageSearch aria-hidden className="size-5" />
             </Link>
             <button
               type="button"
               onClick={openMenu}
-              className={cn(iconBtn, "xl:hidden", homePill && "max-md:size-10")}
+              onPointerEnter={() => void loadMenu()}
+              className={cn(iconBtn, "group/burger xl:hidden")}
               aria-label="Open menu"
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
             >
-              <Menu aria-hidden className="size-6" />
+              {/* Speed lines, like the ones on the logo. */}
+              <span
+                aria-hidden
+                className="flex w-6 flex-col items-end gap-[5px] *:h-[2.5px] *:rounded-full *:bg-current *:transition-[width] *:duration-300"
+              >
+                <span className="w-6" />
+                <span className="w-3.5 group-hover/burger:w-6" />
+                <span className="w-[19px] group-hover/burger:w-6" />
+              </span>
             </button>
           </div>
         </div>
       </header>
-      {overlay ? null : (
-        <div aria-hidden className="h-[calc(var(--safe-top)+80px)] md:h-[calc(var(--safe-top)+88px)]" />
-      )}
       {searchLoaded ? <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} /> : null}
       {menuLoaded ? (
         <MobileMenu

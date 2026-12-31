@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, ExternalLink, MapPin, Navigation } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Navigation, Phone, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { City, Office } from "@/lib/network/types";
@@ -14,6 +14,7 @@ export function OfficeCard({
   showPlaceholderLabel,
   detailLink = true,
   headingLevel = 3,
+  phone,
   className,
 }: {
   office: Office;
@@ -21,13 +22,15 @@ export function OfficeCard({
   showPlaceholderLabel: boolean;
   detailLink?: boolean;
   headingLevel?: 2 | 3;
+  /** Adds the phone line to the card. */
+  phone?: string;
   className?: string;
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <div className={cn("flex flex-col gap-5 rounded-[24px] border border-slate-100 bg-white p-6 md:p-8", className)}>
+    <div className={cn("flex flex-col gap-5 rounded-[28px] bg-white p-6 md:p-8", className)}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-2xl bg-accent text-blue-700">
+        <span className="grid size-12 place-items-center rounded-full bg-accent text-blue-700">
           <MapPin aria-hidden className="size-6" />
         </span>
         <div className="flex min-w-0 flex-col">
@@ -38,26 +41,25 @@ export function OfficeCard({
           </p>
         </div>
       </div>
-      <dl className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <dt className="text-sm font-medium text-slate-900">Address</dt>
-          <dd>
-            <address className="text-slate-600 not-italic">{office.address}</address>
-          </dd>
-        </div>
-        <div className="flex flex-col gap-1">
-          <dt className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-            <Clock aria-hidden className="size-4" /> Opening hours
-          </dt>
-          <dd className="text-slate-600">
-            {office.hours ?? <PlaceholderBadge>[PLACEHOLDER: opening hours]</PlaceholderBadge>}
-          </dd>
-        </div>
+      <dl className="flex flex-col divide-y divide-slate-900/10">
+        <Row icon={MapPin} label="Address">
+          <address className="not-italic">{office.address}</address>
+        </Row>
+        <Row icon={Clock} label="Opening hours">
+          {office.hours ?? <PlaceholderBadge>[PLACEHOLDER: opening hours]</PlaceholderBadge>}
+        </Row>
+        {phone ? (
+          <Row icon={Phone} label="Phone">
+            <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="transition-colors hover:text-blue-700">
+              {phone}
+            </a>
+          </Row>
+        ) : null}
       </dl>
       {showPlaceholderLabel && office.approximateLocation ? (
         <PlaceholderBadge className="w-fit">[PLACEHOLDER: exact map pin, currently city centre]</PlaceholderBadge>
       ) : null}
-      <div className="flex flex-wrap gap-3">
+      <div className="mt-auto flex flex-wrap gap-3 pt-1">
         {detailLink ? (
           <Button asChild variant="primary" arrow>
             <Link href={`/network/offices/${office.slug}`}>
@@ -78,6 +80,16 @@ export function OfficeCard({
           </a>
         </Button>
       </div>
+    </div>
+  );
+}
+
+function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-4 gap-y-0.5 py-4 first:pt-0">
+      <Icon aria-hidden className="row-span-2 mt-0.5 size-5 text-blue-700" />
+      <dt className="text-sm text-slate-600">{label}</dt>
+      <dd className="text-lg font-medium text-slate-900">{children}</dd>
     </div>
   );
 }

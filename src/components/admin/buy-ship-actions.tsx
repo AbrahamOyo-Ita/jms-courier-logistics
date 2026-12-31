@@ -7,6 +7,7 @@ import { BUY_SHIP_STATUS_META, buyShipFee, type BuyShipStatus, type FeeRule } fr
 import { formatMoney } from "@/lib/pricing/engine";
 import { advanceBuyShip, cancelBuyShipByStaff, quoteBuyShip } from "@/server/actions/admin-buy-ship";
 import { confirmDialog } from "@/components/ui/confirm-dialog";
+import { NumberInput } from "@/components/ui/number-input";
 
 const control = "mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm";
 const toMinor = (v: string) => {
@@ -66,7 +67,7 @@ export function QuoteForm({ id, currency, rule, ruleConfirmed }: { id: string; c
         </label>
         <label className="text-sm font-medium">
           Quote valid for (days)
-          <input required type="number" min={1} max={14} value={v.days} onChange={set("days")} className={control} />
+          <NumberInput required min={1} max={14} value={v.days} onChange={set("days")} className={control} />
         </label>
       </div>
       <label className="block text-sm font-medium">

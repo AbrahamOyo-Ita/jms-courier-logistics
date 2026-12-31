@@ -325,7 +325,7 @@ function BrandSection() {
         <div className="rounded-xl bg-navy-900 p-3">
           <Logo tone="white" />
         </div>
-        <Badge variant="placeholder">[PLACEHOLDER: supplied logo SVG]</Badge>
+        <Badge variant="warning">Supplied logo SVG needed</Badge>
       </Demo>
     </Section>
   );
@@ -432,20 +432,17 @@ function TypographySection() {
       </Demo>
       <Demo label="SectionHeading">
         <SectionHeading
-          eyebrow="Our promise"
+          label="Our promise"
           title="Delivered on time and without damage."
-          highlight={["on time", "without damage"]}
           description="Every parcel is scanned at each handover, so you see every step."
           actions={<Button arrow>Get a Quote</Button>}
         />
       </Demo>
-      <Demo label="SectionHeading, centred on navy" dark>
+      <Demo label="SectionHeading on navy, with a margin label" dark>
         <SectionHeading
           tone="dark"
-          align="center"
-          eyebrow="Our services"
+          label="Our services"
           title="Everything you need to move goods."
-          highlight={["move goods"]}
           className="w-full"
         />
       </Demo>
@@ -524,7 +521,7 @@ function StatusSection() {
         <Badge variant="warning">Pending review</Badge>
         <Badge variant="danger">Rejected</Badge>
         <Badge variant="info">Info</Badge>
-        <Badge variant="placeholder">[PLACEHOLDER]</Badge>
+        <Badge variant="placeholder">Placeholder</Badge>
       </Demo>
     </Section>
   );

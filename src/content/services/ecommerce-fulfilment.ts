@@ -11,16 +11,13 @@ export const ecommerceFulfilment: ServiceContent = {
       "Let JMS store your stock, pick and pack your orders and deliver them to customers, with returns handled. Built for online sellers and growing brands.",
   },
   hero: {
-    eyebrow: "E-commerce Fulfilment",
     title: "You sell. We store, pack and deliver.",
-    highlight: ["store, pack and deliver."],
     description:
       "JMS E-commerce Fulfilment keeps your stock in our warehouse, packs each order as it comes in and delivers it to your customer, so you can spend your time selling.",
     image: SERVICE_IMAGES.warehouse,
   },
   overview: {
     title: "Your warehouse and delivery team, without the overhead.",
-    highlight: ["without the overhead"],
     paragraphs: [
       "Running an online store means packing orders late at night, chasing riders and answering 'where is my order?' messages. Fulfilment hands that work to JMS.",
       "You send your stock to a JMS warehouse. When a customer orders, we pick the items, pack them, print the label and hand the parcel straight into our delivery network, locally, nationwide or across borders.",
@@ -89,20 +86,29 @@ export const ecommerceFulfilment: ServiceContent = {
       body: "Pay fulfilment and delivery charges from one business wallet with clear statements.",
     },
   ],
+  stepsTitle: "You sell. We store, pack and deliver.",
   steps: [
     {
+      icon: "building",
+      where: "On our website",
       title: "Open a business account",
       body: "Sign up as a business and tell us about your products and order volumes.",
     },
     {
+      icon: "warehouse",
+      where: "Our warehouse",
       title: "Send your stock",
       body: "Deliver stock to the JMS warehouse. We count it and confirm what was received.",
     },
     {
+      icon: "package",
+      where: "Your dashboard",
       title: "Orders come in",
       body: "Orders arrive by dashboard, CSV upload or API. We pick, pack and label them.",
     },
     {
+      icon: "truck",
+      where: "At their door",
       title: "Delivered and reported",
       body: "Parcels are delivered with proof of delivery, and you see every order in your dashboard.",
     },
@@ -171,7 +177,6 @@ export const ecommerceFulfilment: ServiceContent = {
   ],
   cta: {
     title: "Ready to stop packing at midnight?",
-    highlight: "stop packing at midnight?",
     body: "Open a business account and register for fulfilment. We'll be in touch when space opens.",
   },
 };

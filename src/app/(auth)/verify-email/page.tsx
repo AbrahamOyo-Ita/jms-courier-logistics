@@ -50,11 +50,11 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       footer={
         <p>
           Wrong email?{" "}
-          <Link href="/signup" className="font-semibold text-highlight underline-offset-4 hover:underline">
+          <Link href="/signup" className="font-semibold text-highlight transition-colors hover:text-slate-900">
             Start again
           </Link>{" "}
           · Already confirmed?{" "}
-          <Link href="/login" className="font-semibold text-highlight underline-offset-4 hover:underline">
+          <Link href="/login" className="font-semibold text-highlight transition-colors hover:text-slate-900">
             Sign in
           </Link>
         </p>
@@ -65,7 +65,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       ) : (
         <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
           To get a new link,{" "}
-          <Link href="/login" className="font-medium text-blue-700 underline dark:text-highlight underline-offset-4">
+          <Link href="/login" className="font-medium text-blue-700 underline underline-offset-4 dark:text-highlight">
             sign in
           </Link>{" "}
           with your email and password and choose “Resend confirmation email”.

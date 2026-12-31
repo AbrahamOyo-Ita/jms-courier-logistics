@@ -72,7 +72,7 @@ export function ApplicationStatusCard({ app, headingLevel = 2 }: { app: Applicat
 
       {app.status === "submitted" ? (
         <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-          Typical review time: <Badge variant="placeholder">{REVIEW_TIME_PLACEHOLDER}</Badge>
+          Your answer: <Badge variant="placeholder">{REVIEW_TIME_PLACEHOLDER}</Badge>
         </p>
       ) : null}
 

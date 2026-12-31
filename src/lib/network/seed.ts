@@ -1,6 +1,6 @@
 import type { RateCard } from "@/lib/pricing/engine";
 
-import type { City, Corridor, Country, Office, Route, ServiceTier } from "./types";
+import type { City, Country, Office, Route, ServiceTier } from "./types";
 
 /**
  * Launch network seed (BUILD_PROMPT Phase 3 "Seed launch data").
@@ -74,13 +74,6 @@ export const OFFICES: Office[] = [
     hours: null,
     approximateLocation: true,
   },
-];
-
-export const CORRIDORS: Corridor[] = [
-  { id: "ng-gh", label: "Nigeria ↔ Ghana", status: "active" },
-  { id: "uk", label: "United Kingdom", status: "coming_soon", bearing: "north" },
-  { id: "uae", label: "United Arab Emirates", status: "coming_soon", bearing: "east" },
-  { id: "za", label: "South Africa", status: "coming_soon", bearing: "south" },
 ];
 
 /* ------------------------------- Placeholder rate cards ------------------------------- */

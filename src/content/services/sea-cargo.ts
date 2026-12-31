@@ -11,16 +11,13 @@ export const seaCargo: ServiceContent = {
       "JMS Sea Cargo is for large, heavy shipments that are not urgent, priced per cubic metre. See how it works and register your interest while routes are prepared.",
   },
   hero: {
-    eyebrow: "Sea Cargo",
     title: "The lowest cost for your biggest loads.",
-    highlight: ["biggest loads."],
     description:
       "Sea Cargo moves large, heavy goods by ocean freight and is priced by volume, not weight. Sea routes are being prepared. Register now and we'll tell you when they open.",
     image: SERVICE_IMAGES.port,
   },
   overview: {
     title: "Built for volume: furniture, machinery and full shipments of stock.",
-    highlight: ["volume"],
     paragraphs: [
       "Sea freight is the most economical way to move goods that are large, heavy or both, when you can plan ahead. It suits business stock, equipment, vehicle parts, furniture and household moves.",
       "Sea Cargo is priced per cubic metre (CBM): the space your goods take up in the container. JMS will handle booking, documents and customs clearance, and arrange delivery from the port to the door.",
@@ -83,20 +80,29 @@ export const seaCargo: ServiceContent = {
       body: "Every milestone, from loading to customs release to delivery, on one timeline.",
     },
   ],
+  stepsTitle: "From a first message to the port and the door.",
   steps: [
     {
+      icon: "message",
+      where: "On this page",
       title: "Register your interest",
       body: "Tell us the route, what you are shipping and roughly how much space it needs.",
     },
     {
+      icon: "receipt",
+      where: "By email",
       title: "Get a confirmed quote",
       body: "When the route opens we quote per CBM with the transit window for that sailing.",
     },
     {
+      icon: "boxes",
+      where: "At handover",
       title: "Pack and hand over",
       body: "Goods are measured, labelled and loaded. Every item is declared for customs.",
     },
     {
+      icon: "ship",
+      where: "At sea",
       title: "Sail, clear, deliver",
       body: "The cargo sails, clears customs at the destination port and is delivered to the door.",
     },
@@ -164,7 +170,6 @@ export const seaCargo: ServiceContent = {
   ],
   cta: {
     title: "Planning a big shipment? Get on the list.",
-    highlight: "Get on the list.",
     body: "Tell us your route and we'll contact you when Sea Cargo opens. For anything urgent, try Road Freight or Air Express.",
   },
 };
